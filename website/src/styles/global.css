@@ -462,8 +462,10 @@
        teaser; scripts/focus-unobscured.ts keeps the height current (#1909,
        WCAG 2.4.11). */
     scroll-padding-bottom: var(--wp-fixed-bottom-cover, 0px);
-    /* Same room after the footer, so its last links can scroll above them. */
-    padding-bottom: var(--wp-fixed-bottom-cover, 0px);
+    /* Room after the footer for the full-width mobile download bar, so the
+       last links can scroll above it. The corner contact teaser is not
+       counted: it left a tall empty band below the footer on desktop. */
+    padding-bottom: var(--wp-fixed-bottom-bar, 0px);
     /* The one continuous wash the whole page sits on — same three stops and
        diagonal as the hero's own .hero-ambient-wash, `fixed` so it never
        moves as sections scroll past. This is what makes every section
@@ -490,11 +492,13 @@
        sichtbarste Einzelverbesserung an der Titel-Hierarchie, ohne einen
        einzigen Umbruch von Hand zu setzen (und damit i18n-fest). */
     text-wrap: balance;
-    /* Lange Komposita („Spracherkennung“) passen bei 320 px nicht in eine
-       Zeile der großen Titel und schoben die Seite in die Breite (#1845,
-       WCAG 1.4.10): nach Sprache trennen (lang am <html>), notfalls
-       umbrechen. */
-    hyphens: auto;
+    /* Titel werden nicht automatisch getrennt: „bes-ser“ am Zeilenende
+       sieht in einer Headline schlecht aus, balance verteilt ganze Wörter.
+       Nur auf schmalen Bildschirmen trennt der Browser lange Komposita
+       („Spracherkennung“), die sonst die Seite bei 320 px in die Breite
+       schöben (#1845, WCAG 1.4.10); siehe die Regel nach .page-title.
+       break-word bleibt die letzte Rettung für ein einzelnes zu langes Wort. */
+    hyphens: manual;
     overflow-wrap: break-word;
   }
   /* Fließtext: pretty verhindert Schusterjungen am Absatzende, ohne wie
@@ -1532,10 +1536,34 @@
   color: var(--color-ink);
   font-size: var(--wp-font-size-h1);
   text-wrap: balance;
-  /* Long German compounds ("Datenschutzerklärung") would otherwise push a
-     390px viewport sideways. */
-  hyphens: auto;
+  /* No automatic hyphenation on titles; narrow screens get it back for long
+     compounds ("Datenschutzerklärung") in the rule below, so a 390px viewport
+     is never pushed sideways. */
+  hyphens: manual;
   overflow-wrap: break-word;
+}
+/* Narrow screens only: hyphenate long words in big titles (#1845), never
+   short ones like "besser" (at least 10 letters, 5 before and 5 after the
+   break). */
+@media (max-width: 40rem) {
+  h1,
+  h2,
+  .page-title {
+    hyphens: auto;
+    hyphenate-limit-chars: 10 5 5;
+    -webkit-hyphenate-limit-before: 5;
+    -webkit-hyphenate-limit-after: 5;
+  }
+}
+/* Chinese has no spaces, so a balanced title broke inside a word
+   ("改|进"). From tablet width on, titles break only at spaces and
+   punctuation; overflow-wrap above still rescues a run that is too long. */
+@media (min-width: 40.0625rem) {
+  :lang(zh) h1,
+  :lang(zh) h2,
+  :lang(zh) .page-title {
+    word-break: keep-all;
+  }
 }
 .page-hero__grid > * {
   min-width: 0;

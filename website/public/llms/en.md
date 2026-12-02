@@ -21,7 +21,8 @@ Local, no account and free to use is the baseline. On top of that, WhisPaste bri
 
 ## Speech recognition
 
-- Two local engines: Whisper (whisper.cpp, 99 languages, several model sizes) and Parakeet (about 25 European languages, fast even without a GPU).
+- Local speech models: Whisper (whisper.cpp, 99 languages, several model sizes), Parakeet (about 25 European languages, fast even without a GPU) or a model of your own.
+- Settings → Models lists every speech and text model with its size, languages, speed and accuracy. The model recommended for your computer comes first, and models that miss one of your languages are marked. With “+” you can search Hugging Face for more models after agreeing once, or add your own from an address or from files (speech models for whisper.cpp or sherpa-onnx, GGUF text models); WhisPaste checks that they run.
 - After a one-time model download, local recognition works offline.
 - A GPU is optional. Acceleration uses Metal on Apple Silicon and Vulkan on Windows and Linux; an optional CUDA pack is available for NVIDIA. Without a GPU, recognition runs on the CPU.
 - Optional cloud recognition through OpenAI or Deepgram with your own API key.
@@ -32,16 +33,20 @@ Local, no account and free to use is the baseline. On top of that, WhisPaste bri
 - Cleanup removes filler words and fixes punctuation, Concise shortens the text, Translate converts it into German, English, Spanish, French, Portuguese, Mandarin or Russian.
 - Runs locally (macOS and Windows; experimental on Linux) or through OpenAI with your own API key.
 - Your own presets with your own instruction (up to 500 characters); apply a preset later to an earlier recording, the original is kept. Instead of OpenAI, a compatible server of your own (for example Ollama, LM Studio, llama.cpp or KoboldCpp) on your computer or network works too.
+- The recommended local text model is Gemma 4 E2B; every text model has its own settings. In recordings and notes, Smart Mode also works on a selected passage (context menu or Ctrl+J, ⌘J on a Mac).
 
 ## Everyday features
 
 - Local Recordings area with search, filters, automatic saving and version history, plus notes with titles, images, checklists, a reading view and a focus mode.
+- Type [[ to link notes, recordings and snippets; notes can be filed in folders and archived, and spell check underlines typos in recordings, notes and snippets.
 - Snippets: saved text blocks inserted by hotkey or by a spoken trigger word; interactive snippets fill in a template.
 - File import: transcribe audio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) and video files (MP4, MOV, MKV, WebM), up to 1 GB and 6 hours. Audio files can also be sent straight from the file manager: “Open With” on a Mac, on Linux and in the Microsoft Store version for Windows, right-click with the Windows installer from the website.
-- Optionally, WhisPaste pauses music and video on Windows and Linux while you dictate, and “Send after pasting” presses Enter after the text is pasted (hold Alt as you release the hotkey; on Linux X11 only).
+- Optionally, WhisPaste pauses music and video or turns them down while you dictate (“Media while dictating”, on macOS, Windows and Linux), and “Send after pasting” presses Enter after the text is pasted (hold Alt as you release the hotkey; on Linux X11 only).
 - “Even out volume automatically” (on by default) raises quiet speech before recognition without amplifying silence or noise.
 - Up to five favorite recognition languages, marked with a star, come first in the language menus; a shortcut switches between them.
+- “More dictation keys”: up to three extra keys that each dictate in one fixed language, without automatic detection (on Linux with X11).
 - The Dictionary holds names and specialist terms; replacements fix recurring spellings, and WhisPaste suggests new ones from your repeated corrections.
+- “Add names from contacts…” adds names from your address book to the Dictionary; they stay on your device.
 - Profiles set language, speech model, Smart Mode, microphone and output for a specific app.
 - Edit selection (optional, off by default): select text in a supported app, press its hotkey and say what to change, for example “shorter” or “translate”; Smart Mode rewrites the selection.
 - If a transcription fails, the audio is kept for 24 hours by default, even after a crash, so you can try again.

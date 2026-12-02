@@ -62,6 +62,8 @@ describe("buildSoftwareApplicationSchema", () => {
     expect(schema.featureList as readonly string[]).toContain(
       "Text mit Smart Mode überarbeiten",
     );
+    // #3100: the model library (1.5.5) is part of the visible feature list.
+    expect(schema.featureList as readonly string[]).toContain("Sprachmodell frei wählen");
   });
 
   it("EN variant: switches inLanguage and url to en-US / /en/", () => {
@@ -79,6 +81,7 @@ describe("buildSoftwareApplicationSchema", () => {
     expect(schema.featureList as readonly string[]).toContain(
       "Revise text with Smart Mode",
     );
+    expect(schema.featureList as readonly string[]).toContain("Choose your speech model");
   });
 
   it("honours optional overrides for OS list, screenshots, and featureList", () => {

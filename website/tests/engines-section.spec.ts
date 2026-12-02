@@ -34,6 +34,27 @@ test('language names follow the page locale', async ({ page }) => {
   await expect(page.getByTestId('languages-grid').locator('li[data-code="de"]')).toHaveAttribute('title', 'allemand');
 });
 
+// #3100 (1.5.5): the model library leads the section in every language, with
+// the same five points and the real Models page (German UI only on /).
+const LIBRARY_POINTS = ['recommend', 'languages', 'search', 'own', 'text'] as const;
+
+test('the model library block shows its points and the real screenshot in all 8 languages', async ({ page }) => {
+  for (const path of ['/', '/en/', '/es/', '/pt/', '/it/', '/ru/', '/zh/', '/fr/']) {
+    await page.goto(path);
+    const library = page.getByTestId('engines-library');
+    await expect(library.locator('h3'), path).not.toBeEmpty();
+    for (const key of LIBRARY_POINTS) {
+      const point = page.getByTestId(`engines-library-${key}`);
+      await expect(point.locator('dt'), `${path} ${key}`).not.toBeEmpty();
+      await expect(point.locator('dd'), `${path} ${key}`).not.toBeEmpty();
+    }
+    const shot = library.locator('img');
+    const expected = path === '/' ? 'modelle-de.webp' : 'modelle-en.webp';
+    await expect(shot, path).toHaveAttribute('src', new RegExp(`/blog/neu-in-whispaste-1-5-5/${expected}$`));
+    expect((await shot.getAttribute('alt'))?.length ?? 0, path).toBeGreaterThan(20);
+  }
+});
+
 // #1595: the head carries the paper-cut illustration "on every computer".
 // One component for all languages, so every locale ships the same markup; it
 // carries no text, and reduced motion shows the still (no running animation).

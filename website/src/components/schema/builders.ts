@@ -157,6 +157,7 @@ export const DEFAULT_FEATURE_KEYS: readonly string[] = [
   "history",
   "privacy",
   "hardware",
+  "models",
   "notes",
   "vocabulary",
   "remote",

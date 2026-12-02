@@ -20,7 +20,7 @@ for (const path of ['/', '/en/', '/zh/'] as const) {
 
 // The "more" disclosure groups the remaining features by what they do for the
 // user (internal-notes), never as one flat feature list.
-const MORE_GROUPS = { dictate: 7, text: 4, safe: 3, fit: 3 } as const;
+const MORE_GROUPS = { dictate: 7, text: 4, safe: 3, fit: 4 } as const;
 
 for (const path of ['/', '/en/'] as const) {
   test(`${path}: "more" disclosure shows four titled benefit groups`, async ({ page }) => {

@@ -31,10 +31,13 @@ export function coveredBottom(viewportHeight: number, layers: Box[]): number {
 
 /** Painted boxes of the fixed bottom layers. The .cw root is a fixed column;
  *  only its visible children (teaser, launcher, panel) cover content. */
-function layerBoxes(): Box[] {
-  const boxes: Box[] = [];
+function barBoxes(): Box[] {
   const bar = document.querySelector<HTMLElement>('#mobile-cta.visible');
-  if (bar) boxes.push(bar.getBoundingClientRect());
+  return bar ? [bar.getBoundingClientRect()] : [];
+}
+
+function layerBoxes(): Box[] {
+  const boxes: Box[] = barBoxes();
   const cw = document.querySelector<HTMLElement>('.cw');
   if (cw) {
     for (const child of Array.from(cw.children)) {
@@ -51,6 +54,10 @@ export function installFocusUnobscured(): void {
   const update = () => {
     const px = coveredBottom(window.innerHeight, layerBoxes());
     root.style.setProperty('--wp-fixed-bottom-cover', `${px}px`);
+    // Room after the footer only for the full-width download bar: the contact
+    // teaser sits in a corner and is dismissible, and reserving its height
+    // left a large empty band below the footer on desktop.
+    root.style.setProperty('--wp-fixed-bottom-bar', `${coveredBottom(window.innerHeight, barBoxes())}px`);
   };
   let queued = false;
   const queue = () => {

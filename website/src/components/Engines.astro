@@ -1,8 +1,11 @@
 ---
 /**
- * `Engines.astro` — "which local engine fits you?": the two on-device STT
- * engines (Whisper via whisper.cpp, Parakeet via sherpa-onnx — see
- * `internal-notes` §4.2) as two cards with identical rows, followed directly by
+ * `Engines.astro` — "which local engine fits you?": first the model library
+ * (Settings → Models, #3100: every speech and text model on one page, the
+ * recommendation for this device on top, Hugging Face search and own models),
+ * shown with the real app screenshot from the 1.5.5 release post; then the
+ * two built-in on-device STT families (Whisper via whisper.cpp, Parakeet via
+ * sherpa-onnx — see `internal-notes` §4.2) as two cards with identical rows, followed directly by
  * the language grid (`#languages`, formerly its own section): one tile per
  * Whisper language, the Parakeet ones in colour — data from the app's own
  * lists via `src/data/stt-languages.ts`. The head carries the paper-cut
@@ -14,6 +17,12 @@ import { PARAKEET_LANGUAGES, WHISPER_LANGUAGES, languageName } from '../data/stt
 import { t, localePath, currentLocale, pathForSlug } from '../scripts/i18n.ts';
 
 const lang = currentLocale(Astro.currentLocale);
+
+// The model library: one point per thing the page does for the user. The
+// screenshot is the real Models page from the 1.5.5 release post (German UI
+// on the German page, English UI everywhere else).
+const libraryPoints = ['recommend', 'languages', 'search', 'own', 'text'] as const;
+const libraryShot = `/blog/neu-in-whispaste-1-5-5/modelle-${lang === 'de' ? 'de' : 'en'}.webp`;
 
 // Identical rows on both cards so they compare line by line.
 const engines = [
@@ -51,6 +60,31 @@ const tiles = WHISPER_LANGUAGES.map((code) => ({
       <h2 class="section-title" data-i18n="engines.title">{t(lang, "engines.title")}</h2>
       <p class="wp-lead mt-4" data-i18n="engines.desc">{t(lang, "engines.desc")}</p>
       <div class="wp-head-art" aria-hidden="true"><CutEveryComputer /></div>
+    </div>
+
+    <div class="engine-library" data-testid="engines-library">
+      <div class="engine-library__copy">
+        <h3 class="engine-library__title" data-i18n="engines.library.title">{t(lang, "engines.library.title")}</h3>
+        <p class="engine-library__desc" data-i18n="engines.library.desc">{t(lang, "engines.library.desc")}</p>
+        <dl class="engine-library__points">
+          {libraryPoints.map((key) => (
+            <div class="engine-library__point" data-testid={`engines-library-${key}`}>
+              <dt data-i18n={`engines.library.${key}.title`}>{t(lang, `engines.library.${key}.title`)}</dt>
+              <dd data-i18n={`engines.library.${key}.desc`}>{t(lang, `engines.library.${key}.desc`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <figure class="engine-library__shot">
+        <img
+          src={libraryShot}
+          alt={t(lang, "engines.library.imageAlt")}
+          width="1600"
+          height="1633"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
     </div>
 
     <div class="engine-grid">
@@ -111,6 +145,81 @@ const tiles = WHISPER_LANGUAGES.map((code) => ({
 </section>
 
 <style>
+  /* ---- Model library: copy + points beside the real Models page ---- */
+  .engine-library {
+    display: grid;
+    gap: var(--wp-space-8);
+    margin-bottom: var(--wp-space-12);
+    padding: var(--wp-card-pad);
+    border-radius: var(--wp-card-radius-lg);
+    border: 1px solid var(--wp-card-border);
+    background: var(--wp-card-fill);
+    box-shadow: var(--wp-card-shadow);
+  }
+  @media (min-width: 1024px) {
+    .engine-library {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: center;
+      gap: var(--wp-space-12);
+    }
+  }
+  .engine-library__title {
+    font-family: var(--font-display);
+    font-size: var(--wp-font-size-h3);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--wp-card-title);
+  }
+  .engine-library__desc {
+    margin-top: var(--wp-space-3);
+    font-size: var(--wp-font-size-md);
+    line-height: 1.6;
+    color: var(--wp-card-text);
+    max-width: var(--measure-lead);
+  }
+  .engine-library__points {
+    display: grid;
+    gap: var(--wp-space-4);
+    margin: var(--wp-space-5) 0 0;
+    padding-top: var(--wp-space-5);
+    border-top: 1px solid var(--wp-border-subtle);
+  }
+  @media (min-width: 640px) {
+    .engine-library__point {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--wp-space-4);
+    }
+  }
+  .engine-library__point dt {
+    font-size: var(--wp-font-size-md);
+    font-weight: 700;
+    color: var(--wp-card-title);
+  }
+  .engine-library__point dd {
+    margin: var(--wp-space-1) 0 0;
+    font-size: var(--wp-font-size-md);
+    line-height: 1.55;
+    color: var(--wp-card-text);
+  }
+  @media (min-width: 640px) {
+    .engine-library__point dd { margin-top: 0; }
+  }
+  .engine-library__shot {
+    margin: 0;
+    justify-self: center;
+    width: 100%;
+    max-width: 34rem;
+  }
+  .engine-library__shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--wp-card-radius-lg);
+    border: 1px solid var(--wp-border-subtle);
+  }
+
   .engine-grid {
     display: grid;
     gap: var(--wp-space-4);

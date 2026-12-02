@@ -23,7 +23,8 @@ Local, no account and free to use is the baseline. On top of that, WhisPaste bri
 
 ## Speech recognition
 
-- Two local engines: Whisper (whisper.cpp, 99 languages, several model sizes) and Parakeet (about 25 European languages, fast even without a GPU).
+- Local speech models: Whisper (whisper.cpp, 99 languages, several model sizes), Parakeet (about 25 European languages, fast even without a GPU) or a model of your own.
+- Settings → Models lists every speech and text model with its size, languages, speed and accuracy. The model recommended for your computer comes first, and models that miss one of your languages are marked. With “+” you can search Hugging Face for more models after agreeing once, or add your own from an address or from files (speech models for whisper.cpp or sherpa-onnx, GGUF text models); WhisPaste checks that they run.
 - After a one-time model download, local recognition works offline.
 - A GPU is optional. Acceleration uses Metal on Apple Silicon and Vulkan on Windows and Linux; an optional CUDA pack is available for NVIDIA. Without a GPU, recognition runs on the CPU.
 - Optional cloud recognition through OpenAI or Deepgram with your own API key.
@@ -34,16 +35,20 @@ Local, no account and free to use is the baseline. On top of that, WhisPaste bri
 - Cleanup removes filler words and fixes punctuation, Concise shortens the text, Translate converts it into German, English, Spanish, French, Portuguese, Mandarin or Russian.
 - Runs locally (macOS and Windows; experimental on Linux) or through OpenAI with your own API key.
 - Your own presets with your own instruction (up to 500 characters); apply a preset later to an earlier recording, the original is kept. Instead of OpenAI, a compatible server of your own (for example Ollama, LM Studio, llama.cpp or KoboldCpp) on your computer or network works too.
+- The recommended local text model is Gemma 4 E2B; every text model has its own settings. In recordings and notes, Smart Mode also works on a selected passage (context menu or Ctrl+J, ⌘J on a Mac).
 
 ## Everyday features
 
 - Local Recordings area with search, filters, automatic saving and version history, plus notes with titles, images, checklists, a reading view and a focus mode.
+- Type [[ to link notes, recordings and snippets; notes can be filed in folders and archived, and spell check underlines typos in recordings, notes and snippets.
 - Snippets: saved text blocks inserted by hotkey or by a spoken trigger word; interactive snippets fill in a template.
 - File import: transcribe audio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) and video files (MP4, MOV, MKV, WebM), up to 1 GB and 6 hours. Audio files can also be sent straight from the file manager: “Open With” on a Mac, on Linux and in the Microsoft Store version for Windows, right-click with the Windows installer from the website.
-- Optionally, WhisPaste pauses music and video on Windows and Linux while you dictate, and “Send after pasting” presses Enter after the text is pasted (hold Alt as you release the hotkey; on Linux X11 only).
+- Optionally, WhisPaste pauses music and video or turns them down while you dictate (“Media while dictating”, on macOS, Windows and Linux), and “Send after pasting” presses Enter after the text is pasted (hold Alt as you release the hotkey; on Linux X11 only).
 - “Even out volume automatically” (on by default) raises quiet speech before recognition without amplifying silence or noise.
 - Up to five favorite recognition languages, marked with a star, come first in the language menus; a shortcut switches between them.
+- “More dictation keys”: up to three extra keys that each dictate in one fixed language, without automatic detection (on Linux with X11).
 - The Dictionary holds names and specialist terms; replacements fix recurring spellings, and WhisPaste suggests new ones from your repeated corrections.
+- “Add names from contacts…” adds names from your address book to the Dictionary; they stay on your device.
 - Profiles set language, speech model, Smart Mode, microphone and output for a specific app.
 - Edit selection (optional, off by default): select text in a supported app, press its hotkey and say what to change, for example “shorter” or “translate”; Smart Mode rewrites the selection.
 - If a transcription fails, the audio is kept for 24 hours by default, even after a crash, so you can try again.
@@ -120,7 +125,8 @@ Lokal, ohne Konto und kostenlos nutzbar ist die Grundlage. Darüber hinaus bring
 
 ## Spracherkennung
 
-- Zwei lokale Engines: Whisper (whisper.cpp, 99 Sprachen, mehrere Modellgrößen) und Parakeet (rund 25 europäische Sprachen, schnell auch ohne GPU).
+- Lokale Sprachmodelle: Whisper (whisper.cpp, 99 Sprachen, mehrere Modellgrößen), Parakeet (rund 25 europäische Sprachen, schnell auch ohne GPU) oder ein eigenes Modell.
+- Einstellungen → Modelle zeigt alle Sprach- und Textmodelle mit Größe, Sprachen, Tempo und Genauigkeit. Das für deinen Rechner empfohlene Modell steht oben, Modelle, die eine deiner Sprachen nicht schreiben, sind markiert. Über „+“ suchst du nach einmaliger Zustimmung weitere Modelle auf Hugging Face oder fügst eigene von einer Adresse oder aus Dateien hinzu (Sprachmodelle für whisper.cpp oder sherpa-onnx, Textmodelle im GGUF-Format); WhisPaste prüft, ob sie laufen.
 - Nach einem einmaligen Modell-Download funktioniert die lokale Erkennung offline.
 - Eine GPU ist optional. Beschleunigt wird mit Metal auf Apple Silicon und Vulkan unter Windows und Linux; für NVIDIA gibt es ein optionales CUDA-Paket. Ohne GPU läuft die Erkennung auf der CPU.
 - Optional Cloud-Erkennung über OpenAI oder Deepgram mit eigenem API-Schlüssel.
@@ -131,16 +137,20 @@ Lokal, ohne Konto und kostenlos nutzbar ist die Grundlage. Darüber hinaus bring
 - Aufräumen entfernt Füllwörter und korrigiert die Zeichensetzung, Kürzen fasst den Text knapper, Übersetzen überträgt ihn ins Deutsche, Englische, Spanische, Französische, Portugiesische, Mandarin oder Russische.
 - Läuft lokal (macOS und Windows; unter Linux experimentell) oder über OpenAI mit eigenem API-Schlüssel.
 - Eigene Presets mit eigener Anweisung (bis 500 Zeichen); ein Preset lässt sich später auf eine frühere Aufnahme anwenden, das Original bleibt. Statt OpenAI funktioniert auch ein eigener kompatibler Server (etwa Ollama, LM Studio, llama.cpp oder KoboldCpp) auf dem Rechner oder im lokalen Netz.
+- Empfohlenes lokales Textmodell ist Gemma 4 E2B; jedes Textmodell hat eigene Einstellungen. In Aufnahmen und Notizen arbeitet Smart Mode auch auf einer markierten Stelle (Kontextmenü oder Strg+J, am Mac ⌘J).
 
 ## Im Alltag
 
 - Lokaler Bereich Aufnahmen mit Suche, Filtern, automatischem Speichern und Versionsverlauf, dazu Notizen mit Titeln, Bildern, Checklisten, Leseansicht und Fokusmodus.
+- Mit [[ verknüpfst du Notizen, Aufnahmen und Textbausteine; Notizen lassen sich in Ordnern ablegen und archivieren, und die Rechtschreibprüfung unterstreicht Tippfehler in Aufnahmen, Notizen und Textbausteinen.
 - Textbausteine: gespeicherte Texte, eingefügt per Tastenkürzel oder gesprochenem Auslösewort; interaktive Bausteine füllen eine Vorlage aus.
 - Datei-Import: Audio- (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) und Videodateien (MP4, MOV, MKV, WebM) bis 1 GB und 6 Stunden transkribieren. Audiodateien gehen auch direkt aus dem Dateimanager an WhisPaste: auf dem Mac, unter Linux und in der Version aus dem Microsoft Store über „Öffnen mit“, mit dem Windows-Installer von der Website per Rechtsklick.
-- Optional pausiert WhisPaste unter Windows und Linux Musik und Videos während des Diktats, und „Nach dem Einfügen senden“ drückt nach dem Einfügen Enter (Alt beim Loslassen des Hotkeys halten; unter Linux nur X11).
+- Optional pausiert WhisPaste Musik und Videos während des Diktats oder stellt sie leiser („Medien beim Diktat“, auf macOS, Windows und Linux), und „Nach dem Einfügen senden“ drückt nach dem Einfügen Enter (Alt beim Loslassen des Hotkeys halten; unter Linux nur X11).
 - „Lautstärke automatisch angleichen“ (standardmäßig an) hebt leise Sprache vor der Erkennung an, ohne Stille oder Rauschen zu verstärken.
 - Bis zu fünf Lieblings-Erkennungssprachen, mit dem Stern markiert, stehen in den Sprachmenüs oben; ein Tastenkürzel wechselt zwischen ihnen.
+- „Weitere Diktiertasten“: bis zu drei zusätzliche Tasten, die jeweils fest in einer Sprache diktieren, ohne automatische Erkennung (unter Linux mit X11).
 - Das Wörterbuch hält Namen und Fachbegriffe; Ersetzungen korrigieren wiederkehrende Schreibweisen, und aus wiederholten Korrekturen schlägt WhisPaste neue vor.
+- „Namen aus Kontakten übernehmen…“ holt Namen aus deinem Adressbuch ins Wörterbuch; sie bleiben auf dem Gerät.
 - Profile legen Sprache, Sprachmodell, Smart Mode, Mikrofon und Ausgabe für eine bestimmte App fest.
 - Auswahl bearbeiten (optional, standardmäßig aus): Text in einer unterstützten App markieren, das Tastenkürzel dafür drücken und sagen, was sich ändern soll, etwa „kürzer“ oder „übersetzen“; Smart Mode überarbeitet die Auswahl.
 - Scheitert eine Transkription, bleibt das Audio standardmäßig 24 Stunden erhalten, auch nach einem Absturz, und du kannst es erneut versuchen.
@@ -217,7 +227,8 @@ Local, sin cuenta y de uso gratuito es el punto de partida. Además, WhisPaste o
 
 ## Reconocimiento de voz
 
-- Dos motores locales: Whisper (whisper.cpp, 99 idiomas, varios tamaños de modelo) y Parakeet (unos 25 idiomas europeos, rápido incluso sin GPU).
+- Modelos de voz locales: Whisper (whisper.cpp, 99 idiomas, varios tamaños de modelo), Parakeet (unos 25 idiomas europeos, rápido incluso sin GPU) o un modelo propio.
+- Ajustes → Modelos muestra todos los modelos de voz y de texto con su tamaño, idiomas, velocidad y precisión. El modelo recomendado para tu ordenador aparece arriba, y se marcan los que no escriben alguno de tus idiomas. Con «+» buscas más modelos en Hugging Face tras dar tu consentimiento una vez, o añades los tuyos desde una dirección o desde archivos (modelos de voz para whisper.cpp o sherpa-onnx, modelos de texto GGUF); WhisPaste comprueba que funcionan.
 - Tras una descarga única del modelo, el reconocimiento local funciona sin conexión.
 - La GPU es opcional. La aceleración usa Metal en Apple Silicon y Vulkan en Windows y Linux; para NVIDIA hay un paquete CUDA opcional. Sin GPU, el reconocimiento se ejecuta en la CPU.
 - Reconocimiento en la nube opcional a través de OpenAI o Deepgram con tu propia clave de API.
@@ -228,16 +239,20 @@ Local, sin cuenta y de uso gratuito es el punto de partida. Además, WhisPaste o
 - Limpiar elimina muletillas y corrige la puntuación, Resumir acorta el texto y Traducir lo convierte al alemán, inglés, español, francés, portugués, mandarín o ruso.
 - Funciona localmente (macOS y Windows; experimental en Linux) o a través de OpenAI con tu propia clave de API.
 - Presets propios con tu propia instrucción (hasta 500 caracteres); un preset se puede aplicar más tarde a una grabación anterior y el original se conserva. En lugar de OpenAI también funciona un servidor compatible propio (por ejemplo Ollama, LM Studio, llama.cpp o KoboldCpp) en tu ordenador o tu red local.
+- El modelo de texto local recomendado es Gemma 4 E2B; cada modelo de texto tiene sus propios ajustes. En grabaciones y notas, Smart Mode también trabaja sobre un pasaje seleccionado (menú contextual o Ctrl+J, ⌘J en Mac).
 
 ## En el día a día
 
 - Área local Grabaciones con búsqueda, filtros, guardado automático e historial de versiones, además de notas con títulos, imágenes, listas de tareas, vista de lectura y modo concentración.
+- Con [[ enlazas notas, grabaciones y fragmentos; las notas se pueden ordenar en carpetas y archivar, y el corrector ortográfico subraya las erratas en grabaciones, notas y fragmentos.
 - Fragmentos: bloques de texto guardados que se insertan con un atajo o una palabra clave dicha en voz alta; los fragmentos interactivos rellenan una plantilla.
 - Importación de archivos: transcribe audio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) y vídeo (MP4, MOV, MKV, WebM), hasta 1 GB y 6 horas. Los archivos de audio también se envían desde el explorador de archivos: con «Abrir con» en Mac, en Linux y en la versión de Microsoft Store para Windows, o con clic derecho con el instalador para Windows de la web.
-- Opcionalmente, WhisPaste pausa la música y los vídeos en Windows y Linux mientras dictas, y «Enviar tras pegar» pulsa Intro después de pegar (mantén Alt al soltar el atajo; en Linux solo X11).
+- Opcionalmente, WhisPaste pausa la música y los vídeos o baja su volumen mientras dictas («Multimedia al dictar», en macOS, Windows y Linux), y «Enviar tras pegar» pulsa Intro después de pegar (mantén Alt al soltar el atajo; en Linux solo X11).
 - «Igualar el volumen automáticamente» (activado por defecto) sube la voz baja antes del reconocimiento sin amplificar el silencio ni el ruido.
 - Hasta cinco idiomas de reconocimiento favoritos, marcados con una estrella, aparecen primero en los menús de idioma; un atajo cambia entre ellos.
+- «Más teclas de dictado»: hasta tres teclas adicionales que dictan cada una en un idioma fijo, sin detección automática (en Linux con X11).
 - El vocabulario guarda nombres y términos especializados; los reemplazos corrigen errores recurrentes y WhisPaste propone nuevos a partir de tus correcciones repetidas.
+- «Añadir nombres de contactos…» lleva nombres de tu agenda al vocabulario; se quedan en tu dispositivo.
 - Los perfiles fijan idioma, modelo de voz, Smart Mode, micrófono y salida para una app concreta.
 - Editar selección (opcional, desactivado por defecto): selecciona texto en una app compatible, pulsa su atajo y di qué quieres cambiar, por ejemplo «más corto» o «traducir»; Smart Mode reescribe la selección.
 - Si una transcripción falla, el audio se conserva 24 horas por defecto, incluso tras un cierre inesperado, para que puedas reintentarlo.
@@ -314,7 +329,8 @@ Local, sem conta e de uso gratuito é o ponto de partida. Além disso, o WhisPas
 
 ## Reconhecimento de voz
 
-- Dois motores locais: Whisper (whisper.cpp, 99 idiomas, vários tamanhos de modelo) e Parakeet (cerca de 25 idiomas europeus, rápido mesmo sem GPU).
+- Modelos de voz locais: Whisper (whisper.cpp, 99 idiomas, vários tamanhos de modelo), Parakeet (cerca de 25 idiomas europeus, rápido mesmo sem GPU) ou um modelo próprio.
+- Configurações → Modelos mostra todos os modelos de voz e de texto com tamanho, idiomas, velocidade e precisão. O modelo recomendado para o seu computador aparece no topo, e os que não escrevem algum dos seus idiomas ficam marcados. Com “+” você busca mais modelos no Hugging Face depois de consentir uma vez, ou adiciona os seus a partir de um endereço ou de arquivos (modelos de voz para whisper.cpp ou sherpa-onnx, modelos de texto GGUF); o WhisPaste verifica se funcionam.
 - Depois de baixar o modelo uma vez, o reconhecimento local funciona offline.
 - A GPU é opcional. A aceleração usa Metal no Apple Silicon e Vulkan no Windows e no Linux; para NVIDIA há um pacote CUDA opcional. Sem GPU, o reconhecimento roda na CPU.
 - Reconhecimento na nuvem opcional via OpenAI ou Deepgram com sua própria chave de API.
@@ -325,16 +341,20 @@ Local, sem conta e de uso gratuito é o ponto de partida. Além disso, o WhisPas
 - Limpar remove palavras de preenchimento e corrige a pontuação, Resumir encurta o texto e Traduzir o converte para alemão, inglês, espanhol, francês, português, mandarim ou russo.
 - Roda localmente (macOS e Windows; experimental no Linux) ou via OpenAI com sua própria chave de API.
 - Presets próprios com sua própria instrução (até 500 caracteres); um preset pode ser aplicado depois a uma gravação anterior e o original é mantido. Em vez da OpenAI, também funciona um servidor compatível próprio (por exemplo Ollama, LM Studio, llama.cpp ou KoboldCpp) no computador ou na rede local.
+- O modelo de texto local recomendado é o Gemma 4 E2B; cada modelo de texto tem configurações próprias. Em gravações e notas, o Smart Mode também funciona num trecho selecionado (menu de contexto ou Ctrl+J, ⌘J no Mac).
 
 ## No dia a dia
 
 - Área local Gravações com busca, filtros, salvamento automático e histórico de versões, além de notas com títulos, imagens, listas de tarefas, modo de leitura e modo foco.
+- Com [[ você vincula notas, gravações e snippets; notas podem ser organizadas em pastas e arquivadas, e a verificação ortográfica sublinha erros de digitação em gravações, notas e snippets.
 - Snippets: blocos de texto salvos, inseridos por atalho ou por uma palavra-gatilho falada; snippets interativos preenchem um modelo.
 - Importação de arquivos: transcreva áudio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) e vídeo (MP4, MOV, MKV, WebM), até 1 GB e 6 horas. Arquivos de áudio também podem ser enviados pelo gerenciador de arquivos: com “Abrir com” no Mac, no Linux e na versão da Microsoft Store para Windows, ou com o botão direito com o instalador para Windows do site.
-- Opcionalmente, o WhisPaste pausa músicas e vídeos no Windows e no Linux enquanto você dita, e “Enviar após colar” pressiona Enter depois de colar (segure Alt ao soltar o atalho; no Linux, só X11).
+- Opcionalmente, o WhisPaste pausa músicas e vídeos ou abaixa o volume enquanto você dita (“Mídia ao ditar”, no macOS, no Windows e no Linux), e “Enviar após colar” pressiona Enter depois de colar (segure Alt ao soltar o atalho; no Linux, só X11).
 - «Igualar o volume automaticamente» (ativado por padrão) aumenta a fala baixa antes do reconhecimento sem amplificar silêncio ou ruído.
 - Até cinco idiomas de reconhecimento favoritos, marcados com uma estrela, aparecem primeiro nos menus de idioma; um atalho alterna entre eles.
+- “Mais teclas de ditado”: até três teclas extras que ditam, cada uma, num idioma fixo, sem detecção automática (no Linux com X11).
 - O vocabulário guarda nomes e termos técnicos; substituições corrigem grafias recorrentes, e o WhisPaste sugere novas a partir das suas correções repetidas.
+- “Adicionar nomes dos contatos…” traz nomes da sua agenda para o vocabulário; eles ficam no seu dispositivo.
 - Perfis definem idioma, modelo de voz, Smart Mode, microfone e saída para um app específico.
 - Editar seleção (opcional, desativado por padrão): selecione um texto em um app compatível, pressione o atalho e diga o que mudar, por exemplo “mais curto” ou “traduzir”; o Smart Mode reescreve a seleção.
 - Se uma transcrição falhar, o áudio é mantido por 24 horas por padrão, mesmo após uma falha do app, para você tentar de novo.
@@ -411,7 +431,8 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 
 ## Riconoscimento vocale
 
-- Due motori locali: Whisper (whisper.cpp, 99 lingue, varie dimensioni di modello) e Parakeet (circa 25 lingue europee, veloce anche senza GPU).
+- Modelli vocali locali: Whisper (whisper.cpp, 99 lingue, diverse dimensioni di modello), Parakeet (circa 25 lingue europee, veloce anche senza GPU) o un tuo modello.
+- Impostazioni → Modelli mostra tutti i modelli vocali e di testo con dimensione, lingue, velocità e precisione. Il modello consigliato per il tuo computer compare in cima, e quelli che non scrivono una delle tue lingue sono segnalati. Con «+» cerchi altri modelli su Hugging Face dopo aver dato il consenso una volta, oppure aggiungi i tuoi da un indirizzo o da file (modelli vocali per whisper.cpp o sherpa-onnx, modelli di testo GGUF); WhisPaste verifica che funzionino.
 - Dopo un unico download del modello, il riconoscimento locale funziona offline.
 - La GPU è facoltativa. L’accelerazione usa Metal su Apple Silicon e Vulkan su Windows e Linux; per NVIDIA è disponibile un pacchetto CUDA facoltativo. Senza GPU il riconoscimento gira sulla CPU.
 - Riconoscimento cloud facoltativo tramite OpenAI o Deepgram con la tua chiave API.
@@ -422,16 +443,20 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 - Pulizia rimuove le parole riempitive e corregge la punteggiatura, Sintesi accorcia il testo, Traduci lo converte in tedesco, inglese, spagnolo, francese, portoghese, cinese mandarino o russo.
 - Funziona localmente (macOS e Windows; sperimentale su Linux) oppure tramite OpenAI con la tua chiave API.
 - Preset propri con una tua istruzione (fino a 500 caratteri); un preset si può applicare in seguito a una registrazione precedente e l’originale resta. Al posto di OpenAI funziona anche un tuo server compatibile (per esempio Ollama, LM Studio, llama.cpp o KoboldCpp) sul computer o nella rete locale.
+- Il modello di testo locale consigliato è Gemma 4 E2B; ogni modello di testo ha impostazioni proprie. In registrazioni e note, Smart Mode lavora anche su un passaggio selezionato (menu contestuale o Ctrl+J, ⌘J su Mac).
 
 ## Nell’uso quotidiano
 
 - Area locale Registrazioni con ricerca, filtri, salvataggio automatico e cronologia delle versioni, più note con titoli, immagini, liste di controllo, vista di lettura e modalità concentrazione.
+- Con [[ colleghi note, registrazioni e snippet; le note si possono ordinare in cartelle e archiviare, e il controllo ortografico sottolinea i refusi in registrazioni, note e snippet.
 - Snippet: blocchi di testo salvati, inseriti con una scorciatoia o con una parola chiave pronunciata; gli snippet interattivi compilano un modello.
 - Importazione di file: trascrivi audio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) e video (MP4, MOV, MKV, WebM), fino a 1 GB e 6 ore. I file audio si possono inviare anche dal file manager: con «Apri con» su Mac, su Linux e nella versione Microsoft Store per Windows, oppure con il tasto destro con l’installer per Windows del sito.
-- Se vuoi, WhisPaste mette in pausa musica e video su Windows e Linux mentre detti, e l’invio dopo l’incolla preme Invio dopo aver incollato (tieni premuto Alt mentre rilasci la scorciatoia; su Linux solo X11).
+- Se vuoi, WhisPaste mette in pausa musica e video o ne abbassa il volume mentre detti («Media durante la dettatura», su macOS, Windows e Linux), e l’invio dopo l’incolla preme Invio dopo aver incollato (tieni premuto Alt mentre rilasci la scorciatoia; su Linux solo X11).
 - “Even out volume automatically” (attivo per impostazione predefinita) alza la voce bassa prima del riconoscimento senza amplificare silenzio o rumore.
 - Fino a cinque lingue di riconoscimento preferite, contrassegnate con la stella, compaiono per prime nei menu della lingua; una scorciatoia passa dall’una all’altra.
+- «Altri tasti di dettatura»: fino a tre tasti aggiuntivi che dettano ciascuno in una lingua fissa, senza riconoscimento automatico (su Linux con X11).
 - Il vocabolario contiene nomi e termini specialistici; le sostituzioni correggono grafie ricorrenti e WhisPaste ne propone di nuove dalle tue correzioni ripetute.
+- «Aggiungi nomi dai contatti…» porta i nomi dalla tua rubrica nel vocabolario; restano sul tuo dispositivo.
 - I profili stabiliscono lingua, modello vocale, Smart Mode, microfono e uscita per un’app specifica.
 - Modifica la selezione (facoltativo, disattivato per impostazione predefinita): seleziona del testo in un’app supportata, premi la sua scorciatoia e di’ cosa cambiare, per esempio “più breve” o “traduci”; Smart Mode riscrive la selezione.
 - Se una trascrizione non riesce, l’audio viene conservato per 24 ore per impostazione predefinita, anche dopo un crash, così puoi riprovare.
@@ -508,7 +533,8 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 
 ## Распознавание речи
 
-- Два локальных движка: Whisper (whisper.cpp, 99 языков, несколько размеров моделей) и Parakeet (около 25 европейских языков, быстро даже без GPU).
+- Локальные модели распознавания речи: Whisper (whisper.cpp, 99 языков, несколько размеров модели), Parakeet (около 25 европейских языков, быстро даже без GPU) или своя модель.
+- Раздел Настройки → Модели показывает все модели распознавания речи и текстовые модели с размером, языками, скоростью и точностью. Модель, рекомендованная для вашего компьютера, стоит вверху, а модели, которые не пишут на одном из ваших языков, помечены. Через «+» после однократного согласия можно искать модели на Hugging Face или добавить свои по адресу или из файлов (модели распознавания речи для whisper.cpp или sherpa-onnx, текстовые модели GGUF); WhisPaste проверяет, что они работают.
 - После однократной загрузки модели локальное распознавание работает без интернета.
 - GPU не обязателен. Ускорение использует Metal на Apple Silicon и Vulkan в Windows и Linux; для NVIDIA есть дополнительный пакет CUDA. Без GPU распознавание выполняется на CPU.
 - Дополнительно — облачное распознавание через OpenAI или Deepgram с вашим собственным API-ключом.
@@ -519,16 +545,20 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 - Очистка убирает слова-паразиты и исправляет пунктуацию, Сокращение делает текст короче, Перевод переводит его на немецкий, английский, испанский, французский, португальский, китайский (мандаринский) или русский.
 - Работает локально (macOS и Windows; в Linux экспериментально) или через OpenAI с вашим API-ключом.
 - Собственные пресеты со своей инструкцией (до 500 символов); пресет можно позже применить к прежней записи, оригинал сохраняется. Вместо OpenAI подойдёт и собственный совместимый сервер (например, Ollama, LM Studio, llama.cpp или KoboldCpp) на компьютере или в локальной сети.
+- Рекомендуемая локальная текстовая модель — Gemma 4 E2B; у каждой текстовой модели свои настройки. В записях и заметках Умный режим работает и с выделенным фрагментом (контекстное меню или Ctrl+J, ⌘J на Mac).
 
 ## В повседневной работе
 
 - Локальный раздел «Записи» с поиском, фильтрами, автосохранением и историей версий, а также заметки с заголовками, изображениями, чек-листами, режимом чтения и режимом фокусировки.
+- Через [[ вы связываете заметки, записи и фрагменты; заметки можно раскладывать по папкам и архивировать, а проверка орфографии подчёркивает опечатки в записях, заметках и фрагментах.
 - Фрагменты: сохранённые блоки текста, которые вставляются по сочетанию клавиш или по произнесённому ключевому слову; интерактивные фрагменты заполняют шаблон.
 - Импорт файлов: расшифровка аудио (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) и видео (MP4, MOV, MKV, WebM) размером до 1 ГБ и длительностью до 6 часов. Аудиофайлы можно отправить и из файлового менеджера: через «Открыть в программе» на Mac, через «Открыть с помощью» в Linux и в версии для Windows из Microsoft Store или правой кнопкой мыши с установщиком для Windows с сайта.
-- По желанию WhisPaste ставит музыку и видео на паузу в Windows и Linux, пока вы диктуете, а «Отправка после вставки» нажимает Enter после вставки (удерживайте Alt, отпуская сочетание клавиш; в Linux только X11).
+- По желанию WhisPaste ставит музыку и видео на паузу или делает их тише, пока вы диктуете («Медиа во время диктовки», в macOS, Windows и Linux), а «Отправка после вставки» нажимает Enter после вставки (удерживайте Alt, отпуская сочетание клавиш; в Linux только X11).
 - «Автоматически выравнивать громкость» (включено по умолчанию) поднимает тихую речь перед распознаванием, не усиливая тишину и шум.
 - До пяти избранных языков распознавания, отмеченных звёздочкой, стоят первыми в языковых меню; сочетание клавиш переключает между ними.
+- «Дополнительные клавиши диктовки»: до трёх клавиш, каждая из которых диктует на одном заданном языке без автоопределения (в Linux с X11).
 - Словарь хранит имена и специальные термины; замены исправляют повторяющиеся варианты написания, а по вашим повторным исправлениям WhisPaste предлагает новые.
+- «Добавить имена из контактов…» переносит имена из адресной книги в словарь; они остаются на вашем устройстве.
 - Профили задают язык, модель распознавания речи, Умный режим, микрофон и вывод для конкретного приложения.
 - Редактирование выделения (дополнительно, по умолчанию выключено): выделите текст в поддерживаемом приложении, нажмите сочетание клавиш и скажите, что изменить, например «короче» или «переведи»; Умный режим перепишет выделенный текст.
 - Если расшифровка не удалась, аудио по умолчанию хранится 24 часа, даже после сбоя, чтобы можно было повторить попытку.
@@ -605,7 +635,8 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 
 ## 语音识别
 
-- 两个本地引擎：Whisper（whisper.cpp，99 种语言，多种模型大小）和 Parakeet（约 25 种欧洲语言，即使没有 GPU 也很快）。
+- 本地语音模型：Whisper（whisper.cpp，99 种语言，多种模型大小）、Parakeet（约 25 种欧洲语言，没有 GPU 也很快），或你自己的模型。
+- 设置 → 模型列出所有语音模型和文本模型，并显示大小、语言、速度和准确度。推荐给你电脑的模型排在最上方，不支持你某种语言的模型会被标出。点击“+”并同意一次后，可在 Hugging Face 上搜索更多模型，或通过地址或文件添加你自己的模型（适用于 whisper.cpp 或 sherpa-onnx 的语音模型、GGUF 文本模型）；WhisPaste 会检查它们能否运行。
 - 一次性下载模型后，本地识别可离线使用。
 - GPU 不是必需的。在 Apple Silicon 上使用 Metal 加速，在 Windows 和 Linux 上使用 Vulkan；NVIDIA 显卡可选装 CUDA 包。没有 GPU 时，识别在 CPU 上运行。
 - 可选的云端识别：通过 OpenAI 或 Deepgram，使用你自己的 API 密钥。
@@ -616,16 +647,20 @@ Locale, senza account e gratuito da usare è il punto di partenza. In più, Whis
 - “整理”去除口头禅并修正标点，“精简”缩短文本，“翻译”将其译为德语、英语、西班牙语、法语、葡萄牙语、普通话或俄语。
 - 可在本地运行（macOS 和 Windows；Linux 上为实验性），也可通过 OpenAI 使用你自己的 API 密钥。
 - 可用自己的指令（最多 500 个字符）保存自定义预设，并在之后将预设应用到较早的录音上，原文会保留。除了 OpenAI，也可以使用本机或局域网中自己的兼容服务器（例如 Ollama、LM Studio、llama.cpp 或 KoboldCpp）。
+- 推荐的本地文本模型是 Gemma 4 E2B；每个文本模型都有自己的设置。在录音和笔记中，智能模式也可只处理选中的段落（右键菜单或 Ctrl+J，Mac 上为 ⌘J）。
 
 ## 日常功能
 
 - 本地“录音”页面，支持搜索、筛选、自动保存和版本历史；笔记支持标题、图片、清单、阅读视图和专注模式。
+- 输入 [[ 可链接笔记、录音和文本片段；笔记可放入文件夹或归档，拼写检查会在录音、笔记和文本片段中标出错别字。
 - 文本片段：保存的文本块，可通过快捷键或说出的触发词插入；交互式片段会引导你填写模板。
 - 文件导入：转写音频（WAV、MP3、FLAC、M4A、AAC、Ogg、Opus）和视频文件（MP4、MOV、MKV、WebM），最大 1 GB、6 小时。也可以直接从文件管理器发送音频文件：在 Mac、Linux 和 Windows 的 Microsoft Store 版本中使用“打开方式”，使用网站上的 Windows 安装程序时右键点击。
-- 可选：WhisPaste 在 Windows 和 Linux 上于口述期间暂停音乐和视频；“粘贴后发送”会在粘贴后按下回车（松开快捷键时按住 Alt；Linux 上仅限 X11）。
+- 可选：WhisPaste 在口述期间暂停音乐和视频或调低音量（“听写时的媒体”，支持 macOS、Windows 和 Linux）；“粘贴后发送”会在粘贴后按下回车（松开快捷键时按住 Alt；Linux 上仅限 X11）。
 - “Even out volume automatically”（默认开启）会在识别前提升较轻的语音，不会放大静音或噪声。
 - 最多五种用星标收藏的识别语言排在语言菜单最前面，可用快捷键在它们之间切换。
+- “更多听写快捷键”：最多三个额外按键，每个都用固定语言听写，不做自动识别（Linux 上需 X11）。
 - 词汇表保存人名和专业术语；替换规则纠正常见拼写，WhisPaste 还会根据你的重复纠正给出新建议。
+- “从联系人添加姓名…”可将通讯录中的姓名加入词典；它们只保存在你的设备上。
 - 配置文件可为特定应用设定语言、语音模型、智能模式、麦克风和输出方式。
 - 修改选中内容（可选，默认关闭）：在受支持的应用中选中文字，按下对应的快捷键并说出要改什么，例如“更短”或“翻译”；智能模式会改写选中的内容。
 - 如果转写失败，音频默认保留 24 小时，即使应用崩溃也不例外，方便你重试。
@@ -702,7 +737,8 @@ Local, sans compte et gratuit à l’usage : c’est le point de départ. En plu
 
 ## Reconnaissance vocale
 
-- Deux moteurs locaux : Whisper (whisper.cpp, 99 langues, plusieurs tailles de modèle) et Parakeet (environ 25 langues européennes, rapide même sans GPU).
+- Modèles vocaux locaux : Whisper (whisper.cpp, 99 langues, plusieurs tailles de modèle), Parakeet (environ 25 langues européennes, rapide même sans GPU) ou votre propre modèle.
+- Paramètres → Modèles liste tous les modèles vocaux et de texte avec leur taille, leurs langues, leur vitesse et leur précision. Le modèle recommandé pour votre ordinateur apparaît en tête, et ceux qui n’écrivent pas l’une de vos langues sont signalés. Avec « + », vous cherchez d’autres modèles sur Hugging Face après un accord unique, ou ajoutez les vôtres depuis une adresse ou des fichiers (modèles vocaux pour whisper.cpp ou sherpa-onnx, modèles de texte GGUF) ; WhisPaste vérifie qu’ils fonctionnent.
 - Après un téléchargement unique du modèle, la reconnaissance locale fonctionne hors ligne.
 - Un GPU est facultatif. L’accélération utilise Metal sur Apple Silicon et Vulkan sous Windows et Linux ; un pack CUDA facultatif existe pour NVIDIA. Sans GPU, la reconnaissance s’exécute sur le processeur.
 - Reconnaissance dans le cloud facultative via OpenAI ou Deepgram avec votre propre clé API.
@@ -713,16 +749,20 @@ Local, sans compte et gratuit à l’usage : c’est le point de départ. En plu
 - Nettoyer supprime les mots de remplissage et corrige la ponctuation, Condenser raccourcit le texte, Traduire le convertit en allemand, anglais, espagnol, français, portugais, mandarin ou russe.
 - Fonctionne localement (macOS et Windows ; expérimental sous Linux) ou via OpenAI avec votre propre clé API.
 - Vos propres préréglages avec votre propre consigne (jusqu’à 500 caractères) ; un préréglage peut s’appliquer plus tard à un enregistrement antérieur, l’original est conservé. À la place d’OpenAI, votre propre serveur compatible (par exemple Ollama, LM Studio, llama.cpp ou KoboldCpp) sur votre ordinateur ou votre réseau local fonctionne aussi.
+- Le modèle de texte local recommandé est Gemma 4 E2B ; chaque modèle de texte a ses propres réglages. Dans les enregistrements et les notes, Smart Mode agit aussi sur un passage sélectionné (menu contextuel ou Ctrl+J, ⌘J sur Mac).
 
 ## Au quotidien
 
 - Section locale Enregistrements avec recherche, filtres, enregistrement automatique et historique des versions, plus des notes avec titres, images, cases à cocher, vue lecture et mode concentration.
+- Tapez [[ pour lier notes, enregistrements et extraits ; les notes se rangent dans des dossiers et s’archivent, et le correcteur orthographique souligne les fautes de frappe dans les enregistrements, notes et extraits.
 - Extraits : blocs de texte enregistrés, insérés par raccourci ou par un mot déclencheur prononcé ; les extraits interactifs remplissent un modèle.
 - Import de fichiers : transcrivez de l’audio (WAV, MP3, FLAC, M4A, AAC, Ogg, Opus) et de la vidéo (MP4, MOV, MKV, WebM), jusqu’à 1 Go et 6 heures. Un fichier audio peut aussi partir du gestionnaire de fichiers : « Ouvrir avec » sur Mac, sous Linux et dans la version Microsoft Store pour Windows, clic droit avec l’installateur Windows du site.
-- En option, WhisPaste met en pause la musique et les vidéos sous Windows et Linux pendant la dictée, et l’envoi après collage appuie sur Entrée une fois le texte collé (maintenir Alt en relâchant le raccourci ; sous Linux, X11 uniquement).
+- En option, WhisPaste met en pause la musique et les vidéos ou baisse leur volume pendant la dictée (« Médias pendant la dictée », sous macOS, Windows et Linux), et l’envoi après collage appuie sur Entrée une fois le texte collé (maintenir Alt en relâchant le raccourci ; sous Linux, X11 uniquement).
 - « Even out volume automatically » (activé par défaut) remonte la voix faible avant la reconnaissance sans amplifier le silence ni le bruit.
 - Jusqu’à cinq langues de reconnaissance favorites, marquées d’une étoile, apparaissent en premier dans les menus de langue ; un raccourci passe de l’une à l’autre.
+- « Autres touches de dictée » : jusqu’à trois touches supplémentaires qui dictent chacune dans une langue fixe, sans détection automatique (sous Linux avec X11).
 - Le vocabulaire contient noms propres et termes spécialisés ; les remplacements corrigent les graphies récurrentes, et WhisPaste en propose de nouveaux à partir de vos corrections répétées.
+- « Ajouter des noms depuis les contacts… » reprend les noms de votre carnet d’adresses dans le vocabulaire ; ils restent sur votre appareil.
 - Les profils définissent langue, modèle vocal, Smart Mode, micro et sortie pour une application donnée.
 - Modifier une sélection (facultatif, désactivé par défaut) : sélectionnez du texte dans une app prise en charge, appuyez sur son raccourci et dites ce qui doit changer, par exemple « plus court » ou « traduire » ; Smart Mode réécrit la sélection.
 - Si une transcription échoue, l’audio est conservé 24 heures par défaut, même après un plantage, pour que vous puissiez réessayer.
