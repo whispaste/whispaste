@@ -33,6 +33,7 @@ const PAGES = [
   '/blog/',
   '/newsletter/confirm/',
   '/yt/',
+  '/privacy/',
 ];
 
 test.describe('content security policy', () => {

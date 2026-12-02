@@ -91,7 +91,13 @@ void main() {
       expect(entry.occurrenceCount, 2);
       expect(entry.reason, CorrectionLogReason.suggested);
       expect(entry.lastSeenAt, DateTime(2026, 11, 2));
-      expect(await service.pendingCandidates(db), hasLength(1));
+      // Fixed reference time: the sightings above use fixed dates, and with
+      // the default DateTime.now() they fell out of the 30-day decay window
+      // on 2026-12-02, which turned this test red on every run.
+      expect(
+        await service.pendingCandidates(db, now: DateTime(2026, 11, 2)),
+        hasLength(1),
+      );
     });
 
     test('a term the user already has is named as the reason', () async {

@@ -66,9 +66,10 @@ export default defineConfig({
           fr: 'fr',
         },
       },
-      // /yt/ is a redirect-only short link for YouTube Shorts (src/pages/yt.astro).
+      // /yt/ is a redirect-only short link for YouTube Shorts (src/pages/yt.astro),
+      // /privacy/ a redirect-only language-neutral privacy address (src/pages/privacy.astro).
       // 404 pages (#1913) are noindex fallbacks, never a sitemap entry.
-      filter: (page) => !page.endsWith('/yt/') && !/\/404\/$/.test(page) && !/\/newsletter\/(confirm|unsubscribe|device)\/$/.test(page),
+      filter: (page) => !page.endsWith('/yt/') && !/^https?:\/\/[^/]+\/privacy\/$/.test(page) && !/\/404\/$/.test(page) && !/\/newsletter\/(confirm|unsubscribe|device)\/$/.test(page),
       serialize(item) {
         const lastmod = LASTMODS.get(item.url);
         if (lastmod) item.lastmod = lastmod;
