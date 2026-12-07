@@ -12,8 +12,8 @@ body:
     id: version
     attributes:
       label: WhisPaste version
-      description: Settings → About, or the version shown in the download you installed.
-      placeholder: e.g. 1.2.3
+      description: Help › Diagnostics › System info, or the version shown in the download you installed.
+      placeholder: e.g. 1.5.6
     validations:
       required: true
 
@@ -32,7 +32,7 @@ body:
     id: os-version
     attributes:
       label: OS version
-      placeholder: e.g. Windows 11 23H2, macOS 15.1 Sequoia, Ubuntu 24.04
+      placeholder: e.g. Windows 11 24H2, macOS 15.1 Sequoia, Ubuntu 26.04
     validations:
       required: true
 
@@ -41,9 +41,12 @@ body:
     attributes:
       label: Install source
       options:
-        - GitHub release
+        - GitHub release (installer, DMG, AppImage, .deb, .zip, .tar.gz)
         - Microsoft Store
         - Mac App Store
+        - Snap Store
+        - Homebrew
+        - Scoop
         - Built from source
     validations:
       required: true
