@@ -70,7 +70,7 @@
 
 ## Как получить WhisPaste и сколько это стоит
 
-- Бесплатно на GitHub, полное приложение по лицензии MIT: установщик для Windows (WhisPaste-Setup.exe) или портативный ZIP, DMG для macOS, AppImage, .deb и tar.gz для Linux. Менеджеры пакетов: winget (`SilvioLindstedt.WhisPaste`) и Scoop в Windows, Homebrew в macOS. Приложение можно собрать и самостоятельно из исходного кода.
+- Бесплатно на GitHub, полное приложение по лицензии MIT: установщик для Windows (WhisPaste-Setup.exe) или портативный ZIP, DMG для macOS, AppImage, .deb и tar.gz для Linux. Менеджеры пакетов: winget (`SilvioLindstedt.WhisPaste`) и Scoop в Windows, Homebrew в macOS, Snap в Linux (`sudo snap install whispaste`, Snap Store). Приложение можно собрать и самостоятельно из исходного кода.
 - Microsoft Store (Windows) и Mac App Store (macOS): разовая покупка, без подписки. Актуальную цену показывает магазин.
 - Что даёт версия из магазина: в Windows — установку без предупреждения SmartScreen, которое может показать неподписанный установщик с GitHub, и автоматические обновления через Microsoft Store. В macOS — установку и обновления через App Store. Покупка финансирует дальнейшую разработку.
 - Покупка ничего не разблокирует; бесплатная версия остаётся полной, ничего не заблокировано и не ограничено по времени. Сборки с GitHub для Windows и macOS проверяют наличие новых версий и устанавливают обновление только после вашего подтверждения; в Linux WhisPaste только сообщает о новой версии и даёт на неё ссылку, а устанавливаете вы её вручную.

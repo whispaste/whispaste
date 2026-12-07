@@ -71,7 +71,7 @@
 
 **Recordings** — Tags · Full-text search · Pin, archive, merge, edit · Analytics dashboard · Export (TXT, MD, CSV, JSON, DOCX) · Optional privacy gate and PIN lock (also withholds transcriptions from the side panel, floating-button menu and automation API; auto-lock after inactivity)
 
-**System** — Auto-update with Ed25519-signed releases on macOS and Windows (Sparkle/WinSparkle); Linux checks for new versions and links to the release page; package-manager installs (Homebrew, Scoop) leave updates to the package manager · Dark theme · EN/DE/HE/RU/ES/PT interface · Autostart · System tray
+**System** — Auto-update with Ed25519-signed releases on macOS and Windows (Sparkle/WinSparkle); Linux checks for new versions and links to the release page; package-manager installs (Homebrew, Scoop, Snap) leave updates to the package manager · Dark theme · EN/DE/HE/RU/ES/PT interface · Autostart · System tray
 
 </details>
 
@@ -82,7 +82,7 @@
 | [Installer](https://github.com/whispaste/whispaste/releases/latest/download/WhisPaste-Setup.exe) | [DMG](https://github.com/whispaste/whispaste/releases/latest/download/WhisPaste-macos-arm64.dmg) | [AppImage](https://github.com/whispaste/whispaste/releases/latest/download/WhisPaste-linux-x64.AppImage) |
 | [Microsoft Store](https://apps.microsoft.com/detail/9p22jvkrq2v0) | [Mac App Store](https://apps.apple.com/app/id6795319409) | [`.deb`](https://github.com/whispaste/whispaste/releases/latest/download/WhisPaste-linux-x64.deb) (Ubuntu 26.04 or newer) |
 | `winget install SilvioLindstedt.WhisPaste` | `brew install --cask whispaste/tap/whispaste` | `.tar.gz` on the [releases page](https://github.com/whispaste/whispaste/releases/latest) |
-| `scoop bucket add whispaste https://github.com/whispaste/scoop-bucket`<br>`scoop install whispaste` | | |
+| `scoop bucket add whispaste https://github.com/whispaste/scoop-bucket`<br>`scoop install whispaste` | | [Snap Store](https://snapcraft.io/whispaste): `sudo snap install whispaste`, then once<br>`sudo snap connect whispaste:audio-record`<br>`sudo snap connect whispaste:uinput` |
 
 <details>
 <summary><b>System requirements and notes</b></summary>

@@ -526,6 +526,21 @@ import PageSheet from "../PageSheet.astro";
                         <div>{cmd}</div>
                       ))}
                     </div>
+                    {(ch.noteKey || ch.listingUrl) && (
+                      <p class="text-xs text-ink-subtle mt-2 leading-relaxed" data-testid={`pkg-note-${ch.id}`}>
+                        {ch.noteKey && <span data-i18n={ch.noteKey}>{t(lang, ch.noteKey)}</span>}
+                        {ch.noteKey && ch.listingUrl && " "}
+                        {ch.listingUrl && (
+                          <a
+                            href={ch.listingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-brand-cyan underline underline-offset-2"
+                            data-testid={`pkg-listing-link-${ch.id}`}
+                          ><span data-i18n="download.pkg.listingLink">{t(lang, "download.pkg.listingLink")}</span></a>
+                        )}
+                      </p>
+                    )}
                     <details class="mt-2" data-testid={`pkg-neverused-${ch.id}`}>
                       <summary class="text-xs text-ink-subtle hover:text-ink-muted transition-colors cursor-pointer select-none">
                         <span data-i18n="download.pkg.neverUsed.summary">{t(lang, "download.pkg.neverUsed.summary")}</span>

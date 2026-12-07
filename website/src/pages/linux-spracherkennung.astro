@@ -18,10 +18,12 @@
  *   WhisPaste-<version>-linux-x64.deb       (+ unversionierter Alias)
  *   WhisPaste-<version>-linux-x64.tar.gz    (nur versioniert)
  *
- * Bewusst NICHT erwähnt: Snap und Flatpak. `packaging/snap/` und
- * `packaging/flatpak/` enthalten Runbooks und Manifeste, aber kein
- * bestätigtes Live-Listing — eine Downloadoption zu versprechen, die es noch
- * nicht gibt, wäre schlechter als sie wegzulassen.
+ * Snap steht seit 1.5.6 im Snap Store (#3286): eigener Abschnitt und eine
+ * FAQ-Frage; Befehle und Store-Link kommen aus `PKG_MANAGERS` in
+ * `platforms.ts`, der Abschnitt erscheint nur bei `live: true`. Bewusst NICHT
+ * erwähnt: Flatpak. `packaging/flatpak/` enthält Runbook und Manifest, aber
+ * kein Live-Listing — eine Downloadoption zu versprechen, die es noch nicht
+ * gibt, wäre schlechter als sie wegzulassen.
  *
  * Belege für die inhaltlichen Aussagen:
  *   - Engine in-process via `dart:ffi` gegen gebundeltes `libwhisper`
@@ -50,6 +52,7 @@
 import LandingPageLayout from "../layouts/LandingPageLayout.astro";
 import FAQPageSchema from "../components/schema/FAQPageSchema.astro";
 import { t, localePath } from "../scripts/i18n.ts";
+import { PKG_MANAGERS } from "../data/platforms.ts";
 
 const lang = "de" as const;
 
@@ -94,6 +97,7 @@ const releaseFiles = [
 
 const faqQuestions = [
   { question: t(lang, "linuxStt.faq.appimage.q"), answer: t(lang, "linuxStt.faq.appimage.a") },
+  { question: t(lang, "linuxStt.faq.snap.q"), answer: t(lang, "linuxStt.faq.snap.a") },
   { question: t(lang, "linuxStt.faq.noInstall.q"), answer: t(lang, "linuxStt.faq.noInstall.a") },
   { question: t(lang, "linuxStt.faq.python.q"), answer: t(lang, "linuxStt.faq.python.a") },
   { question: t(lang, "linuxStt.faq.offline.q"), answer: t(lang, "linuxStt.faq.offline.a") },
@@ -102,6 +106,9 @@ const faqQuestions = [
 
 /** Literal commands, identical in every locale (they are CLI input, not prose). */
 const shortcutCommands = "whispaste --toggle\nwhispaste --cancel";
+
+/** Snap channel (live since 1.5.6, #3286): commands and store page from platforms.ts. */
+const snapChannel = PKG_MANAGERS.find((ch) => ch.id === "snap" && ch.live);
 
 
 const relatedPages = [
@@ -149,6 +156,17 @@ const relatedPages = [
     <h2>{t(lang, "linuxStt.section.deb.heading")}</h2>
     <p>{t(lang, "linuxStt.section.deb.body")}</p>
   </section>
+
+  {snapChannel && (
+    <section>
+      <h2>{t(lang, "linuxStt.section.snap.heading")}</h2>
+      <p>{t(lang, "linuxStt.section.snap.body")}</p>
+      <pre class="command"><code>{snapChannel.commands.join("\n")}</code></pre>
+      {snapChannel.listingUrl && (
+        <p><a href={snapChannel.listingUrl} target="_blank" rel="noopener noreferrer">{t(lang, "download.pkg.listingLink")}</a></p>
+      )}
+    </section>
+  )}
 
   <section>
     <h2>{t(lang, "linuxStt.section.noPython.heading")}</h2>

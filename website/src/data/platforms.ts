@@ -242,6 +242,17 @@ export interface PkgManagerChannel {
    * target of the "never used this manager?" onboarding help link.
    */
   managerInstallUrl: string;
+  /**
+   * Public store listing of WhisPaste in this channel (e.g. snapcraft.io).
+   * Optional: only channels with a browsable listing page set it; the
+   * download page then links it next to the commands.
+   */
+  listingUrl?: string;
+  /**
+   * Optional i18n key of a short hint below the commands (e.g. why the Snap
+   * needs its connect commands). Absent → no hint.
+   */
+  noteKey?: string;
 }
 
 /**
@@ -309,11 +320,21 @@ export const PKG_MANAGERS: PkgManagerChannel[] = [
   {
     id: 'snap',
     name: 'Snap',
-    live: false,
+    // Live since 1.5.6 (Snap Store revision 3, latest/stable, amd64; #3286).
+    live: true,
     platform: 'linux',
-    commands: ['snap install whispaste'],
+    // audio-record and uinput are not auto-connected by snapd: without them
+    // there is no microphone and Auto-Paste only copies (plug names from
+    // packaging/snap/snapcraft.yaml, same commands the app shows, #3055).
+    commands: [
+      'sudo snap install whispaste',
+      'sudo snap connect whispaste:audio-record',
+      'sudo snap connect whispaste:uinput',
+    ],
     comment: { de: '# Linux · Snap', en: '# Linux · Snap' },
     managerInstallUrl: 'https://snapcraft.io/docs/installing-snapd',
+    listingUrl: 'https://snapcraft.io/whispaste',
+    noteKey: 'download.pkg.note.snap',
   },
   {
     id: 'chocolatey',

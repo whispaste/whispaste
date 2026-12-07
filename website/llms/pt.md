@@ -70,7 +70,7 @@ Local, sem conta e de uso gratuito é o ponto de partida. Além disso, o WhisPas
 
 ## Como obter o WhisPaste e quanto custa
 
-- Gratuito no GitHub, o aplicativo completo sob a licença MIT: instalador para Windows (WhisPaste-Setup.exe) ou ZIP portátil, DMG para macOS, AppImage, .deb e tar.gz para Linux. Gerenciadores de pacotes: winget (`SilvioLindstedt.WhisPaste`) e Scoop no Windows, Homebrew no macOS. Você também pode compilá-lo a partir do código-fonte.
+- Gratuito no GitHub, o aplicativo completo sob a licença MIT: instalador para Windows (WhisPaste-Setup.exe) ou ZIP portátil, DMG para macOS, AppImage, .deb e tar.gz para Linux. Gerenciadores de pacotes: winget (`SilvioLindstedt.WhisPaste`) e Scoop no Windows, Homebrew no macOS, Snap no Linux (`sudo snap install whispaste`, Snap Store). Você também pode compilá-lo a partir do código-fonte.
 - Microsoft Store (Windows) e Mac App Store (macOS): compra única, sem assinatura. A loja mostra o preço atual.
 - O que a versão da loja acrescenta: no Windows, a instalação sem o aviso do SmartScreen que o instalador não assinado do GitHub pode gerar, e atualizações automáticas pela Microsoft Store. No macOS, instalação e atualizações pela App Store. A compra financia o desenvolvimento.
 - Comprar não desbloqueia nada; a versão gratuita continua completa, sem nada bloqueado ou limitado no tempo. As versões do GitHub para Windows e macOS procuram novas versões e só instalam uma atualização depois que você confirma; no Linux, o WhisPaste apenas avisa sobre uma nova versão e mostra o link, e você a instala manualmente.

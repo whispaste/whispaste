@@ -308,8 +308,23 @@ describe("PKG_MANAGERS config invariants", () => {
     expect(homebrew!.live).toBe(true);
   });
 
-  it("aur, flathub, snap are Linux stubs, not live", () => {
-    for (const id of ["aur", "flathub", "snap"] as const) {
+  it("snap is live on Linux: install from the store, then connect mic and uinput", () => {
+    const snap = PKG_MANAGERS.find((m) => m.id === "snap");
+    expect(snap, "snap channel must exist").toBeDefined();
+    expect(snap!.live).toBe(true);
+    expect(snap!.platform).toBe("linux");
+    // Plug names must match packaging/snap/snapcraft.yaml; neither plug is
+    // auto-connected, so the commands are part of the install path.
+    expect(snap!.commands).toEqual([
+      "sudo snap install whispaste",
+      "sudo snap connect whispaste:audio-record",
+      "sudo snap connect whispaste:uinput",
+    ]);
+    expect(snap!.listingUrl).toBe("https://snapcraft.io/whispaste");
+  });
+
+  it("aur and flathub are Linux stubs, not live", () => {
+    for (const id of ["aur", "flathub"] as const) {
       const ch = PKG_MANAGERS.find((m) => m.id === id);
       expect(ch, `${id} channel must exist`).toBeDefined();
       expect(ch!.live, `${id}.live must be false`).toBe(false);
@@ -398,6 +413,13 @@ describe("getLivePkgManagers", () => {
   it("includes scoop (live)", () => {
     const ids = getLivePkgManagers().map((m) => m.id);
     expect(ids).toContain("scoop");
+  });
+
+  it("includes snap (live since 1.5.6) but not aur or flathub", () => {
+    const ids = getLivePkgManagers().map((m) => m.id);
+    expect(ids).toContain("snap");
+    expect(ids).not.toContain("aur");
+    expect(ids).not.toContain("flathub");
   });
 });
 

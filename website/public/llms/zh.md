@@ -70,7 +70,7 @@
 
 ## 如何获取 WhisPaste 以及费用
 
-- 在 GitHub 上免费获取完整应用（MIT 许可证）：Windows 安装程序（WhisPaste-Setup.exe）或便携版 ZIP、macOS DMG、Linux AppImage、.deb 和 tar.gz。包管理器：Windows 上的 winget（`SilvioLindstedt.WhisPaste`）和 Scoop，macOS 上的 Homebrew。你也可以从源代码自行构建。
+- 在 GitHub 上免费获取完整应用（MIT 许可证）：Windows 安装程序（WhisPaste-Setup.exe）或便携版 ZIP、macOS DMG、Linux AppImage、.deb 和 tar.gz。包管理器：Windows 上的 winget（`SilvioLindstedt.WhisPaste`）和 Scoop，macOS 上的 Homebrew，Linux 上的 Snap（`sudo snap install whispaste`，Snap Store）。你也可以从源代码自行构建。
 - Microsoft Store（Windows）和 Mac App Store（macOS）：一次性购买，没有订阅。当前价格以商店显示为准。
 - 商店版本的额外便利：在 Windows 上，安装时不会出现 GitHub 未签名安装程序可能触发的 SmartScreen 警告，并通过 Microsoft Store 自动更新；在 macOS 上，通过 App Store 安装和更新。购买费用用于支持后续开发。
 - 购买不会解锁任何功能；免费版本始终完整，没有任何功能锁定或时间限制。Windows 和 macOS 的 GitHub 版本会检查新版本，只有在你确认后才安装更新；在 Linux 上，WhisPaste 只会提示有新版本并提供链接，需要你手动安装。
