@@ -93,6 +93,9 @@
     <li>
       <strong>Transcripción en la nube (OpenAI o Deepgram):</strong> El audio se envía a los servidores del proveedor elegido para su transcripción. Para ello necesitas tu propia clave de API de ese proveedor. La transmisión se realiza directamente desde tu dispositivo al proveedor; WhisPaste no reenvía la grabación a través de ningún servidor propio, ni la almacena ni la procesa allí.
     </li>
+    <li>
+      <strong>WhisPaste Cloud:</strong> Con la suscripción opcional, el audio va sin clave de API propia directamente desde tu dispositivo a Soniox (región de la UE) y, en caso de incidencia, a ElevenLabs (EE.&nbsp;UU.). Detalles en la sección&nbsp;27.
+    </li>
   </ul>
   <p>
     <strong>Smart Mode (mejora opcional del texto):</strong> Desactivado de forma predeterminada. Si se ejecuta en local, el texto transcrito se procesa en tu dispositivo con un modelo de lenguaje descargado. Si eliges OpenAI como servicio en los ajustes de Smart Mode, el texto transcrito se envía directamente a OpenAI junto con la instrucción del preajuste elegido, usando tu propia clave de API de OpenAI.
@@ -169,7 +172,7 @@
 <section>
   <h2>13. Transmisión a terceros</h2>
   <p>
-    WhisPaste <strong>no transmite tus contenidos a terceros</strong>. El audio o el texto solo se envía a un proveedor en la nube cuando lo eliges expresamente (OpenAI o Deepgram para la transcripción, OpenAI para el Smart Mode), directamente desde tu dispositivo y con sujeción a las condiciones de ese proveedor. Las estadísticas de uso anónimas se envían a un servidor Matomo que operamos nosotros (no a un tercero). Los informes de fallos los procesa Sentry (región de datos UE) como encargado del tratamiento, sobre la base de un contrato de encargado del tratamiento (véase la sección&nbsp;15). Ambos pueden desactivarse; véase la sección&nbsp;15.
+    WhisPaste <strong>no transmite tus contenidos a terceros</strong>. El audio o el texto solo se envía a un proveedor en la nube cuando lo eliges expresamente (OpenAI o Deepgram para la transcripción, OpenAI para el Smart Mode), directamente desde tu dispositivo y con sujeción a las condiciones de ese proveedor. Con WhisPaste Cloud, la transcripción la realizan Soniox y, como alternativa, ElevenLabs en calidad de encargados del tratamiento por cuenta nuestra (sección&nbsp;27). Para la suscripción a WhisPaste Cloud, RevenueCat gestiona el estado de la suscripción como encargado del tratamiento nuestro; la venden Apple o Paddle (sección&nbsp;28). Los snippets y el diccionario que sincronizas mediante «Sincronización y equipos» se guardan en nuestro propio servidor y son visibles para los miembros de tus equipos (sección&nbsp;29). Las estadísticas de uso anónimas se envían a un servidor Matomo que operamos nosotros (no a un tercero). Los informes de fallos los procesa Sentry (región de datos UE) como encargado del tratamiento, sobre la base de un contrato de encargado del tratamiento (véase la sección&nbsp;15). Ambos pueden desactivarse; véase la sección&nbsp;15.
   </p>
 </section>
 
@@ -182,6 +185,9 @@
     <li>API de OpenAI o de Deepgram — cuando la transcripción en la nube está activada (iniciada por ti)</li>
     <li>API de OpenAI — solo si eliges OpenAI como servicio para el Smart Mode (iniciada por ti)</li>
     <li>Tu propio servidor compatible con OpenAI (p. ej., LM Studio, Ollama o un proveedor de tu elección): solo si lo introduces para el reconocimiento de voz o el Smart Mode (iniciada por ti). Las direcciones de tu dispositivo o de tu red local se quedan allí; cualquier otra dirección recibe los datos</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> para la clave de acceso de cada dictado y, después, Soniox o, como alternativa, ElevenLabs para el audio (solo con suscripción, iniciada por ti, véase la sección&nbsp;27)</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> para el inicio de sesión, la cuenta de cliente, el estado de la suscripción, la exportación de datos y la eliminación, así como la página de pago en el navegador o la compra dentro de la aplicación en Apple (solo si usas una cuenta, iniciada por ti, véase la sección&nbsp;28)</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> para sincronizar los snippets y el diccionario mediante «Sincronización y equipos»: al iniciar, periódicamente en segundo plano, al volver a la aplicación y poco después de un cambio (solo con cuenta y suscripción, desactivada de forma predeterminada, véase la sección&nbsp;29)</li>
     <li>Hugging Face — al descargar modelos de IA locales (iniciada por ti) y en la búsqueda en Hugging Face, solo tras tu consentimiento</li>
     <li>GitHub — al descargar el paquete CUDA opcional (iniciada por ti)</li>
     <li>GitHub — para las comprobaciones automáticas de actualizaciones (API de versiones o appcast; activado de forma predeterminada, se puede desactivar)</li>
@@ -302,7 +308,7 @@
     <li>Oponerte al tratamiento (art. 21 RGPD)</li>
   </ul>
   <p>
-    Los datos que conservamos dependen de lo que utilices: las estadísticas de uso (secciones 4 y 15) solo se guardan de forma seudónima y sin nombres, por lo que normalmente no podemos asociarlas a ti (art. 11 RGPD). Los informes de fallos (sección 15) se eliminan a los 30 días. Si has enviado un formulario (secciones 16 y 17), escríbenos y eliminaremos tus datos. Para darte de baja del boletín, usa el enlace de baja (sección 24). Para las solicitudes relativas a los registros del servidor de GitHub, dirígete al <a href="https://support.github.com/" target="_blank" rel="noopener">servicio de soporte de GitHub</a>.
+    Los datos que conservamos dependen de lo que utilices: las estadísticas de uso (secciones 4 y 15) solo se guardan de forma seudónima y sin nombres, por lo que normalmente no podemos asociarlas a ti (art. 11 RGPD). Los informes de fallos (sección 15) se eliminan a los 30 días. Si has enviado un formulario (secciones 16 y 17), escríbenos y eliminaremos tus datos. Para darte de baja del boletín, usa el enlace de baja (sección 24). Tu cuenta de cliente de WhisPaste Cloud, junto con los snippets y el diccionario sincronizados, puedes exportarla y eliminarla tú mismo (secciones&nbsp;28 y 29). Para las solicitudes relativas a los registros del servidor de GitHub, dirígete al <a href="https://support.github.com/" target="_blank" rel="noopener">servicio de soporte de GitHub</a>.
   </p>
   <p>
     Además, tienes derecho a presentar una reclamación ante una autoridad de control en materia de protección de datos (art. 77 RGPD).
@@ -372,5 +378,82 @@
   </p>
   <p>
     La lista de tus feeds y las últimas entradas cargadas (título, fuente, fecha, enlace) solo se guardan en la base de datos de la aplicación en tu dispositivo. Si quitas un feed, la aplicación borra también sus entradas. Al hacer clic en una entrada, se abre en tu navegador. La base jurídica es el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;f del RGPD (interés legítimo en ofrecer las noticias que has activado).
+  </p>
+</section>
+
+<section id="whispaste-cloud">
+  <h2>27. WhisPaste Cloud (transcripción por suscripción)</h2>
+  <p>
+    <strong>WhisPaste Cloud</strong> es una tarifa opcional de pago: la aplicación transcribe entonces en la nube sin que necesites una clave de API propia. Se factura mediante un contingente de minutos de dictado. Si no usas WhisPaste Cloud, nada de esto ocurre.
+  </p>
+  <p>
+    <strong>Funcionamiento:</strong> Para cada dictado, la aplicación solicita a nuestra interfaz <code>api.whispaste.de</code> (netcup, Alemania) una clave de acceso de corta duración que solo es válida para esa sesión. Al hacerlo, el servidor comprueba tu contingente. A continuación, el audio va <strong>directamente desde tu dispositivo</strong> al servicio de transcripción; no pasa por nuestro servidor. El servicio recibe el audio, el idioma elegido y los términos de tu diccionario. El texto vuelve directamente del servicio a la aplicación.
+  </p>
+  <p>
+    <strong>Qué guarda nuestro servidor:</strong> Por cada dictado, tu cuenta de cliente, el momento, la duración de audio reservada y la facturada, el servicio utilizado, el estado (por ejemplo, facturado o no facturado por una incidencia) e identificadores técnicos de la sesión. Nuestro servidor nunca guarda audio ni texto. Estos datos sirven para facturar tu contingente, para el resumen de uso en la aplicación y para cotejarlos con las facturas de los servicios; se conservan hasta que se elimine tu cuenta y se incluyen en la exportación de datos de tu cuenta. Para proteger frente a abusos, el servidor trata además brevemente tu dirección IP (limitación de solicitudes).
+  </p>
+  <p>
+    <strong>Soniox (servicio principal):</strong> Por lo general, la transcripción la realiza Soniox Inc. (California, EE.&nbsp;UU.) como encargado del tratamiento nuestro, sobre la base de un contrato de encargo del tratamiento. Usamos la región de la UE de Soniox: el audio se procesa en centros de datos de la UE; el contrato solo prevé excepciones para seguridad, soporte y operación. Según el contrato, Soniox no guarda por defecto el audio ni el texto y no los utiliza para el entrenamiento de modelos de IA. En la medida en que los datos lleguen a EE.&nbsp;UU., se aplican las cláusulas contractuales tipo de la UE (art.&nbsp;46 del RGPD). Consulta los <a href="https://soniox.com/legal" target="_blank" rel="noopener">textos legales de Soniox</a>.
+  </p>
+  <p>
+    <strong>ElevenLabs (servicio de respaldo):</strong> Si Soniox sufre una incidencia o está saturado, ElevenLabs Inc. (Nueva York, EE.&nbsp;UU.) se encarga automáticamente del mismo dictado como encargado del tratamiento, sobre la base del contrato de encargo del tratamiento de ElevenLabs. En ese caso, el audio se procesa en EE.&nbsp;UU. La transferencia se basa en el EU-U.S. Data Privacy Framework (art.&nbsp;45 del RGPD) y en las cláusulas contractuales tipo de la UE. Hemos desactivado en ElevenLabs el uso de nuestros datos para el entrenamiento de modelos. ElevenLabs no nos ofrece un tratamiento totalmente sin almacenamiento; el audio y los resultados pueden permanecer almacenados allí durante un tiempo conforme a las normas de ElevenLabs. Consulta la <a href="https://elevenlabs.io/privacy-policy" target="_blank" rel="noopener">política de privacidad de ElevenLabs</a>.
+  </p>
+  <p>
+    <strong>Alternativa local:</strong> Si ninguno de los dos servicios está disponible y hay un modelo local instalado, la aplicación transcribe el dictado en tu dispositivo (sección&nbsp;7). En ese caso, ningún audio sale de tu equipo y no se descuenta contingente.
+  </p>
+  <p>
+    La base jurídica es el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;b del RGPD (ejecución del contrato de WhisPaste Cloud). Si no quieres que tu audio salga de tu dispositivo, elige en los ajustes un reconocimiento de voz local.
+  </p>
+</section>
+
+<section id="whispaste-cloud-konto">
+  <h2>28. Cuenta de cliente y suscripción (WhisPaste Cloud)</h2>
+  <p>
+    Para WhisPaste Cloud necesitas una <strong>cuenta de cliente</strong>. Todas las demás funciones de WhisPaste funcionan sin cuenta. La cuenta se encuentra en nuestro servidor <code>api.whispaste.de</code> (netcup GmbH, Alemania, véase la sección&nbsp;3).
+  </p>
+  <ul>
+    <li><strong>Inicio de sesión mediante enlace por correo:</strong> Introduces tu dirección de correo electrónico en la aplicación o en el área de cliente y recibes un enlace de inicio de sesión que es válido durante 15&nbsp;minutos y solo funciona una vez. No hay contraseña. La cuenta solo se crea cuando confirmas el enlace. La respuesta no revela si una dirección ya tiene cuenta. Al iniciar sesión desde la aplicación, esta genera un código de verificación aleatorio para que solo tu dispositivo pueda completar el inicio de sesión. Eliminamos los inicios de sesión no completados cuando caducan.</li>
+    <li><strong>Datos almacenados:</strong> tu dirección de correo electrónico (almacenada cifrada), un número de cliente aleatorio, el idioma elegido y los momentos de creación de la cuenta y de los inicios de sesión. A la cuenta pertenecen además el estado de tu suscripción (véase más abajo) y los cargos de tu contingente (sección&nbsp;27).</li>
+    <li><strong>Dispositivos con sesión iniciada:</strong> Cada dispositivo con sesión iniciada recibe una clave de acceso válida durante 365&nbsp;días. De ella solo guardamos un valor hash irreversible generado con una clave, así como la creación, el último uso y la caducidad. Eliminamos los accesos cerrados o caducados a los 7&nbsp;días.</li>
+    <li><strong>Área de cliente en el navegador:</strong> En «Mi cuenta» ves tu suscripción y tus dispositivos, puedes cerrar la sesión de dispositivos, cambiar tu dirección, exportar tus datos y eliminar tu cuenta. Para ello, tras el inicio de sesión establecemos una cookie de sesión técnicamente necesaria (solo para el área de cliente, no legible por scripts, válida durante 7&nbsp;días, §&nbsp;25, apartado 2, n.º&nbsp;2, TDDDG). El área de cliente no carga rastreadores ni contenidos de terceros. Si cambias tu dirección, confirmas la nueva mediante un enlace; a la antigua te enviamos un aviso.</li>
+    <li><strong>Los correos electrónicos</strong> (enlace de inicio de sesión, cambio de dirección, exportación de datos, confirmación de eliminación) los enviamos a través de nuestro propio servidor de correo en netcup GmbH, en Alemania (encargado del tratamiento según el art.&nbsp;28 del RGPD).</li>
+    <li><strong>Protección contra abusos:</strong> Limitamos los inicios de sesión, las exportaciones y las solicitudes de eliminación por dirección IP y por dirección de correo electrónico. Para ello solo guardamos durante poco tiempo valores hash generados con una clave, no las direcciones en sí. Nuestros registros no contienen ni direcciones de correo electrónico ni claves de acceso.</li>
+  </ul>
+  <p>
+    <strong>Compra de la suscripción y pago:</strong> No recibimos ni almacenamos datos de pago.
+  </p>
+  <ul>
+    <li>En la <strong>versión del Mac App Store</strong> compras la suscripción a Apple (compra dentro de la aplicación). Apple es tu parte contratante y responsable del tratamiento por cuenta propia; consulta la <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">política de privacidad de Apple</a>. La aplicación nos envía la confirmación de compra firmada por Apple junto con tu número de cliente aleatorio para que podamos asignar la suscripción a tu cuenta.</li>
+    <li>En las <strong>demás versiones</strong> (descarga directa, Microsoft Store), la aplicación abre una página de pago en el navegador. Allí el vendedor es <strong>Paddle</strong> (para compras desde la UE y la mayoría de los demás países, Paddle.com Market Ltd, Londres, Reino Unido; desde EE.&nbsp;UU., Paddle.com Inc., Nueva York; desde Canadá, Paddle.com (Canada) Ltd., Toronto) como el llamado Merchant of Record: Paddle celebra contigo el contrato de compra, gestiona el pago, la factura y los impuestos y es para ello responsable del tratamiento por cuenta propia; consulta la <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">política de privacidad de Paddle</a>. La dirección de la página de pago contiene tu número de cliente aleatorio, no tu dirección de correo electrónico.</li>
+    <li><strong>RevenueCat</strong> (RevenueCat, Inc., EE.&nbsp;UU.) gestiona como encargado del tratamiento nuestro el estado de tu suscripción en todas las vías de compra. Para ello, RevenueCat recibe tu número de cliente aleatorio y los datos de compra de Apple o Paddle (producto, duración, renovación, cancelación, reembolso). La base es el contrato de encargo del tratamiento de RevenueCat con las cláusulas contractuales tipo de la UE (art.&nbsp;46 del RGPD). Consulta la <a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener">política de privacidad de RevenueCat</a>.</li>
+    <li><strong>Qué guarda nuestro servidor sobre la suscripción:</strong> si tienes derecho de uso, el producto, el inicio y el fin del periodo en curso, si la suscripción se renueva, así como el tipo y el momento de las notificaciones de RevenueCat. No guardamos recibos, precios ni datos de pago.</li>
+  </ul>
+  <p>
+    <strong>Exportación y eliminación de datos:</strong> Desde la aplicación o el área de cliente puedes solicitar en cualquier momento una copia de los datos de tu cuenta; te la enviamos como archivo a la dirección de tu cuenta (arts.&nbsp;15 y 20 del RGPD). Del mismo modo puedes eliminar tu cuenta: tras tu confirmación mediante un enlace por correo, eliminamos de inmediato la cuenta con todos los accesos, los datos de la suscripción y los cargos del contingente. En nuestras copias de seguridad los datos permanecen hasta 7&nbsp;días; después se eliminan también allí. <strong>La eliminación no cancela una suscripción en curso</strong>; cancélala en Apple o a través de Paddle. Los recibos que Apple o Paddle deban conservar por motivos fiscales permanecen allí.
+  </p>
+  <p>
+    La base jurídica es el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;b del RGPD (contrato de WhisPaste Cloud) y, para la limitación de solicitudes, el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;f del RGPD (nuestro interés legítimo en la protección frente a abusos). Sin cuenta no se puede usar WhisPaste Cloud; todas las demás funciones no se ven afectadas.
+  </p>
+</section>
+
+<section id="whispaste-cloud-sync">
+  <h2>29. Sync &amp; Teams (WhisPaste Cloud)</h2>
+  <p>
+    Con una cuenta de cliente y una suscripción activa a WhisPaste Cloud (sección&nbsp;28), en los ajustes, en «Sincronización y equipos», puedes sincronizar tus <strong>snippets</strong> y tu <strong>diccionario</strong> entre tus dispositivos y compartirlos con equipos. La sincronización está desactivada de forma predeterminada. Sin cuenta, sin suscripción o con la sincronización desactivada, todo permanece en tu dispositivo y la aplicación no establece ninguna conexión para ello.
+  </p>
+  <ul>
+    <li><strong>Qué se sincroniza:</strong> solo las entradas que asignas a un lugar («Míos» o un equipo). En los snippets son el título, el texto, el tipo, las etiquetas, el favorito y el estado de la papelera; en el diccionario, el activador, el texto de sustitución, el tipo de coincidencia y el orden. Las entradas con el lugar «Solo este dispositivo» no salen de tu dispositivo.</li>
+    <li><strong>Qué no se sincroniza nunca:</strong> las grabaciones, el audio, las transcripciones y el historial, los datos de aprendizaje derivados de ellos, las claves API y otros datos de acceso, los ajustes del dispositivo y los contadores de uso.</li>
+    <li><strong>Cómo se guarda:</strong> La aplicación transmite cada cambio por separado, cifrado mediante HTTPS, a nuestro servidor <code>api.whispaste.de</code> (netcup GmbH, Alemania). Allí los contenidos se guardan en una base de datos con una marca de tiempo y un identificador de dispositivo aleatorio. <strong>No están cifrados de extremo a extremo</strong>; como operadores, técnicamente podríamos leerlos. No lo hacemos y no se los cedemos a nadie.</li>
+    <li><strong>Durante cuánto tiempo:</strong> A los 7&nbsp;días agrupamos los cambios más antiguos en el estado actual de cada entrada. Las entradas eliminadas las conservamos otros 90&nbsp;días como marca de eliminación sin contenido, para que la eliminación llegue a todos los dispositivos. El resto de los contenidos permanece guardado hasta que lo elimines o elimines tu cuenta. Si tu suscripción termina, la sincronización se detiene; tu dispositivo conserva su estado.</li>
+  </ul>
+  <p>
+    <strong>Equipos:</strong> Puedes crear equipos (como máximo 10) e invitar a otras personas mediante su dirección de correo electrónico (como máximo 50 miembros e invitaciones por equipo). Enviamos a la persona invitada un correo electrónico con el nombre del equipo y el rol, sin tu nombre y sin enlace. Guardamos su dirección cifrada hasta que acepte la invitación, se la retire o se disuelva el equipo. Todos los miembros de un equipo ven las direcciones de correo electrónico y los roles de los demás miembros e invitaciones, así como las entradas del equipo. Nuestro servidor comprueba los roles (Administrador, Editor, Lector) en cada cambio. Invita solo a personas de las que puedas suponer que están de acuerdo con la invitación.
+  </p>
+  <p>
+    <strong>Salida y eliminación:</strong> Si abandonas un equipo o te retiran de él, tu cuenta pierde el acceso de inmediato; tus aportaciones anteriores permanecen en el equipo. Si eliminas tu cuenta, eliminamos tu espacio «Míos» con todos sus contenidos, así como tus membresías e invitaciones. Un equipo que administras pasa a otro miembro con el rol de administrador; si no lo hay, disolvemos el equipo con todos sus contenidos. La exportación de datos de tu cuenta incluye tus espacios y equipos (sección&nbsp;28).
+  </p>
+  <p>
+    La base jurídica es el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;b del RGPD (contrato de WhisPaste Cloud). Para invitar a personas que aún no tienen cuenta, es el art.&nbsp;6, apdo.&nbsp;1, letra&nbsp;f del RGPD (interés legítimo del equipo en colaborar).
   </p>
 </section>

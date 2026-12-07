@@ -29,6 +29,8 @@ const PAGES = [
   '/datenschutz/',
   '/en/privacy/',
   '/fr/privacy/',
+  '/agb/',
+  '/en/terms/',
   '/changelog/',
   '/blog/',
   '/newsletter/confirm/',

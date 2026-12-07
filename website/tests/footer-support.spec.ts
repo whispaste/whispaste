@@ -16,6 +16,7 @@ test('support zone and balanced footer keep all links', async ({ page }) => {
   await expect(page.getByTestId('footer-link-linux-stt')).toBeVisible();
 
   await expect(page.getByTestId('footer-link-impressum')).toBeVisible();
+  await expect(page.getByTestId('footer-link-terms')).toHaveAttribute('href', '/en/terms/');
   await expect(page.getByTestId('footer-link-license')).toBeVisible();
   await expect(page.getByTestId('footer-link-sponsor')).toHaveText(/\S/);
 });

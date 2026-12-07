@@ -93,6 +93,9 @@
     <li>
       <strong>云端转写（OpenAI 或 Deepgram）:</strong> 音频会被发送到你所选提供商的服务器进行转写。这需要你提供该提供商自己的 API 密钥。传输直接从你的设备发送给提供商；WhisPaste 不会通过我们自己的任何中间服务器转发、存储或处理这些录音。
     </li>
+    <li>
+      <strong>WhisPaste Cloud:</strong> 使用可选订阅时，音频无需你自己的 API 密钥，直接从你的设备发送到 Soniox（欧盟区域），出现故障时则发送到 ElevenLabs（美国）。详见第&nbsp;27 节。
+    </li>
   </ul>
   <p>
     <strong>智能模式（可选的文本整理）:</strong> 默认关闭。在本地运行时，转写文本由你设备上下载的语言模型处理。如果你在智能模式设置中选择 OpenAI 作为服务，转写文本连同所选预设的指令，会使用你自己的 OpenAI API 密钥直接发送给 OpenAI。
@@ -169,7 +172,7 @@
 <section>
   <h2>13. 向第三方的数据共享</h2>
   <p>
-    WhisPaste <strong>不会向第三方共享你的内容</strong>。只有当你明确选择时（用于转写的 OpenAI 或 Deepgram，用于智能模式的 OpenAI），音频或文本才会发送给云端提供商，并且是直接从你的设备发送，且遵循该提供商的条款。使用统计发送到我们自己运营的 Matomo 服务器（而非第三方）。崩溃报告由 Sentry（欧盟数据区域）作为数据处理者，依据数据处理协议进行处理（见第&nbsp;15 节）。两者均可关闭，见第&nbsp;15 节。
+    WhisPaste <strong>不会向第三方共享你的内容</strong>。只有当你明确选择时（用于转写的 OpenAI 或 Deepgram，用于智能模式的 OpenAI），音频或文本才会发送给云端提供商，并且是直接从你的设备发送，且遵循该提供商的条款。使用 WhisPaste Cloud 时，由 Soniox 以及作为备用的 ElevenLabs 作为我们的数据处理者进行转写（第&nbsp;27 节）。 WhisPaste Cloud 的订阅状态由 RevenueCat 作为我们的数据处理者管理；订阅由 Apple 或 Paddle 销售（第&nbsp;28 节）。你通过“同步与团队”同步的文本片段和词典保存在我们自己的服务器上，你所在团队的成员可以看到它们（第&nbsp;29 节）。使用统计发送到我们自己运营的 Matomo 服务器（而非第三方）。崩溃报告由 Sentry（欧盟数据区域）作为数据处理者，依据数据处理协议进行处理（见第&nbsp;15 节）。两者均可关闭，见第&nbsp;15 节。
   </p>
 </section>
 
@@ -182,6 +185,9 @@
     <li>OpenAI / Deepgram API — 启用云端转写时（由你触发）</li>
     <li>OpenAI API — 仅当你选择 OpenAI 作为智能模式服务时（由你触发）</li>
     <li>你自己的兼容 OpenAI 的服务器（例如 LM Studio、Ollama 或你选择的提供商）— 仅当你为语音识别或智能模式输入该地址时（由你触发）。设备本地或局域网中的地址会留在本地；其他任何地址都会收到数据</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> 用于获取每次听写的访问密钥，之后由 Soniox 或作为备用的 ElevenLabs 处理音频（仅限订阅，由你触发，见第&nbsp;27 节）</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> 用于登录、客户账户、订阅状态、数据导出和删除，以及浏览器中的付款页面或通过 Apple 进行的应用内购买（仅当你使用账户时，由你发起，见第&nbsp;28 节）</li>
+    <li>WhisPaste Cloud — <code>api.whispaste.de</code> 用于通过“同步与团队”同步文本片段和词典：在启动时、在后台定期、在你返回应用时以及更改后不久（仅限有账户和订阅时，默认关闭，见第&nbsp;29 节）</li>
     <li>Hugging Face — 下载本地 AI 模型时（由你触发），以及在 Hugging Face 搜索时（仅在你同意后）</li>
     <li>GitHub — 下载可选的 CUDA 包时（由你触发）</li>
     <li>GitHub — 用于自动更新检查（Releases API 或 appcast；默认开启，可关闭）</li>
@@ -302,7 +308,7 @@
     <li>反对处理（GDPR 第 21 条）</li>
   </ul>
   <p>
-    我们保存哪些数据取决于你使用了什么：使用统计（第 4 节和第 15 节）仅以假名方式、不含姓名保存，因此我们通常无法将其与你对应（GDPR 第 11 条）。崩溃报告（第 15 节）在 30 天后删除。如果你提交过表单（第 16 节和第 17 节），请写信给我们，我们会删除你的信息。如需退订新闻通讯，请使用退订链接（第 24 节）。关于 GitHub 服务器日志的请求，请联系 <a href="https://support.github.com/" target="_blank" rel="noopener">GitHub Support</a>。
+    我们保存哪些数据取决于你使用了什么：使用统计（第 4 节和第 15 节）仅以假名方式、不含姓名保存，因此我们通常无法将其与你对应（GDPR 第 11 条）。崩溃报告（第 15 节）在 30 天后删除。如果你提交过表单（第 16 节和第 17 节），请写信给我们，我们会删除你的信息。如需退订新闻通讯，请使用退订链接（第 24 节）。 你可以自行导出和删除你的 WhisPaste Cloud 客户账户，包括已同步的文本片段和词典（第&nbsp;28 节和第&nbsp;29 节）。关于 GitHub 服务器日志的请求，请联系 <a href="https://support.github.com/" target="_blank" rel="noopener">GitHub Support</a>。
   </p>
   <p>
     此外，你有权向数据保护监管机构提出投诉（GDPR 第 77 条）。
@@ -372,5 +378,82 @@
   </p>
   <p>
     你的订阅源列表和最近加载的条目（标题、来源、日期、链接）只保存在你设备上的应用数据库中。删除某个订阅源时，应用也会删除它的条目。点击条目会在浏览器中打开它。法律依据为 GDPR 第&nbsp;6 条第&nbsp;1 款 f 项（提供你已开启的新闻的正当利益）。
+  </p>
+</section>
+
+<section id="whispaste-cloud">
+  <h2>27. WhisPaste Cloud（订阅制转写）</h2>
+  <p>
+    <strong>WhisPaste Cloud</strong> 是一项可选的付费方案：应用会在云端转写，你无需自己的 API 密钥。计费基于听写分钟数配额。如果你不使用 WhisPaste Cloud，上述处理均不会发生。
+  </p>
+  <p>
+    <strong>流程：</strong>每次听写时，应用会向我们的接口 <code>api.whispaste.de</code>（netcup，德国）申请一个短期有效的访问密钥，该密钥仅对这一次会话有效。服务器会在此时检查你的配额。随后音频<strong>直接从你的设备</strong>发送到转写服务，不经过我们的服务器。转写服务会收到音频、所选语言以及你词典中的词汇。文本由该服务直接返回应用。
+  </p>
+  <p>
+    <strong>我们的服务器保存的内容：</strong>每次听写的客户账户、时间、预留的和计费的音频时长、所用服务、状态（例如已计费，或因故障未计费）以及会话的技术标识符。我们的服务器从不保存音频和文本。这些信息用于结算你的配额、在应用中显示使用概览，以及与各服务的账单核对；它们会一直保存到你的账户被删除为止，并包含在你账户的数据导出中。为防止滥用，服务器还会短暂处理你的 IP 地址（请求频率限制）。
+  </p>
+  <p>
+    <strong>Soniox（主要服务）：</strong>转写通常由 Soniox Inc.（美国加利福尼亚州）作为我们的数据处理者，依据数据处理协议完成。我们使用 Soniox 的欧盟区域：音频在欧盟境内的数据中心处理；协议仅为安全、支持和运营规定了例外情形。根据协议，Soniox 默认不保存音频和文本，也不将其用于训练 AI 模型。如有数据传输到美国，则适用欧盟标准合同条款（GDPR 第&nbsp;46 条）。参见<a href="https://soniox.com/legal" target="_blank" rel="noopener">Soniox 的法律文本</a>。
+  </p>
+  <p>
+    <strong>ElevenLabs（备用服务）：</strong>如果 Soniox 出现故障或负载已满，ElevenLabs Inc.（美国纽约）会作为数据处理者，依据 ElevenLabs 的数据处理协议，自动接手同一段听写。此时音频在美国处理。传输依据为 EU-U.S. Data Privacy Framework（GDPR 第&nbsp;45 条）和欧盟标准合同条款。我们已在 ElevenLabs 关闭将我们的数据用于模型训练的功能。ElevenLabs 不向我们提供完全不存储的处理方式；音频和结果可能会按照 ElevenLabs 的规则在其处保存一段时间。参见<a href="https://elevenlabs.io/privacy-policy" target="_blank" rel="noopener">ElevenLabs 隐私政策</a>。
+  </p>
+  <p>
+    <strong>本地备用方案：</strong>如果两个服务都无法访问且已安装本地模型，应用会在你的设备上转写该听写（第&nbsp;7 节）。此时没有任何音频离开你的电脑，也不会扣除配额。
+  </p>
+  <p>
+    法律依据为 GDPR 第&nbsp;6 条第&nbsp;1 款 b 项（履行 WhisPaste Cloud 合同）。如果你不希望音频离开你的设备，请在设置中选择本地语音识别。
+  </p>
+</section>
+
+<section id="whispaste-cloud-konto">
+  <h2>28. 客户账户与订阅（WhisPaste Cloud）</h2>
+  <p>
+    使用 WhisPaste Cloud 需要一个<strong>客户账户</strong>。WhisPaste 的其他所有功能均无需账户。账户存放在我们的服务器 <code>api.whispaste.de</code> 上（netcup GmbH，德国，见第&nbsp;3 节）。
+  </p>
+  <ul>
+    <li><strong>通过电子邮件链接登录：</strong>你在应用或客户区中填写电子邮件地址，随后会收到一个登录链接，该链接有效期为 15&nbsp;分钟，且只能使用一次。不设密码。只有在你确认该链接后，账户才会创建。响应不会透露某个地址是否已有账户。从应用登录时，应用会生成一个随机校验码，确保只有你的设备能够完成登录。未完成的登录会在过期后被我们删除。</li>
+    <li><strong>保存的数据：</strong>你的电子邮件地址（加密保存）、一个随机客户编号、所选语言，以及账户创建和各次登录的时间。账户还包括你的订阅状态（见下文）和你配额的扣减记录（第&nbsp;27 节）。</li>
+    <li><strong>已登录的设备：</strong>每台已登录的设备都会获得一个有效期为 365&nbsp;天的访问密钥。我们只保存该密钥经带密钥哈希生成的不可逆哈希值，以及创建时间、最近使用时间和到期时间。已退出或已过期的访问密钥会在 7&nbsp;天后被我们删除。</li>
+    <li><strong>浏览器中的客户区：</strong>在“我的账户”中，你可以查看订阅和设备、让设备退出登录、更改地址、导出数据以及删除账户。为此，我们会在你登录后设置一个技术上必要的会话 Cookie（仅用于客户区，脚本无法读取，有效期 7&nbsp;天，TDDDG 第&nbsp;25 条第&nbsp;2 款第&nbsp;2 项）。客户区不加载任何跟踪器，也不加载第三方内容。如果你更改地址，需要通过链接确认新地址；我们会向旧地址发送一条通知。</li>
+    <li><strong>电子邮件</strong>（登录链接、地址变更、数据导出、删除确认）通过我们自己在德国 netcup GmbH 的邮件服务器发送（依据 GDPR 第&nbsp;28 条的数据处理者）。</li>
+    <li><strong>防止滥用：</strong>我们按 IP 地址和电子邮件地址限制登录、导出和删除请求的次数。为此，我们只短时间保存经带密钥哈希生成的哈希值，而不保存地址本身。我们的日志既不包含电子邮件地址，也不包含访问密钥。</li>
+  </ul>
+  <p>
+    <strong>订阅购买与付款：</strong>我们不接收、也不保存任何付款数据。
+  </p>
+  <ul>
+    <li>在 <strong>Mac App Store 版本</strong>中，你通过 Apple 购买订阅（应用内购买）。此时 Apple 是你的合同相对方，并作为独立的数据控制者，参见<a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple 隐私政策</a>。应用会将经 Apple 签名的购买确认连同你的随机客户编号发送给我们，以便我们将订阅关联到你的账户。</li>
+    <li>在<strong>其他版本</strong>（直接下载、Microsoft Store）中，应用会在浏览器中打开付款页面。那里的卖方是 <strong>Paddle</strong>（自欧盟及大多数其他国家购买时为 Paddle.com Market Ltd，英国伦敦；自美国购买时为 Paddle.com Inc.，纽约；自加拿大购买时为 Paddle.com (Canada) Ltd.，多伦多），作为所谓的 Merchant of Record：Paddle 与你订立购买合同，负责付款、开票和税务，并为此作为独立的数据控制者，参见<a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">Paddle 隐私政策</a>。付款页面的地址中包含你的随机客户编号，而不是你的电子邮件地址。</li>
+    <li><strong>RevenueCat</strong>（RevenueCat, Inc.，美国）作为我们的数据处理者，跨所有购买渠道管理你的订阅状态。为此，RevenueCat 会收到你的随机客户编号以及来自 Apple 或 Paddle 的购买信息（产品、期限、续订、取消、退款）。其依据是 RevenueCat 包含欧盟标准合同条款的数据处理协议（GDPR 第&nbsp;46 条）。参见<a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener">RevenueCat 隐私政策</a>。</li>
+    <li><strong>我们的服务器保存的订阅信息：</strong>你是否有使用权、产品、当前周期的开始和结束、订阅是否自动续订，以及 RevenueCat 通知的类型和时间。我们不保存收据、价格和付款数据。</li>
+  </ul>
+  <p>
+    <strong>数据导出与删除：</strong>你可以随时通过应用或客户区申请一份账户数据副本；我们会将其以文件形式发送到你的账户邮箱（GDPR 第&nbsp;15 条和第&nbsp;20 条）。你同样可以删除账户：在你通过电子邮件链接确认后，我们会立即删除该账户及其所有访问密钥、订阅信息和配额扣减记录。数据在我们的备份中最多还会保留 7&nbsp;天，之后也会从备份中移除。<strong>删除账户不会取消正在进行的订阅</strong>；请在 Apple 处或通过 Paddle 取消订阅。Apple 或 Paddle 出于税务原因必须保留的凭证仍保存在它们那里。
+  </p>
+  <p>
+    法律依据为 GDPR 第&nbsp;6 条第&nbsp;1 款 b 项（WhisPaste Cloud 合同）；对请求次数的限制依据 GDPR 第&nbsp;6 条第&nbsp;1 款 f 项（我们防止滥用的正当利益）。没有账户就无法使用 WhisPaste Cloud；其他所有功能不受影响。
+  </p>
+</section>
+
+<section id="whispaste-cloud-sync">
+  <h2>29. Sync &amp; Teams（WhisPaste Cloud）</h2>
+  <p>
+    拥有客户账户和有效的 WhisPaste Cloud 订阅（第&nbsp;28 节）后，你可以在设置的“同步与团队”中，在你的设备之间同步你的<strong>文本片段</strong>和<strong>词典</strong>，并与团队共享。同步默认关闭。没有账户、没有订阅或关闭同步时，所有内容都保留在你的设备上，应用也不会为此建立任何连接。
+  </p>
+  <ul>
+    <li><strong>同步的内容：</strong>仅限你分配了位置（“我的”或某个团队）的条目。文本片段包括标题、文本、类型、标签、收藏状态和回收站状态；词典包括触发词、替换文本、匹配方式和顺序。位置为“仅此设备”的条目不会离开你的设备。</li>
+    <li><strong>从不同步的内容：</strong>录音、音频、转写文本和历史记录、由此得出的学习数据、API 密钥和其他访问凭据、设备设置以及使用计数。</li>
+    <li><strong>存储方式：</strong>应用会将每项更改单独经 HTTPS 加密传输到我们的服务器 <code>api.whispaste.de</code>（netcup GmbH，德国）。内容连同时间戳和一个随机设备标识保存在那里的数据库中。这些内容<strong>未经端到端加密</strong>；作为运营方，我们在技术上可以读取它们。我们不会这样做，也不会将其提供给任何人。</li>
+    <li><strong>保存期限：</strong>7&nbsp;天后，我们会将较早的更改合并为各条目的当前状态。已删除的条目会以不含内容的删除标记形式再保留 90&nbsp;天，以便删除能同步到所有设备。其余内容会一直保存，直到你删除它们或删除你的账户。订阅结束后，同步暂停；你的设备保留其当前状态。</li>
+  </ul>
+  <p>
+    <strong>团队：</strong>你可以创建团队（最多 10 个），并通过电子邮件地址邀请其他人（每个团队最多 50 名成员和邀请）。我们会向被邀请人发送一封电子邮件，其中包含团队名称和角色，但不包含你的姓名，也不包含链接。我们会加密保存对方的地址，直到对方接受邀请、被移除或团队解散。团队的所有成员都能看到其他成员和邀请的电子邮件地址和角色，以及团队的条目。我们的服务器会在每次更改时检查角色（管理员、编辑者、读者）。请只邀请你有理由认为会同意此邀请的人。
+  </p>
+  <p>
+    <strong>退出与删除：</strong>如果你退出团队或被移除，你的账户会立即失去访问权限；你此前的贡献仍保留在团队中。如果你删除账户，我们会删除你的“我的”空间及其全部内容，以及你的成员身份和邀请。你管理的团队会转交给另一位具有管理员角色的成员；如果没有这样的成员，我们会解散该团队并删除其全部内容。你账户的数据导出包含你的空间和团队（第&nbsp;28 节）。
+  </p>
+  <p>
+    法律依据为 GDPR 第&nbsp;6 条第&nbsp;1 款 b 项（WhisPaste Cloud 合同）。对于邀请尚无账户的人，法律依据为 GDPR 第&nbsp;6 条第&nbsp;1 款 f 项（团队开展协作的正当利益）。
   </p>
 </section>

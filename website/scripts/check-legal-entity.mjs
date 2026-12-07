@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build check (#1774): every built legal page (imprint, privacy policy) must
+// Build check (#1774): every built legal page (imprint, privacy policy, terms) must
 // name the provider in full. The public site is built from the exported mirror,
 // and the export once rewrote the GbR name to "org …" without anyone noticing.
 // Running after `astro build` makes both the export's build check and the
@@ -23,6 +23,8 @@ export const LEGAL_PAGES = [
   'en/impressum',
   'en/privacy',
   ...['es', 'pt', 'it', 'ru', 'zh', 'fr'].map((lang) => `${lang}/privacy`),
+  'agb',
+  ...['en', 'es', 'pt', 'it', 'ru', 'zh', 'fr'].map((lang) => `${lang}/terms`),
 ];
 
 /** Returns one message per missing page or page without the full provider name. */

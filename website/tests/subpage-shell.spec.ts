@@ -11,6 +11,9 @@ const SUBPAGES = [
   '/datenschutz/',
   '/en/privacy/',
   '/en/impressum/',
+  '/agb/',
+  '/en/terms/',
+  '/zh/terms/',
   '/fr/sponsor/',
   '/gpu-kompatibilitaet/',
   '/en/use-cases/programmer/',
@@ -63,6 +66,18 @@ test.describe('legal pages', () => {
 
     await links.nth(6).click();
     await expect(page).toHaveURL(/#section-7$/);
+  });
+
+  test('terms of service: every language renders its sections and table of contents', async ({ page }) => {
+    for (const path of ['/agb/', '/en/terms/', '/es/terms/', '/pt/terms/', '/it/terms/', '/ru/terms/', '/zh/terms/', '/fr/terms/']) {
+      await page.goto(path);
+      const headings = page.getByTestId('legal-terms-content').locator('h2');
+      await expect(headings, path).toHaveCount(15);
+      await expect(page.getByTestId('legal-terms-toc').locator('a'), path).toHaveCount(15);
+      // The provider name is filled in from src/legal/entity.ts, never left as placeholder.
+      await expect(page.getByTestId('legal-terms-content'), path).not.toContainText('{{PROVIDER_NAME}}');
+      await expect(page.getByTestId('legal-terms-content'), path).toContainText('GbR');
+    }
   });
 
   test('the imprint renders only the page language', async ({ page }) => {

@@ -4,7 +4,7 @@
  * The export to the public mirror rewrites the Sentry organisation slug with
  * a pattern that also matched the written-out GbR name, so the live imprint
  * showed "org …". These tests make sure no website source contains a line the
- * pattern can rewrite, that every translated privacy fragment still takes the
+ * pattern can rewrite, that every translated privacy and terms fragment still takes the
  * name from src/legal/entity.ts, and that the post-build check
  * (scripts/check-legal-entity.mjs) really fails on a rewritten page.
  */
@@ -24,7 +24,7 @@ import {
 const EXPORT_SLUG_RULE = /silvio[-_ ]?lindstedt[-_ ]und[-_ ]maik[-_a-z0-9]*/gi;
 
 const SRC = fileURLToPath(new URL("../../src/", import.meta.url));
-const PRIVACY = join(SRC, "legal", "privacy");
+const FRAGMENT_DIRS = [join(SRC, "legal", "privacy"), join(SRC, "legal", "terms")];
 const TEXT = /\.(astro|ts|tsx|mjs|js|html|md|mdx|json|css)$/;
 
 async function textFiles(dir: string): Promise<string[]> {
@@ -69,12 +69,14 @@ describe("provider name", () => {
     expect(hits).toEqual([]);
   });
 
-  it("comes from entity.ts in every translated privacy fragment", async () => {
-    const fragments = (await readdir(PRIVACY)).filter((f) => f.endsWith(".html"));
-    expect(fragments.length).toBeGreaterThan(0);
-    for (const f of fragments) {
-      const text = await readFile(join(PRIVACY, f), "utf8");
-      expect(text.split(PROVIDER_NAME_PLACEHOLDER).length - 1, f).toBe(1);
+  it("comes from entity.ts in every translated privacy and terms fragment", async () => {
+    for (const dir of FRAGMENT_DIRS) {
+      const fragments = (await readdir(dir)).filter((f) => f.endsWith(".html"));
+      expect(fragments.length, dir).toBeGreaterThan(0);
+      for (const f of fragments) {
+        const text = await readFile(join(dir, f), "utf8");
+        expect(text.split(PROVIDER_NAME_PLACEHOLDER).length - 1, join(dir, f)).toBe(1);
+      }
     }
   });
 });

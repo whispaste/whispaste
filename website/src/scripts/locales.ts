@@ -58,6 +58,7 @@ export function localePath(locale: Locale, baseSlug: string): string {
 /** English slug → German slug, for every page whose slugs differ. */
 const DE_SLUGS: Record<string, string> = {
   privacy: 'datenschutz',
+  terms: 'agb',
   'privacy-speech-recognition': 'privatsphaere-spracherkennung',
   'gpu-compatibility': 'gpu-kompatibilitaet',
   'linux-speech-to-text': 'linux-spracherkennung',
@@ -75,7 +76,8 @@ const EN_SLUGS: Record<string, string> = Object.fromEntries(
 
 /**
  * Legal pages that are only maintained in German and English. The privacy
- * policy is translated into every locale (the German text stays binding);
+ * policy and the terms of service are translated into every locale (the
+ * German text stays binding);
  * the imprint still links to the English version from other locales.
  */
 const LEGAL_SLUGS: ReadonlySet<string> = new Set(['impressum']);

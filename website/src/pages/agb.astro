@@ -1,0 +1,265 @@
+---
+import LegalPage from "../components/pages/LegalPage.astro";
+import { t, localePath } from "../scripts/i18n.ts";
+import { PROVIDER_NAME } from "../legal/entity.ts";
+
+// Terms of service for the WhisPaste Cloud subscription. German is the binding
+// version; the translations live in src/legal/terms/<lang>.html and are served
+// by src/pages/[lang]/terms.astro. The address /agb/ is set as the terms link
+// in the RevenueCat purchase flow, so it must not move.
+const lang = 'de' as const;
+const breadcrumbItems = [
+  { name: t(lang, "breadcrumb.home"), item: localePath(lang, "") },
+  { name: t(lang, "breadcrumb.terms"), item: localePath(lang, "agb") },
+];
+---
+
+<LegalPage
+  lang={lang}
+  metaTitle={t(lang, "meta.title.terms")}
+  metaDescription={t(lang, "meta.description.terms")}
+  title={t(lang, "terms.title")}
+  crumbs={breadcrumbItems}
+  tocLabel="Inhalt"
+  testid="legal-terms"
+>
+    <div id="content-de">
+      <p>
+        <strong>Stand:</strong> 7. Dezember 2026<br>
+        Diese Bedingungen regeln die Nutzung von <strong>WhisPaste Cloud</strong>, dem kostenpflichtigen Abo für die Desktop-App WhisPaste. Für die App selbst brauchst du kein Abo: Sie funktioniert auch ohne WhisPaste Cloud, mit lokaler Spracherkennung auf deinem Gerät oder mit dem eigenen API-Schlüssel eines Cloud-Anbieters.
+      </p>
+
+      <section>
+        <h2>1. Geltungsbereich und Anbieter</h2>
+        <p>
+          WhisPaste Cloud bietet dir:<br>
+          {PROVIDER_NAME}<br>
+          Pappelweg 27<br>
+          39576 Stendal<br>
+          Deutschland<br>
+          E-Mail: kontakt@whispaste.de<br>
+          (im Folgenden „wir“ oder „uns“)
+        </p>
+        <p>
+          Diese Bedingungen gelten für das Nutzungsverhältnis zwischen dir und uns: dein Kundenkonto, die Cloud-Transkription mit ihrem Kontingent und den Abgleich „Sync &amp; Teams“. Für die App WhisPaste gilt daneben ihre Lizenz (<a href="https://github.com/whispaste/whispaste/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a>), für den Kauf die Bedingungen des Verkäufers (Abschnitt&nbsp;2). Abweichende Bedingungen von dir gelten nicht.
+        </p>
+        <p>
+          Du kannst diese Bedingungen jederzeit unter <a href="/agb/">whispaste.de/agb/</a> abrufen, speichern und ausdrucken. Vertragssprache ist Deutsch. Maßgeblich ist diese deutsche Fassung; Übersetzungen dienen nur der Information.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Kauf über Apple oder Paddle</h2>
+        <p>
+          Das Abo kaufst du nicht direkt bei uns, sondern bei einem Verkäufer. Er wickelt Kauf, Zahlung, Rechnung, Steuern, Kündigung und Erstattung ab:
+        </p>
+        <ul>
+          <li><strong>Mac App Store:</strong> In der Mac-App-Store-Fassung kaufst du das Abo als In-App-Kauf bei Apple. Es gelten die <a href="https://www.apple.com/de/legal/internet-services/itunes/de/terms.html" target="_blank" rel="noopener">Bedingungen der Apple Medienservices</a>. Für die App gilt zusätzlich Apples <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Standard-Lizenzvertrag für Endnutzer</a>. Für WhisPaste Cloud selbst ist Apple nicht verantwortlich; Fragen zum Dienst richtest du an uns.</li>
+          <li><strong>Direkt-Download und Microsoft Store:</strong> In diesen Fassungen öffnet die App eine Bezahlseite im Browser. Verkäufer ist dort <strong>Paddle</strong> als Wiederverkäufer (Merchant of Record): bei Käufen aus der EU und den meisten anderen Ländern Paddle.com Market Ltd (London, Vereinigtes Königreich), aus den USA Paddle.com Inc., aus Kanada Paddle.com (Canada) Ltd. Es gelten die <a href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noopener">Käuferbedingungen von Paddle</a>. Auch in der Microsoft-Store-Fassung läuft das Abo nicht über Microsoft.</li>
+        </ul>
+        <p>
+          Den Kaufvertrag über das Abo schließt du mit Apple bzw. Paddle. Mit uns schließt du den Nutzungsvertrag über WhisPaste Cloud nach diesen Bedingungen. Er beginnt, sobald dein Abo deinem Kundenkonto zugeordnet ist, und läuft, solange das Abo besteht. Das Abo gehört zu dem Kundenkonto, mit dem du beim Kauf in der App angemeldet bist.
+        </p>
+        <p>
+          Zahlungsdaten erhalten wir nicht. Erstattungen kann nur der Verkäufer vornehmen, also Apple bzw. Paddle.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Was WhisPaste Cloud umfasst</h2>
+        <p>
+          Mit WhisPaste Cloud transkribiert die App deine Diktate in der Cloud, ohne dass du einen eigenen API-Schlüssel brauchst. Als Diktat gilt jede Aufnahme, die die App zur Transkription sendet, auch eine importierte Datei. Zum Abo gehören:
+        </p>
+        <ul>
+          <li>ein Kontingent von <strong>700&nbsp;Minuten Audio</strong> je Abrechnungszeitraum (Abschnitt&nbsp;4),</li>
+          <li>der Abgleich deiner Textbausteine und deines Wörterbuchs zwischen deinen Geräten und mit Teams, „Sync &amp; Teams“ (Abschnitt&nbsp;8),</li>
+          <li>dein Kundenkonto mit dem Kundenbereich „Mein Konto“ im Browser (Abschnitt&nbsp;7).</li>
+        </ul>
+        <p>
+          Das Audio geht <strong>direkt von deinem Gerät</strong> zu einem Transkriptionsdienstleister, derzeit Soniox und ersatzweise ElevenLabs. Über unseren Server läuft es nicht; er vermittelt nur die Sitzung und führt dein Kontingent. Wir dürfen den Dienstleister wechseln, wenn die Transkription für dich gleichwertig bleibt. Die aktuellen Dienstleister nennt die <a href="/datenschutz/">Datenschutzerklärung</a>.
+        </p>
+        <p>
+          Spracherkennung macht Fehler. Prüfe den Text, bevor du dich auf ihn verlässt, besonders bei wichtigen Inhalten. Eine bestimmte Erkennungsgenauigkeit sagen wir nicht zu.
+        </p>
+        <p>
+          Ohne Abo, nach dem Ende des Abos oder bei aufgebrauchtem Kontingent nutzt du WhisPaste weiter mit lokaler Spracherkennung oder mit einem eigenen API-Schlüssel.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Kontingent und Abrechnung der Minuten</h2>
+        <ul>
+          <li><strong>Zeitraum:</strong> Ein Abrechnungszeitraum beginnt mit dem Kauf bzw. der Verlängerung deines Abos und dauert einen Monat. Mit jedem neuen Zeitraum hast du wieder das volle Kontingent von 700&nbsp;Minuten.</li>
+          <li><strong>Kein Übertrag:</strong> Nicht genutzte Minuten verfallen am Ende des Zeitraums. Sie werden nicht in den nächsten Zeitraum übertragen und nicht erstattet.</li>
+          <li><strong>Was berechnet wird:</strong> Wir berechnen nur Audio, das erfolgreich transkribiert wurde, und zwar genau seine Länge. Jedes Diktat wird einmal berechnet. Schlägt eine Transkription fehl, zum Beispiel wegen einer Störung beim Dienstleister, berechnen wir nichts. Ein neuer Versuch zählt nur, wenn er gelingt.</li>
+          <li><strong>Reservierung:</strong> Vor jedem Diktat reserviert unser Server dessen Länge in deinem Kontingent. Meldet die App danach den Ausgang nicht, etwa weil sie abstürzt oder offline ist, buchen wir die Reservierung nach ihrem Ablauf vorläufig voll. Sobald die App den Ausgang nachmeldet, korrigieren wir die Buchung.</li>
+          <li><strong>Höchstlänge:</strong> Ein einzelnes Diktat darf höchstens 30&nbsp;Minuten lang sein.</li>
+          <li><strong>Kontingent aufgebraucht:</strong> Dann transkribiert die App bis zum nächsten Zeitraum nicht mehr in der Cloud. Zusätzliche Kosten entstehen dadurch nicht.</li>
+        </ul>
+        <p>
+          Deinen Verbrauch und dein restliches Kontingent siehst du in der App.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Preis, Laufzeit und Kündigung</h2>
+        <p>
+          WhisPaste Cloud kostet <strong>6,99&nbsp;€ pro Monat</strong> einschließlich der gesetzlichen Umsatzsteuer. Je nach Land zeigt dir der Verkäufer den Preis in deiner Landeswährung an. Maßgeblich ist der Preis, den dir Apple bzw. Paddle vor dem Kauf anzeigt.
+        </p>
+        <p>
+          Das Abo läuft einen Monat und verlängert sich automatisch um jeweils einen weiteren Monat, bis du es kündigst. Der Verkäufer zieht den Preis zu Beginn jedes Zeitraums ein.
+        </p>
+        <p>
+          Du kannst das Abo <strong>jederzeit zum Ende des laufenden Zeitraums kündigen</strong>. Bis dahin nutzt du WhisPaste Cloud weiter. So kündigst du:
+        </p>
+        <ul>
+          <li><strong>Gekauft im Mac App Store:</strong> in den Abo-Einstellungen deines Apple-Accounts.</li>
+          <li><strong>Gekauft über Paddle:</strong> über den Link in deiner Kaufbestätigung oder in der App unter „Abo verwalten“.</li>
+        </ul>
+        <p>
+          <strong>Das Löschen deines Kundenkontos kündigt das Abo nicht.</strong> Kündige es zusätzlich beim Verkäufer.
+        </p>
+        <p>
+          Stellen wir WhisPaste Cloud insgesamt ein, kündigen wir den Nutzungsvertrag mit einer Frist von mindestens sechs Wochen per E-Mail. So kannst du dein Abo rechtzeitig beenden. Hast du für die Zeit nach der Einstellung schon bezahlt, bekommst du diesen Betrag anteilig zurück.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Widerrufsrecht</h2>
+        <p>
+          Kaufst du das Abo als Verbraucher, hast du ein gesetzliches Widerrufsrecht. Weil du das Abo bei Apple bzw. Paddle kaufst, übst du es gegenüber diesem Verkäufer aus. Er stellt dir beim Kauf die Widerrufsbelehrung bereit: Apple in den Bedingungen der Apple Medienservices, Paddle in seinen Käuferbedingungen (Links in Abschnitt&nbsp;2).
+        </p>
+        <p>
+          Bei digitalen Diensten kann das Widerrufsrecht vorzeitig erlöschen, oder du schuldest für die Zeit bis zum Widerruf anteiligen Wertersatz, wenn du verlangt hast, dass die Leistung schon vor Ende der Widerrufsfrist beginnt. Was genau gilt, steht in der Belehrung des Verkäufers. Bei Fragen dazu kannst du dich auch an uns wenden.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Kundenkonto</h2>
+        <ul>
+          <li><strong>Anmeldung:</strong> Für WhisPaste Cloud brauchst du ein Kundenkonto. Du meldest dich mit deiner E-Mail-Adresse an und bestätigst einen Anmeldelink. Ein Passwort gibt es nicht.</li>
+          <li><strong>E-Mail-Adresse:</strong> Gib eine Adresse an, die dir gehört und unter der du erreichbar bist. Über sie erreichen wir dich zu deinem Konto, zum Beispiel bei Änderungen dieser Bedingungen.</li>
+          <li><strong>Persönliches Konto:</strong> Du darfst dein Konto auf mehreren eigenen Geräten nutzen; das Kontingent gilt für das ganze Konto. Gib Anmeldelinks und den Zugang zu deinem Konto nicht an andere weiter. Bemerkst du einen fremden Zugriff, melde die betroffenen Geräte im Kundenbereich ab und schreib uns.</li>
+          <li><strong>Löschung:</strong> Du kannst dein Konto jederzeit in der App oder im Kundenbereich „Mein Konto“ löschen. Damit endet der Nutzungsvertrag mit uns, und restliche Minuten verfallen. Ein laufendes Abo kündigt die Löschung nicht (Abschnitt&nbsp;5). Welche Daten wir wann löschen, steht in der <a href="/datenschutz/">Datenschutzerklärung</a>.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Sync &amp; Teams</h2>
+        <p>
+          Mit laufendem Abo kannst du in der App unter „Sync &amp; Teams“ deine Textbausteine und dein Wörterbuch zwischen deinen Geräten abgleichen und mit Teams teilen. Der Abgleich ist standardmäßig aus.
+        </p>
+        <ul>
+          <li>Jedes Teammitglied braucht ein eigenes Kundenkonto mit eigenem Abo.</li>
+          <li>Du kannst höchstens 10&nbsp;Teams gründen. Ein Team hat höchstens 50&nbsp;Mitglieder und Einladungen zusammen.</li>
+          <li>Wer ein Team verwaltet, legt fest, wer Einträge nur lesen oder auch ändern darf. Alle Mitglieder sehen die Einträge des Teams sowie die E-Mail-Adressen und Rollen der anderen Mitglieder.</li>
+          <li>Lade nur Personen ein, bei denen du davon ausgehen kannst, dass sie mit der Einladung einverstanden sind.</li>
+          <li>Verlässt du ein Team, bleiben deine bisherigen Beiträge dort.</li>
+          <li>Endet dein Abo, ruht der Abgleich. Deine Einträge bleiben auf deinen Geräten.</li>
+        </ul>
+        <p>
+          Der Abgleich ersetzt keine Sicherung. Sichere wichtige Einträge zusätzlich mit dem Export der App.
+        </p>
+      </section>
+
+      <section>
+        <h2>9. Zulässige Nutzung</h2>
+        <p>
+          WhisPaste Cloud ist für deine eigenen Diktate mit der App WhisPaste gedacht. Nicht erlaubt ist insbesondere:
+        </p>
+        <ul>
+          <li>den Dienst oder dein Konto weiterzuverkaufen, zu vermieten oder anderen zur Verfügung zu stellen,</li>
+          <li>WhisPaste Cloud automatisiert in großem Umfang zu nutzen, etwa als Transkriptionsdienst für andere Anwendungen oder mit Skripten, die ohne Unterbrechung Audio einspeisen,</li>
+          <li>die Schnittstellen von WhisPaste Cloud auf anderem Weg als über die App WhisPaste anzusprechen,</li>
+          <li>die Abrechnung zu umgehen, zum Beispiel durch falsche Angaben über Länge oder Ausgang eines Diktats,</li>
+          <li>technische Begrenzungen zu umgehen oder den Betrieb zu stören,</li>
+          <li>rechtswidrige Inhalte zu verarbeiten oder Rechte anderer zu verletzen.</li>
+        </ul>
+        <p>
+          Nimm Gespräche anderer Personen nur auf, wenn sie einverstanden sind oder du anders dazu berechtigt bist.
+        </p>
+        <p>
+          Zum Schutz vor Missbrauch setzen wir technische Begrenzungen ein, zum Beispiel für die Zahl der Anfragen und der gleichzeitig offenen Sitzungen je Gerät. Bei normaler Nutzung merkst du davon nichts.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Sperre und Kündigung aus wichtigem Grund</h2>
+        <p>
+          Verstößt du gegen Abschnitt&nbsp;9, können wir deinen Zugang zu WhisPaste Cloud vorübergehend sperren. Dabei berücksichtigen wir deine berechtigten Interessen. Wenn es zumutbar ist, mahnen wir dich vorher ab. Über eine Sperre und ihren Grund informieren wir dich per E-Mail.
+        </p>
+        <p>
+          Bei schweren oder wiederholten Verstößen können wir den Nutzungsvertrag aus wichtigem Grund fristlos kündigen. Dein eigenes Recht, aus wichtigem Grund zu kündigen, bleibt unberührt.
+        </p>
+      </section>
+
+      <section>
+        <h2>11. Deine Inhalte und Datenschutz</h2>
+        <p>
+          Deine Aufnahmen, Texte, Textbausteine und Wörterbucheinträge gehören dir. Wir und unsere Dienstleister verwenden sie nur, um WhisPaste Cloud für dich zu erbringen: Audio für die Transkription, Textbausteine und Wörterbuch für den Abgleich. Unser Server speichert weder Audio noch transkribierten Text. Wir nutzen deine Inhalte nicht zum Training von KI-Modellen und haben das auch bei unseren Transkriptionsdienstleistern ausgeschlossen.
+        </p>
+        <p>
+          Für den Abgleich erlaubst du uns, deine Einträge zu speichern, zu übertragen und den Mitgliedern deiner Teams anzuzeigen, soweit und solange das dafür nötig ist.
+        </p>
+        <p>
+          Wie wir personenbezogene Daten verarbeiten, erklärt die <a href="/datenschutz/">Datenschutzerklärung</a>, insbesondere in den Abschnitten zu WhisPaste Cloud.
+        </p>
+      </section>
+
+      <section>
+        <h2>12. Verfügbarkeit und Störungen</h2>
+        <p>
+          Wir bemühen uns, WhisPaste Cloud ohne Unterbrechung bereitzustellen. Eine bestimmte Verfügbarkeit sagen wir nicht zu. Der Dienst hängt auch von unseren Transkriptionsdienstleistern und vom Internet ab. Wartungsarbeiten legen wir möglichst in nutzungsarme Zeiten und halten sie kurz.
+        </p>
+        <p>
+          Ist der Hauptdienst gestört, übernimmt automatisch der Ersatzdienst. Sind beide nicht erreichbar und ist ein lokales Modell installiert, transkribiert die App das Diktat auf deinem Gerät. Fehlversuche wegen Störungen berechnen wir nicht (Abschnitt&nbsp;4).
+        </p>
+        <p>
+          Deine gesetzlichen Rechte bei Mängeln bleiben unberührt.
+        </p>
+      </section>
+
+      <section>
+        <h2>13. Haftung</h2>
+        <p>
+          Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei der Verletzung von Leben, Körper oder Gesundheit, bei arglistig verschwiegenen Mängeln, soweit wir eine Garantie übernommen haben, und nach dem Produkthaftungsgesetz.
+        </p>
+        <p>
+          Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine wesentliche Vertragspflicht verletzen. Das ist eine Pflicht, deren Erfüllung die Durchführung des Vertrags erst möglich macht und auf deren Einhaltung du regelmäßig vertrauen darfst. In diesem Fall ist die Haftung auf den Schaden begrenzt, der bei Vertragsschluss vorhersehbar und für diesen Vertrag typisch ist. Im Übrigen haften wir bei leichter Fahrlässigkeit nicht.
+        </p>
+        <p>
+          Diese Regeln gelten auch für die persönliche Haftung unserer gesetzlichen Vertreter und Erfüllungsgehilfen.
+        </p>
+      </section>
+
+      <section>
+        <h2>14. Änderungen dieser Bedingungen und der Preise</h2>
+        <p>
+          Wir können diese Bedingungen und WhisPaste Cloud ändern, wenn es dafür einen triftigen Grund gibt und die Änderung für dich zumutbar ist. Triftige Gründe sind zum Beispiel geänderte Gesetze oder Rechtsprechung, ein Wechsel des Dienstleisters oder neue Funktionen.
+        </p>
+        <p>
+          Jede Änderung kündigen wir dir <strong>mindestens sechs Wochen</strong> vor ihrem Inkrafttreten per E-Mail an und sagen dabei, was sich ändert. Weil diese Frist länger ist als ein Abrechnungszeitraum, kannst du dein Abo immer so kündigen, dass es vor dem Inkrafttreten endet.
+        </p>
+        <ul>
+          <li><strong>Preis, Kontingent und Kern der Leistung:</strong> Eine Preiserhöhung oder eine Änderung, die das Kontingent oder den Kern der Leistung zu deinem Nachteil betrifft, gilt nur mit deiner Zustimmung. Sie wirkt frühestens ab dem ersten Abrechnungszeitraum, der nach Ablauf der Ankündigungsfrist beginnt. Die Zustimmung holen wir oder der Verkäufer nach seinen Regeln ein. Stimmst du nicht zu, läuft dein Abo zu den bisherigen Bedingungen bis zum Ende des laufenden Zeitraums und endet dann.</li>
+          <li><strong>Andere Änderungen:</strong> Sie gelten, wenn du ihnen nicht bis zum Inkrafttreten widersprichst. Auf diese Folge weisen wir in der Ankündigung ausdrücklich hin. Widersprichst du, können beide Seiten den Nutzungsvertrag zum Inkrafttreten kündigen.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>15. Anwendbares Recht, Streitbeilegung und Schlussbestimmungen</h2>
+        <p>
+          Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Bist du Verbraucher mit gewöhnlichem Aufenthalt in einem anderen Staat der EU, behältst du zusätzlich den Schutz der zwingenden Vorschriften dieses Staates.
+        </p>
+        <p>
+          Bist du Kaufmann, eine juristische Person des öffentlichen Rechts oder ein öffentlich-rechtliches Sondervermögen, ist Gerichtsstand Stendal.
+        </p>
+        <p>
+          Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Bei Problemen schreib uns einfach an kontakt@whispaste.de.
+        </p>
+        <p>
+          Ist eine Bestimmung dieser Bedingungen unwirksam, bleiben die übrigen wirksam. An die Stelle der unwirksamen Bestimmung tritt die gesetzliche Regelung.
+        </p>
+      </section>
+    </div>
+</LegalPage>

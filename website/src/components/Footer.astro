@@ -10,6 +10,7 @@ const lang = Astro.props.lang ?? currentLocale(Astro.currentLocale);
 
 const impressumHref = pathForSlug(lang, 'impressum');
 const privacyHref = pathForSlug(lang, 'privacy');
+const termsHref = pathForSlug(lang, 'terms');
 const changelogHref = pathForSlug(lang, 'changelog');
 const downloadHref = pathForSlug(lang, 'download');
 const sponsorHref = pathForSlug(lang, 'sponsor');
@@ -164,6 +165,7 @@ const resourceLinks = [
           <span class="sr-only" id="footer-h-legal" data-i18n="footer.col.legal">{t(lang, "footer.col.legal")}</span>
           <a href={impressumHref} class="footer-legal__link" data-testid="footer-link-impressum"><span data-i18n="footer.impressum">{t(lang, "footer.impressum")}</span></a>
           <a href={privacyHref} class="footer-legal__link" data-testid="footer-link-privacy" data-i18n-href="footer.privacy.href"><span data-i18n="footer.privacy">{t(lang, "footer.privacy")}</span></a>
+          <a href={termsHref} class="footer-legal__link" data-testid="footer-link-terms"><span data-i18n="footer.terms">{t(lang, "footer.terms")}</span></a>
           <a href="https://github.com/whispaste/whispaste/blob/main/LICENSE" target="_blank" rel="noopener" class="footer-legal__link" data-testid="footer-link-license"><span data-i18n="footer.license">{t(lang, "footer.license")}</span></a>
         </nav>
         {/* In-page stop for the endless decorative motion (#1910, WCAG

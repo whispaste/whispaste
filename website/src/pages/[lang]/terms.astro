@@ -1,0 +1,56 @@
+---
+import LegalPage from "../../components/pages/LegalPage.astro";
+import { currentLocale, localePath, prefixedLocalePaths, t } from "../../scripts/i18n.ts";
+import { PROVIDER_NAME, PROVIDER_NAME_PLACEHOLDER } from "../../legal/entity.ts";
+
+export function getStaticPaths() {
+  // Every prefixed locale, English included: unlike the privacy policy, the
+  // English terms are a translated fragment like the others.
+  return prefixedLocalePaths();
+}
+
+const lang = currentLocale(Astro.params.lang);
+
+/**
+ * Translations of the German binding terms of service (src/pages/agb.astro).
+ * Each fragment starts with the note that the German version is binding.
+ * The provider name comes from src/legal/entity.ts (placeholder, #1774).
+ */
+const bodies = import.meta.glob<string>("../../legal/terms/*.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const body = bodies[`../../legal/terms/${lang}.html`].replaceAll(
+  PROVIDER_NAME_PLACEHOLDER,
+  PROVIDER_NAME,
+);
+
+/** Heading of the table of contents, in the page language. */
+const tocLabels: Record<string, string> = {
+  en: "Contents",
+  es: "Contenido",
+  pt: "Conteúdo",
+  it: "Indice",
+  ru: "Содержание",
+  zh: "目录",
+  fr: "Sommaire",
+};
+
+const breadcrumbItems = [
+  { name: t(lang, "breadcrumb.home"), item: localePath(lang, "") },
+  { name: t(lang, "breadcrumb.terms"), item: localePath(lang, "terms") },
+];
+---
+
+<LegalPage
+  lang={lang}
+  metaTitle={t(lang, "meta.title.terms")}
+  metaDescription={t(lang, "meta.description.terms")}
+  title={t(lang, "terms.title")}
+  crumbs={breadcrumbItems}
+  tocLabel={tocLabels[lang]}
+  testid="legal-terms"
+>
+  <Fragment set:html={body} />
+</LegalPage>

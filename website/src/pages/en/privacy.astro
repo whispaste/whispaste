@@ -113,6 +113,9 @@ const breadcrumbItems = [
         <li>
           <strong>Cloud transcription (OpenAI or Deepgram):</strong> Audio is sent to the servers of whichever provider you choose. This requires you to provide your own API key for that provider. The audio is transmitted directly from your device to the provider; WhisPaste does not route, store, or process it on any intermediary server of ours.
         </li>
+        <li>
+          <strong>WhisPaste Cloud:</strong> With the optional subscription, audio goes directly from your device to Soniox (EU region) without an API key of your own, and to ElevenLabs (USA) if there is an outage. Details in section&nbsp;27.
+        </li>
       </ul>
       <p>
         <strong>Smart Mode (optional text cleanup):</strong> Off by default. When it runs locally, the transcribed text is processed on your device with a downloaded language model. If you choose OpenAI as the Smart Mode service, the transcribed text and the selected preset's instructions are sent directly to OpenAI using your own OpenAI API key.
@@ -189,7 +192,7 @@ const breadcrumbItems = [
     <section>
       <h2>13. Third-Party Data Sharing</h2>
       <p>
-        WhisPaste does <strong>not share your content with third parties</strong>. Audio or text is sent to a cloud provider only when you explicitly choose one (OpenAI or Deepgram for transcription, OpenAI for Smart Mode), directly from your device under that provider's terms. Anonymous usage statistics go to a Matomo server operated by us (not a third party). Crash reports are processed by Sentry (EU data region) as a data processor under a data processing agreement (see section&nbsp;15). Both can be switched off (see section&nbsp;15).
+        WhisPaste does <strong>not share your content with third parties</strong>. Audio or text is sent to a cloud provider only when you explicitly choose one (OpenAI or Deepgram for transcription, OpenAI for Smart Mode), directly from your device under that provider's terms. With WhisPaste Cloud, Soniox and, as a fallback, ElevenLabs transcribe as our processors (section&nbsp;27). For the WhisPaste Cloud subscription, RevenueCat manages the subscription status as our processor; the subscription itself is sold by Apple or Paddle (section&nbsp;28). Snippets and dictionary entries that you sync via “Sync &amp; Teams” are stored on our own server and are visible to the members of your teams (section&nbsp;29). Anonymous usage statistics go to a Matomo server operated by us (not a third party). Crash reports are processed by Sentry (EU data region) as a data processor under a data processing agreement (see section&nbsp;15). Both can be switched off (see section&nbsp;15).
       </p>
     </section>
 
@@ -202,6 +205,9 @@ const breadcrumbItems = [
         <li>OpenAI / Deepgram API — when cloud transcription is enabled (user-initiated)</li>
         <li>OpenAI API — only if you choose OpenAI as the Smart Mode service (user-initiated)</li>
         <li>Your own OpenAI-compatible server (e.g. LM Studio, Ollama, or a provider you choose) — only if you enter it for speech recognition or Smart Mode (user-initiated). Addresses on your device or in your local network stay there; any other address receives the data</li>
+        <li>WhisPaste Cloud — <code>api.whispaste.de</code> for the access key per dictation, then Soniox or, as a fallback, ElevenLabs for the audio (only with a subscription, user-initiated, see section&nbsp;27)</li>
+        <li>WhisPaste Cloud — <code>api.whispaste.de</code> for sign-in, customer account, subscription status, data export and deletion, plus the checkout page in the browser or the in-app purchase with Apple (only if you use an account, user-initiated, see section&nbsp;28)</li>
+        <li>WhisPaste Cloud — <code>api.whispaste.de</code> for syncing snippets and dictionary via “Sync &amp; Teams”: at start-up, regularly in the background, when you return to the app and shortly after a change (only with an account and subscription, off by default, see section&nbsp;29)</li>
         <li>Hugging Face — when downloading offline AI models (user-initiated) and for the Hugging Face search, only after your consent</li>
         <li>GitHub — when downloading the optional CUDA pack (user-initiated)</li>
         <li>GitHub — for automatic update checks (Releases API or appcast; on by default, can be switched off)</li>
@@ -322,7 +328,7 @@ const breadcrumbItems = [
         <li>Object to processing (Art. 21 GDPR)</li>
       </ul>
       <p>
-        Which data we hold depends on what you use: usage statistics (sections 4 and 15) are stored only pseudonymously and without names, so we usually cannot link them to you (Art. 11 GDPR). Crash reports (section 15) are deleted after 30 days. If you submitted a form (sections 16 and 17), write to us and we will delete your details. To leave the newsletter, use the unsubscribe link (section 24). For requests regarding GitHub server logs, please contact <a href="https://support.github.com/" target="_blank" rel="noopener">GitHub Support</a>.
+        Which data we hold depends on what you use: usage statistics (sections 4 and 15) are stored only pseudonymously and without names, so we usually cannot link them to you (Art. 11 GDPR). Crash reports (section 15) are deleted after 30 days. If you submitted a form (sections 16 and 17), write to us and we will delete your details. To leave the newsletter, use the unsubscribe link (section 24). You can export and delete your WhisPaste Cloud customer account yourself, including synced snippets and dictionary (sections&nbsp;28 and 29). For requests regarding GitHub server logs, please contact <a href="https://support.github.com/" target="_blank" rel="noopener">GitHub Support</a>.
       </p>
       <p>
         You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR).
@@ -392,6 +398,83 @@ const breadcrumbItems = [
       </p>
       <p>
         The list of your feeds and the most recently loaded entries (title, source, date, link) are kept only in the app’s database on your device. When you remove a feed, the app also deletes its entries. Clicking an entry opens it in your browser. The legal basis is Art.&nbsp;6(1)(f) GDPR (legitimate interest in providing the news you switched on).
+      </p>
+    </section>
+
+    <section id="whispaste-cloud">
+      <h2>27. WhisPaste Cloud (Transcription by Subscription)</h2>
+      <p>
+        <strong>WhisPaste Cloud</strong> is an optional paid plan: the app then transcribes in the cloud without you needing an API key of your own. Billing is based on an allowance of dictation minutes. If you do not use WhisPaste Cloud, none of this takes place.
+      </p>
+      <p>
+        <strong>How it works:</strong> For each dictation, the app requests a short-lived access key from our API <code>api.whispaste.de</code> (netcup, Germany) that is valid only for that one session. In doing so, the server checks your allowance. The audio then goes <strong>directly from your device</strong> to the transcription service; it does not pass through our server. The service receives the audio, the chosen language and the terms from your dictionary. The text comes back from the service directly to the app.
+      </p>
+      <p>
+        <strong>What our server stores:</strong> For each dictation, your customer account, the time, the reserved and the billed audio duration, the service used, the status (for example billed, or not billed because of an outage) and technical identifiers of the session. Our server never stores audio or text. This information is used to bill your allowance, for the usage overview in the app and to reconcile against the services’ invoices; it is kept until your account is deleted and is included in your account’s data export. To protect against abuse, the server also briefly processes your IP address (rate limiting).
+      </p>
+      <p>
+        <strong>Soniox (main service):</strong> Transcription is normally handled by Soniox Inc. (California, USA) as our processor, under a data processing agreement. We use Soniox’s EU region: the audio is processed in data centres in the EU; the agreement provides for exceptions only for security, support and operations. Under the agreement, Soniox does not store audio or text by default and does not use them for training AI models. Insofar as data reaches the USA, the EU Standard Contractual Clauses apply (Art.&nbsp;46 GDPR). See the <a href="https://soniox.com/legal" target="_blank" rel="noopener">Soniox legal documents</a>.
+      </p>
+      <p>
+        <strong>ElevenLabs (fallback service):</strong> If Soniox is disrupted or at capacity, ElevenLabs Inc. (New York, USA) automatically takes over the same dictation as a processor, under ElevenLabs’ data processing agreement. In that case the audio is processed in the USA. The transfer is based on the EU-U.S. Data Privacy Framework (Art.&nbsp;45 GDPR) and the EU Standard Contractual Clauses. We have switched off the use of our data for training models at ElevenLabs. ElevenLabs does not offer us processing entirely without storage; audio and results may remain stored there for a time under ElevenLabs’ rules. See the <a href="https://elevenlabs.io/privacy-policy" target="_blank" rel="noopener">ElevenLabs privacy policy</a>.
+      </p>
+      <p>
+        <strong>Local fallback:</strong> If neither service can be reached and a local model is installed, the app transcribes the dictation on your device (section&nbsp;7). No audio then leaves your computer and no allowance is charged.
+      </p>
+      <p>
+        The legal basis is Art.&nbsp;6(1)(b) GDPR (performance of the contract for WhisPaste Cloud). If you do not want your audio to leave your device, choose local speech recognition in the settings.
+      </p>
+    </section>
+
+    <section id="whispaste-cloud-konto">
+      <h2>28. Customer Account and Subscription (WhisPaste Cloud)</h2>
+      <p>
+        WhisPaste Cloud requires a <strong>customer account</strong>. All other WhisPaste features work without an account. The account is held on our server <code>api.whispaste.de</code> (netcup GmbH, Germany, see section&nbsp;3).
+      </p>
+      <ul>
+        <li><strong>Sign-in by email link:</strong> You enter your email address in the app or in the customer area and receive a sign-in link that is valid for 15&nbsp;minutes and works only once. There is no password. The account is only created when you confirm the link. The response does not reveal whether an address already has an account. When you sign in from the app, the app generates a random verification code so that only your device can complete the sign-in. We delete sign-ins that were not completed once they expire.</li>
+        <li><strong>Stored data:</strong> your email address (stored encrypted), a random customer number, the language you chose and the times the account was created and you signed in. The account also includes your subscription status (see below) and the entries booked against your allowance (section&nbsp;27).</li>
+        <li><strong>Signed-in devices:</strong> Each signed-in device receives an access key that is valid for 365&nbsp;days. Of this key we store only an irreversible keyed hash, along with when it was created, last used and when it expires. We delete signed-out or expired access keys after 7&nbsp;days.</li>
+        <li><strong>Customer area in the browser:</strong> Under “My account” you can see your subscription and your devices, sign devices out, change your address, export your data and delete your account. For this, after you sign in we set a strictly necessary session cookie (only for the customer area, not readable by scripts, valid for 7&nbsp;days, Section&nbsp;25(2) no.&nbsp;2 TDDDG). The customer area loads no trackers and no third-party content. If you change your address, you confirm the new one via a link; we send a notice to the old one.</li>
+        <li><strong>Emails</strong> (sign-in link, address change, data export, deletion confirmation) are sent via our own mail server at netcup GmbH in Germany (processor under Art.&nbsp;28 GDPR).</li>
+        <li><strong>Protection against abuse:</strong> We limit sign-ins, exports and deletion requests per IP address and per email address. For this we store only keyed hashes, and only briefly, not the addresses themselves. Our logs contain neither email addresses nor access keys.</li>
+      </ul>
+      <p>
+        <strong>Subscription purchase and payment:</strong> We do not receive or store any payment data.
+      </p>
+      <ul>
+        <li>In the <strong>Mac App Store version</strong> you buy the subscription from Apple (in-app purchase). Apple is your contractual partner and a controller in its own right; see <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s privacy policy</a>. The app sends us the purchase confirmation signed by Apple together with your random customer number so that we can link the subscription to your account.</li>
+        <li>In the <strong>other versions</strong> (direct download, Microsoft Store) the app opens a checkout page in your browser. The seller there is <strong>Paddle</strong> (for purchases from the EU and most other countries Paddle.com Market Ltd, London, United Kingdom; from the USA Paddle.com Inc., New York; from Canada Paddle.com (Canada) Ltd., Toronto) as the so-called Merchant of Record: Paddle concludes the purchase contract with you, handles payment, invoicing and taxes, and is a controller in its own right for this; see <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">Paddle’s privacy policy</a>. The address of the checkout page contains your random customer number, not your email address.</li>
+        <li><strong>RevenueCat</strong> (RevenueCat, Inc., USA) manages the status of your subscription across all purchase channels as our processor. For this, RevenueCat receives your random customer number and the purchase details from Apple or Paddle (product, term, renewal, cancellation, refund). This is based on RevenueCat’s data processing agreement including the EU Standard Contractual Clauses (Art.&nbsp;46 GDPR). See <a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener">RevenueCat’s privacy policy</a>.</li>
+        <li><strong>What our server stores about the subscription:</strong> whether you are entitled, the product, the start and end of the current period, whether the subscription renews, and the type and time of the notifications from RevenueCat. We do not store receipts, prices or payment data.</li>
+      </ul>
+      <p>
+        <strong>Data export and deletion:</strong> In the app or the customer area you can request a copy of your account data at any time; we send it to your account’s email address as a file (Art.&nbsp;15 and 20 GDPR). You can also delete your account: once you confirm via an email link, we immediately delete the account together with all access keys, subscription details and allowance entries. The data remains in our backups for up to 7&nbsp;days, after which it is removed there too. <strong>Deleting your account does not cancel a running subscription</strong>; cancel it with Apple or via Paddle. Receipts that Apple or Paddle must keep for tax reasons remain with them.
+      </p>
+      <p>
+        The legal basis is Art.&nbsp;6(1)(b) GDPR (contract for WhisPaste Cloud) and, for limiting requests, Art.&nbsp;6(1)(f) GDPR (our legitimate interest in protection against abuse). WhisPaste Cloud cannot be used without an account; all other features are unaffected.
+      </p>
+    </section>
+
+    <section id="whispaste-cloud-sync">
+      <h2>29. Sync &amp; Teams (WhisPaste Cloud)</h2>
+      <p>
+        With a customer account and an active WhisPaste Cloud subscription (section&nbsp;28), you can sync your <strong>snippets</strong> and your <strong>dictionary</strong> between your devices and share them with teams under “Sync &amp; Teams” in the settings. Sync is off by default. Without an account, without a subscription or with sync switched off, everything stays on your device and the app makes no connection for it.
+      </p>
+      <ul>
+        <li><strong>What is synced:</strong> only entries that you assign to a place (“Mine” or a team). For snippets these are the title, text, type, tags, favourite and trash status; for the dictionary the trigger, replacement text, match type and order. Entries with the place “This device only” do not leave your device.</li>
+        <li><strong>What is never synced:</strong> recordings, audio, transcripts and the history, learning data derived from them, API keys and other credentials, device settings and usage counters.</li>
+        <li><strong>How it is stored:</strong> The app transmits each change individually, encrypted via HTTPS, to our server <code>api.whispaste.de</code> (netcup GmbH, Germany). There the content is stored in a database together with a timestamp and a random device identifier. It is <strong>not end-to-end encrypted</strong>; as the operator, we could technically read it. We do not do so and do not pass it on to anyone.</li>
+        <li><strong>How long:</strong> After 7&nbsp;days we merge older changes into the current state of each entry. We keep deleted entries for a further 90&nbsp;days as a deletion marker without content so that the deletion reaches all devices. All other content remains stored until you delete it or delete your account. If your subscription ends, sync pauses; your device keeps its current state.</li>
+      </ul>
+      <p>
+        <strong>Teams:</strong> You can create teams (up to 10) and invite other people by email address (up to 50 members and invitations per team). We send the invited person an email with the name of the team and the role, without your name and without a link. We store their address encrypted until they accept the invitation, are removed or the team is dissolved. All members of a team see the email addresses and roles of the other members and invitations as well as the team’s entries. Our server checks the roles (Admin, Editor, Reader) on every change. Please only invite people who you can assume will agree to being invited.
+      </p>
+      <p>
+        <strong>Leaving and deletion:</strong> If you leave a team or are removed, your account loses access immediately; your previous contributions remain in the team. If you delete your account, we delete your “Mine” space with all its content as well as your memberships and invitations. A team you administer passes to another member with the Admin role; if there is none, we dissolve the team with all its content. The data export of your account includes your spaces and teams (section&nbsp;28).
+      </p>
+      <p>
+        The legal basis is Art.&nbsp;6(1)(b) GDPR (contract for WhisPaste Cloud). For inviting people who do not yet have an account, it is Art.&nbsp;6(1)(f) GDPR (the team’s legitimate interest in working together).
       </p>
     </section>
 </LegalPage>
