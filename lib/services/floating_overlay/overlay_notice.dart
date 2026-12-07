@@ -23,6 +23,12 @@ enum OverlayNoticeKind {
   timeRunningOut,
   quiet,
 
+  /// The armed Esc confirmation of a long recording (#3022) while no other
+  /// card is open: the card asks "Discard recording?" and names the keys, so
+  /// the first Esc is seen and heard. Has no buttons and goes away by itself
+  /// after the confirmation window.
+  discardAsk,
+
   /// A message of the dictation pipeline outside a recording: a failed paste,
   /// a missing model, a GPU fallback (#453). Texts and actions come from the
   /// caller, see `dictation_notice.dart`.

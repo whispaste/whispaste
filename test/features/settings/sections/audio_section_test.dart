@@ -4,6 +4,8 @@
 /// automatic level and manual volume, clipping banner show/hide/dismiss.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +18,9 @@ import 'package:whispaste/core/config/settings_sections.dart'
 import 'package:whispaste/features/settings/sections/recording_sections.dart';
 import 'package:whispaste/features/settings/widgets/wp_settings_group.dart';
 import 'package:whispaste/services/audio_service.dart';
+import 'package:whispaste/services/desktop_paste/linux_package_format.dart';
 import 'package:whispaste/services/media_pause/media_pause_providers.dart';
+import 'package:whispaste/services/permissions/snap_interface_service.dart';
 
 import '../../../fixtures/test_helpers.dart';
 
@@ -116,6 +120,43 @@ void main() {
       expect(find.text(l10n.settingsMicNoDeviceHint), findsOneWidget);
       expect(find.text(l10n.settingsMicSystemHint), findsNothing);
     });
+
+    testWidgets(
+      'Snap with disconnected audio-record shows connect command instead of no-device hint',
+      (tester) async {
+        final l10n = await L10n.delegate.load(const Locale('en'));
+        final notifier = _FakeSettingsNotifier(AppSettings.defaults);
+        await tester.pumpWidget(
+          makeTestable(
+            const SingleChildScrollView(child: AudioSection()),
+            overrides: [
+              ..._overrides(settings: notifier, devices: ['Default']),
+              snapInterfaceServiceProvider.overrideWithValue(
+                SnapInterfaceService(
+                  packageFormat: () => LinuxPackageFormat.snap,
+                  run: (_) async => ProcessResult(1, 1, '', ''),
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('recording-microphone-snap-audio-record')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<SelectableText>(
+                find.byKey(const ValueKey('recording-microphone-snap-command')),
+              )
+              .data,
+          'sudo snap connect whispaste:audio-record',
+        );
+        expect(find.text(l10n.settingsMicNoDeviceHint), findsNothing);
+      },
+    );
 
     testWidgets('shows microphone dropdown when real devices are enumerated', (
       tester,

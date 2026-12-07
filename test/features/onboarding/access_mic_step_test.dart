@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io' show ProcessResult;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -19,8 +20,11 @@ import 'package:whispaste/features/onboarding/onboarding_scene.dart';
 import 'package:whispaste/features/onboarding/steps/access_mic_step.dart';
 import 'package:whispaste/services/audio/amplitude_from_pcm.dart';
 import 'package:whispaste/services/audio_service.dart';
+import 'package:whispaste/core/l10n/generated/app_localizations.dart';
+import 'package:whispaste/services/desktop_paste/linux_package_format.dart';
 import 'package:whispaste/services/microphone_selection_service.dart';
 import 'package:whispaste/services/permissions/mic_permission_notifier.dart';
+import 'package:whispaste/services/permissions/snap_interface_service.dart';
 
 import '../../fixtures/fake_mic_recorder.dart';
 import '../../fixtures/test_helpers.dart';
@@ -91,7 +95,11 @@ class _Harness {
     this.grantOnRequest = false,
     this.onSkip,
     bool recorderPermission = true,
-  }) : recorder = FakeMicRecorder(hasPermission: recorderPermission);
+    Object? startError,
+  }) : recorder = FakeMicRecorder(
+         hasPermission: recorderPermission,
+         startError: startError,
+       );
 
   final bool granted;
   final bool grantOnRequest;
@@ -124,6 +132,7 @@ Future<void> _pumpMicStep(
   Size size = const Size(800, 600),
   bool disableAnimations = false,
   TextDirection direction = TextDirection.ltr,
+  SnapInterfaceService? snapInterfaces,
   Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = size;
@@ -156,6 +165,8 @@ Future<void> _pumpMicStep(
       size: size,
       locale: locale,
       overrides: [
+        if (snapInterfaces != null)
+          snapInterfaceServiceProvider.overrideWithValue(snapInterfaces),
         settingsProvider.overrideWith(
           () => OnboardingFakeSettings(
             AppSettings.defaults.copyWithSections(
@@ -182,6 +193,60 @@ Future<void> _pumpMicStep(
 }
 
 void main() {
+  micTest(
+    'Snap with disconnected audio-record guides user with copy button and recovers once connected',
+    (tester) async {
+      var exitCode = 1;
+      final snap = SnapInterfaceService(
+        packageFormat: () => LinuxPackageFormat.snap,
+        run: (_) async => ProcessResult(1, exitCode, '', ''),
+      );
+      final h = _Harness();
+      await _pumpMicStep(tester, h, snapInterfaces: snap);
+      await _settleStreamCancels(tester);
+
+      expect(
+        find.textContaining('sudo snap connect whispaste:audio-record'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier('onboarding-mic-snap-copy-command'),
+        findsOneWidget,
+      );
+      expect(await h.recorder.isRecording(), isFalse);
+
+      // Once the user connects audio-record in a terminal, the poll starts capture.
+      exitCode = 0;
+      await tester.pump(const Duration(seconds: 2));
+      await _settleStreamCancels(tester);
+      expect(await h.recorder.isRecording(), isTrue);
+      expect(
+        find.bySemanticsIdentifier('onboarding-mic-snap-copy-command'),
+        findsNothing,
+      );
+    },
+  );
+
+  micTest(
+    'Snap with connected audio-record reports missing microphone instead of blaming Snap',
+    (tester) async {
+      final snap = SnapInterfaceService(
+        packageFormat: () => LinuxPackageFormat.snap,
+        run: (_) async => ProcessResult(1, 0, '', ''),
+      );
+      final h = _Harness(startError: Exception('No input device found'));
+      await _pumpMicStep(tester, h, snapInterfaces: snap);
+      await _settleStreamCancels(tester);
+
+      final en = lookupL10n(const Locale('en'));
+      expect(find.text(en.onboardingMicNoDevice), findsOneWidget);
+      expect(
+        find.textContaining('snap connect whispaste:audio-record'),
+        findsNothing,
+      );
+    },
+  );
+
   group('Mic page: no speech (S3)', () {
     micTest('Überspringen is visible and no prompt shows before 10 s', (
       tester,

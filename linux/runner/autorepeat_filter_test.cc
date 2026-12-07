@@ -3,6 +3,7 @@
 // (also in the Linux CI job).
 #include "autorepeat_filter.h"
 
+#include <cstdint>
 #include <cstdio>
 
 namespace {
@@ -82,12 +83,41 @@ int main() {
   Expect(!PressDurationMs(true, 0, 60001).has_value(),
          "press longer than the cap gives no length");
   Expect(PressDurationMs(true, 0, 60000) == 60000L, "cap itself is kept");
-  Expect(PortalPressDurationMs(true, 1000000, 1150000) == 150L,
-         "portal press length in microseconds");
-  Expect(!PortalPressDurationMs(false, 1, 2).has_value(),
-         "portal press without start gives no length");
-  Expect(!PortalPressDurationMs(true, 5000, 1000).has_value(),
+  // GlobalShortcuts portal: millisecond stamps, autorepeat Activated while
+  // held (sequence measured on GNOME 50, #2268).
+  PortalPressTracker portal;
+  Expect(portal.Activated(124112310), "first Activated starts the press");
+  Expect(!portal.Activated(124112810),
+         "Activated after the repeat delay is autorepeat");
+  bool repeats_only = true;
+  for (std::uint64_t t = 124112843; t <= 124115406; t += 30) {
+    repeats_only = repeats_only && !portal.Activated(t);
+  }
+  Expect(repeats_only, "Activated every 30 ms while held is autorepeat");
+  Expect(portal.Deactivated(124115408) == 3098L,
+         "press length runs from the first Activated, in ms");
+  Expect(portal.Activated(124120000), "after Deactivated a new press starts");
+  Expect(portal.Deactivated(124120150) == 150L, "a short tap stays short");
+  Expect(!portal.Deactivated(124120300).has_value(),
+         "Deactivated without a held press gives no length");
+  PortalPressTracker lost;
+  lost.Activated(1000);
+  Expect(lost.Activated(5000),
+         "a press long after a lost Deactivated is a new press");
+  Expect(lost.Deactivated(5200) == 200L, "and is timed from its own start");
+  PortalPressTracker stampless;
+  Expect(stampless.Activated(0), "a stampless Activated is a press");
+  Expect(stampless.Activated(0), "stampless repeats are left to Dart");
+  Expect(!stampless.Deactivated(0).has_value(),
+         "stampless press gives no length");
+  PortalPressTracker twisted;
+  twisted.Activated(5000);
+  Expect(!twisted.Deactivated(1000).has_value(),
          "portal release before press gives no length");
+  PortalPressTracker capped;
+  capped.Activated(1);
+  Expect(!capped.Deactivated(60002).has_value(),
+         "portal press longer than the cap gives no length");
 
   // Unwrapped server time: grows across the 32-bit wrap, tolerates a late one.
   UnwrappedServerTime unwrapped;

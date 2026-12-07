@@ -53,7 +53,7 @@ import '../../settings/sections/linux_input_setup.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../services/desktop_paste/desktop_paste_controller.dart';
 import '../../../services/desktop_paste/linux_desktop_paste_controller.dart'
-    show linuxUinputCopyCommand;
+    show kSnapUinputConnectedHostMissingDetail, linuxUinputCopyCommand;
 import '../../../services/desktop_paste/linux_package_format.dart';
 import '../../../services/desktop_paste/linux_uinput_access.dart';
 import '../../../services/paste/paste_capability_notifier.dart';
@@ -62,6 +62,7 @@ import '../../../services/paste/paster.dart';
 import '../../../services/permissions/mic_permission_notifier.dart';
 import '../../../services/permissions/permissions_overview_provider.dart';
 import '../../../services/permissions/settings_window_placement.dart';
+import '../../../services/permissions/snap_interface_service.dart';
 import '../../../services/permissions/stale_entry_removal_guide.dart';
 import '../../../services/permissions/tcc_entry_reset_confirm.dart';
 import '../../../widgets/paste_capability_restart_banner.dart';
@@ -78,7 +79,11 @@ import '../../settings/settings_widgets.dart' show kSettingRowInset;
 const double _kStatusBadgeSize = 32;
 
 class AutoPasteStep extends ConsumerStatefulWidget {
-  const AutoPasteStep({super.key});
+  const AutoPasteStep({super.key, this.showMicrophone = true});
+
+  /// Whether the Windows body repeats the microphone card. The access page
+  /// lists the microphone itself and embeds only the paste choice (#3048).
+  final bool showMicrophone;
 
   @override
   ConsumerState<AutoPasteStep> createState() => _AutoPasteStepState();
@@ -434,6 +439,9 @@ class _AutoPasteStepState extends ConsumerState<AutoPasteStep> {
         return _LinuxBody(
           state: ref.watch(pasteCapabilityNotifierProvider),
           format: linuxPasteFormatForOnboarding(),
+          snapUinputDisconnected: ref
+              .watch(snapInterfacesProvider)
+              .uinputDisconnected,
           autoPasteEnabled: autoPasteEnabled,
           canGrant: ref.watch(linuxUinputAccessProvider).canManage,
           onGrant: () => _onGrantLinuxPressed(autoPasteEnabled),
@@ -445,7 +453,9 @@ class _AutoPasteStepState extends ConsumerState<AutoPasteStep> {
       return _WindowsBody(
         state: ref.watch(pasteCapabilityNotifierProvider),
         autoPasteEnabled: autoPasteEnabled,
-        permissions: ref.watch(permissionsOverviewProvider),
+        permissions: widget.showMicrophone
+            ? ref.watch(permissionsOverviewProvider)
+            : const [],
         onMicAction: _onMicActionPressed,
         onEnable: _onEnableAutoPastePressed,
         onSkip: _onSkipPressed,
@@ -1114,6 +1124,7 @@ class _LinuxBody extends StatelessWidget {
   const _LinuxBody({
     required this.state,
     required this.format,
+    this.snapUinputDisconnected = false,
     required this.autoPasteEnabled,
     required this.canGrant,
     required this.onGrant,
@@ -1131,6 +1142,9 @@ class _LinuxBody extends StatelessWidget {
   /// How the app was installed, or null when that cannot be detected.
   final LinuxPackageFormat? format;
 
+  /// Whether `snapctl is-connected uinput` confirmed a disconnected Snap plug.
+  final bool snapUinputDisconnected;
+
   /// See [_WindowsBody.autoPasteEnabled].
   final bool autoPasteEnabled;
   final Future<void> Function() onEnable;
@@ -1146,10 +1160,19 @@ class _LinuxBody extends StatelessWidget {
     // /dev/uinput. Only the user can fix that (with sudo), so the page names
     // it and hands over the command instead of claiming Auto-Paste works.
     final status = state.capability?.status;
-    final setupNeeded = status == PasteCapabilityStatus.permissionMissing;
+    final detail = state.capability?.detail;
+    final snapHostRuleOnly = detail == kSnapUinputConnectedHostMissingDetail;
+    final setupNeeded =
+        status == PasteCapabilityStatus.permissionMissing ||
+        (status == PasteCapabilityStatus.unsupported && snapUinputDisconnected);
     // No /dev/uinput node at all (`unsupported`): no command can fix that
     // from here, so the page says so instead of showing the ready card.
-    final unavailable = status == PasteCapabilityStatus.unsupported;
+    final unavailable =
+        status == PasteCapabilityStatus.unsupported && !setupNeeded;
+    final linuxCommand = linuxUinputCopyCommand(
+      format ?? LinuxPackageFormat.native,
+      capabilityDetail: detail,
+    );
     // Clipboard fallback applies whenever the paste itself cannot work yet.
     final blocked = setupNeeded || unavailable;
     final textPrimary = WpColors.textPrimary;
@@ -1219,9 +1242,7 @@ class _LinuxBody extends StatelessWidget {
           Padding(
             padding: inset,
             child: WpCommandBox(
-              command: linuxUinputCopyCommand(
-                format ?? LinuxPackageFormat.native,
-              ),
+              command: linuxCommand,
               textKey: const ValueKey('onboarding-autopaste-linux-command'),
             ),
           ),
@@ -1255,16 +1276,27 @@ class _LinuxBody extends StatelessWidget {
                       testId: 'onboarding-autopaste-linux-copy-command',
                       label: l10n.pasteFailureLinuxUinputCopy,
                       variant: WpButtonVariant.secondary,
-                      text: () => linuxUinputCopyCommand(
-                        format ?? LinuxPackageFormat.native,
-                      ),
+                      text: () => linuxCommand,
                       onCopied: onSetupCommandCopied,
                     ),
             ),
           ),
           // Sandboxed installs need more than the udev rule (Flatpak device
-          // access, the snap interface); their hint explains it.
-          if (format != LinuxPackageFormat.native) ...[
+          // access, the snap interface); their hint explains it. Once the Snap
+          // uinput plug is already connected, explain that only the host rule
+          // remains instead of asking for `snap connect` again.
+          if (snapHostRuleOnly) ...[
+            const SizedBox(height: WpSpacing.sm),
+            Padding(
+              padding: inset,
+              child: Text(
+                l10n.snapUinputHostRuleHint,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: textSecondary),
+              ),
+            ),
+          ] else if (format != LinuxPackageFormat.native) ...[
             const SizedBox(height: WpSpacing.sm),
             Padding(
               padding: inset,

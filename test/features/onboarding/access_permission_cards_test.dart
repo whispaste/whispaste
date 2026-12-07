@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:whispaste/features/onboarding/steps/auto_paste_step.dart';
+import 'package:whispaste/features/onboarding/steps/permissions_step.dart';
 import 'package:whispaste/services/paste/paste_capability_notifier.dart';
 import 'package:whispaste/services/paste/paster.dart';
 import 'package:whispaste/services/permissions/mic_permission_notifier.dart';
@@ -220,6 +221,41 @@ void main() {
 
           expect(_micAction(), findsOneWidget);
           expect(_pasteAction(), findsNothing);
+        });
+      },
+    );
+
+    // #3048: the access page had no paste choice on Windows, so the try-out
+    // row "Auto-Paste einrichten" sent the user here and back in a loop.
+    testWidgets(
+      'Windows offers the Auto-Paste choice once, next to a single mic card',
+      (tester) async {
+        await _onPlatform(TargetPlatform.windows, () async {
+          await tester.pumpWidget(
+            makeTestable(
+              SingleChildScrollView(child: PermissionsStep(onNext: () {})),
+              size: const Size(1280, 800),
+              overrides: [
+                micPermissionCheckerProvider.overrideWithValue(
+                  _FlipMicChecker(),
+                ),
+                pasteCapabilityNotifierProvider.overrideWith(
+                  () => _FlipPasteNotifier(_PasteSwitch()..granted = true),
+                ),
+              ],
+            ),
+          );
+          await tester.pump();
+
+          expect(
+            find.bySemanticsIdentifier('onboarding-autopaste-win-enable'),
+            findsOneWidget,
+          );
+          // The embedded choice must not repeat the page's own microphone row.
+          expect(
+            find.bySemanticsIdentifier('onboarding-access-card-microphone'),
+            findsNothing,
+          );
         });
       },
     );

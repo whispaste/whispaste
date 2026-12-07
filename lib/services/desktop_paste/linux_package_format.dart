@@ -1,3 +1,5 @@
+import 'dart:io';
+
 /// How this Linux build was installed. Decides which auto-paste hint the
 /// onboarding shows: the sandboxes need a manual step, native packages do not.
 enum LinuxPackageFormat {
@@ -46,4 +48,20 @@ LinuxPackageFormat linuxPackageFormatFrom({
     return LinuxPackageFormat.appimage;
   }
   return LinuxPackageFormat.native;
+}
+
+/// Package format of this process, from its environment, executable path and
+/// the runtimes' marker files. Meaningful on Linux only; null when the
+/// executable path is unknown (then neither a snap nor a native install can
+/// be told apart).
+LinuxPackageFormat? currentLinuxPackageFormat() {
+  if (Platform.resolvedExecutable.isEmpty) return null;
+  final env = Platform.environment;
+  final appImage = env['APPIMAGE'] ?? '';
+  return linuxPackageFormatFrom(
+    env: env,
+    executable: Platform.resolvedExecutable,
+    flatpakInfoPresent: File('/.flatpak-info').existsSync(),
+    appImageFilePresent: appImage.isNotEmpty && File(appImage).existsSync(),
+  );
 }

@@ -353,14 +353,17 @@ class WpSettingsRow extends StatelessWidget {
     height: 1.3,
   ).copyWith(color: WpColors.textPrimary);
 
-  TextStyle _explanationStyle() => const TextStyle(
-    fontFamily: kWpUiFont,
-    fontFamilyFallback: kWpFontFallback,
-    fontSize: WpTypography.body,
-    fontWeight: FontWeight.w400,
-    height: 1.4,
-  ).copyWith(color: WpColors.textMuted);
+  TextStyle _explanationStyle() => settingsRowExplanationStyle();
 }
+
+/// Explanation style of a [WpSettingsRow] (13 Regular, `textMuted`).
+TextStyle settingsRowExplanationStyle() => const TextStyle(
+  fontFamily: kWpUiFont,
+  fontFamilyFallback: kWpFontFallback,
+  fontSize: WpTypography.body,
+  fontWeight: FontWeight.w400,
+  height: 1.4,
+).copyWith(color: WpColors.textMuted);
 
 /// Lays out a row's label and trailing control. The control sits beside the
 /// label when the title and the control's measured width fit the row and no

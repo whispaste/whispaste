@@ -71,18 +71,60 @@ class UnwrappedServerTime {
   std::uint64_t value_ = 0;
 };
 
-// Portal timestamps of Activated and Deactivated. ASSUMED to be microseconds
-// (GlobalShortcuts spec); verify on linux-vm before relying on it.
-constexpr std::uint64_t kPortalTimeUnitsPerMs = 1000;
+// Press tracking for the XDG GlobalShortcuts portal (Wayland hotkey).
+//
+// Measured on Ubuntu 26.04 (GNOME Shell 50.1, xdg-desktop-portal-gnome 50,
+// lab guest ubu, #2268): the Activated/Deactivated timestamps count
+// milliseconds, and a held shortcut sends Activated again with the key
+// autorepeat (first after the repeat delay, then about every 30 ms) before
+// the single Deactivated. Taking every Activated as the press start and the
+// stamps as microseconds turned a 3 s hold into 0 ms: the release counted as
+// a short first tap and the dictation was discarded.
+//
+// Only an Activated that does not follow a held one within
+// kPortalRepeatGapMs starts a press; the press length runs from that first
+// stamp. A Deactivated that never came cannot swallow later presses for
+// longer than that gap.
+constexpr std::uint64_t kPortalRepeatGapMs = 1200;
 
-inline std::optional<long> PortalPressDurationMs(bool down_known,
-                                                 std::uint64_t down_units,
-                                                 std::uint64_t up_units) {
-  if (!down_known || up_units < down_units) return std::nullopt;
-  const std::uint64_t elapsed_ms =
-      (up_units - down_units) / kPortalTimeUnitsPerMs;
-  if (elapsed_ms > kMaxPressMs) return std::nullopt;
-  return static_cast<long>(elapsed_ms);
-}
+class PortalPressTracker {
+ public:
+  // An Activated with its timestamp (0: the portal gave none). True for a
+  // new press, false for an autorepeat of the press being held.
+  bool Activated(std::uint64_t stamp_ms) {
+    const bool repeat = held_ && stamp_ms != 0 && last_ms_ != 0 &&
+                        stamp_ms >= last_ms_ &&
+                        stamp_ms - last_ms_ <= kPortalRepeatGapMs;
+    last_ms_ = stamp_ms;
+    if (repeat) return false;
+    held_ = true;
+    down_ms_ = stamp_ms;
+    return true;
+  }
+
+  // A Deactivated: the press length in ms, empty when the press start is not
+  // known or the stamps are implausible. Ends the press either way.
+  std::optional<long> Deactivated(std::uint64_t stamp_ms) {
+    const bool known = held_ && down_ms_ != 0 && stamp_ms != 0;
+    const std::uint64_t down = down_ms_;
+    Reset();
+    if (!known || stamp_ms < down) return std::nullopt;
+    const std::uint64_t elapsed = stamp_ms - down;
+    if (elapsed > kMaxPressMs) return std::nullopt;
+    return static_cast<long>(elapsed);
+  }
+
+  // The portal session closed: no press is held any more.
+  void Reset() {
+    held_ = false;
+    down_ms_ = 0;
+    last_ms_ = 0;
+  }
+
+ private:
+  bool held_ = false;
+  std::uint64_t down_ms_ = 0;
+  std::uint64_t last_ms_ = 0;
+};
 
 #endif  // RUNNER_AUTOREPEAT_FILTER_H_

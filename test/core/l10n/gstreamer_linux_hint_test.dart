@@ -62,4 +62,19 @@ void main() {
     expect(snap, contains('      - gstreamer1.0-plugins-base\n'));
     expect(snap, contains('      - gstreamer1.0-plugins-good\n'));
   });
+
+  // GStreamer prefers the *_1_0 variables over the gnome extension's plugin
+  // paths. Pointing them at \$SNAP/usr hid every gnome-platform plugin and
+  // broke M4A import in Snap revision 2 (#1843).
+  test('the Snap leaves GStreamer plugin paths to the gnome extension', () {
+    final snap = File('packaging/snap/snapcraft.yaml').readAsStringSync();
+    final setLines = snap
+        .split('\n')
+        .where((l) => !l.trimLeft().startsWith('#'))
+        .join('\n');
+    expect(setLines, isNot(contains('GST_PLUGIN_SYSTEM_PATH')));
+    expect(setLines, isNot(contains('GST_PLUGIN_PATH')));
+    expect(setLines, isNot(contains('GST_PLUGIN_SCANNER')));
+    expect(setLines, contains('GST_REGISTRY_1_0:'));
+  });
 }

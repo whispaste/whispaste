@@ -27,6 +27,7 @@ enum OverviewStatusIssue {
   modelFailed,
   modelMissing,
   micDenied,
+  snapMicDisconnected,
   hotkeyUnbound,
 }
 
@@ -38,6 +39,7 @@ OverviewStatusIssue? overviewStatusIssue({
   required bool modelDownloading,
   required bool modelFailed,
   required bool micDenied,
+  bool snapMicDisconnected = false,
   required bool hotkeyUnbound,
 }) {
   if (recoveryPending) return OverviewStatusIssue.recoveryPending;
@@ -45,6 +47,7 @@ OverviewStatusIssue? overviewStatusIssue({
   if (modelFailed) return OverviewStatusIssue.modelFailed;
   if (modelMissing) return OverviewStatusIssue.modelMissing;
   if (micDenied) return OverviewStatusIssue.micDenied;
+  if (snapMicDisconnected) return OverviewStatusIssue.snapMicDisconnected;
   if (hotkeyUnbound) return OverviewStatusIssue.hotkeyUnbound;
   return null;
 }
@@ -313,7 +316,9 @@ bool overviewTipsEligible({
 /// in the Mac App Store) still meets the 1.5 highlights.
 /// 1.5.2: no own entries, bug fixes only; shows the 1.5 entries like 1.5.1.
 /// 1.5.5: five own entries, picked from the CHANGELOG for the release.
-const kWhatsNewReviewedVersion = '1.5.5';
+/// 1.5.6: no own entries, a Linux hotfix; shows the 1.5.5 entries, so a card
+/// closed in 1.5.5 stays closed (see [whatsNewKey]).
+const kWhatsNewReviewedVersion = '1.5.6';
 
 /// One highlight of a version: a title, one sentence, and the place its
 /// "Try it" action leads to (a nav page id, `settings:<row>` or
@@ -448,15 +453,31 @@ WhatsNewView overviewWhatsNewView({
 }
 
 /// The registry key whose entries [version] shows: its own entries when it
-/// has any, else those of its minor release (`1.5.1` → `1.5.0`), so a patch
-/// does not hide the highlights of the version it fixes. Any other version
-/// keeps its own key (and shows nothing without entries).
+/// has any, else those of the latest earlier release of the same minor that
+/// has entries (`1.5.1` → `1.5.0`, `1.5.6` → `1.5.5`), so a patch does not
+/// hide the highlights of the version it fixes, and a card closed there stays
+/// closed. Any other version keeps its own key (and shows nothing without
+/// entries).
 String whatsNewKey(String version, Map<String, List<WhatsNewItem>> registry) {
   if (registry.containsKey(version)) return version;
-  final m = RegExp(r'^(\d+)\.(\d+)\.\d+$').firstMatch(version);
+  final pattern = RegExp(r'^(\d+)\.(\d+)\.(\d+)$');
+  final m = pattern.firstMatch(version);
   if (m == null) return version;
-  final minor = '${m.group(1)}.${m.group(2)}.0';
-  return registry.containsKey(minor) ? minor : version;
+  final patch = int.parse(m.group(3)!);
+  String? best;
+  var bestPatch = -1;
+  for (final key in registry.keys) {
+    final k = pattern.firstMatch(key);
+    if (k == null || k.group(1) != m.group(1) || k.group(2) != m.group(2)) {
+      continue;
+    }
+    final p = int.parse(k.group(3)!);
+    if (p <= patch && p > bestPatch) {
+      best = key;
+      bestPatch = p;
+    }
+  }
+  return best ?? version;
 }
 
 /// The local calendar day as yyyy-mm-dd, the key of "one tip change per day".

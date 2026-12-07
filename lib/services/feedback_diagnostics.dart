@@ -21,6 +21,8 @@ import '../core/config/settings_provider.dart';
 import '../core/logging/app_logger.dart' show logFilePath;
 import '../core/logging/crash_error_redaction.dart' show redactPathsInText;
 import 'stt/whisper/whisper_isolate_engine.dart' show whisperEngineProvider;
+import 'stt_parakeet/parakeet_engine_notifier.dart' show parakeetEngineProvider;
+import 'stt_parakeet/parakeet_gpu_policy.dart' show ParakeetBackend;
 
 /// Builds the block from plain values. Pure, so the exact text is testable.
 String buildFeedbackDiagnosticBlock({
@@ -51,7 +53,7 @@ final feedbackDiagnosticBlockProvider = Provider<String>((ref) {
   }
   final engine = settings.onDeviceEngine;
   final backend = engine == OnDeviceEngine.parakeet
-      ? 'cpu'
+      ? feedbackParakeetBackendName(ref.watch(parakeetEngineProvider).backend)
       : ref.watch(whisperEngineProvider).status.deviceBackend.name;
   return buildFeedbackDiagnosticBlock(
     appVersion: appVersion,
@@ -60,6 +62,16 @@ final feedbackDiagnosticBlockProvider = Provider<String>((ref) {
     backend: backend,
   );
 });
+
+/// Short backend label for Parakeet in diagnostics reports and feedback: the
+/// live backend, so a dictation on the GPU path no longer reads as `cpu`.
+String feedbackParakeetBackendName(ParakeetBackend backend) =>
+    switch (backend) {
+      ParakeetBackend.gpu => 'gpu',
+      ParakeetBackend.sherpaCpu => 'cpu',
+      ParakeetBackend.sherpaCoreml => 'coreml',
+      ParakeetBackend.sherpaDirectml => 'directml',
+    };
 
 /// The engine name of a cloud transcription [provider] in the block, or null
 /// for the on-device one. Names the service only, never an address or a key.

@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:whispaste/core/config/settings_enums.dart';
 import 'package:whispaste/core/l10n/generated/app_localizations.dart';
 import 'package:whispaste/widgets/recording_behavior.dart';
 
@@ -12,6 +13,7 @@ void main() {
     for (final code in [
       'stt_model_not_found',
       'mic_permission_denied',
+      'snap_mic_disconnected',
       'stt_server_failed',
       'stt_server_connection_lost',
     ]) {
@@ -20,6 +22,17 @@ void main() {
       expect(notice!.cause, isNotEmpty);
       expect(notice.nextStep, isNotEmpty);
     }
+    expect(
+      recordingErrorNotice(l10n, 'snap_mic_disconnected')!.nextStep,
+      contains('sudo snap connect whispaste:audio-record'),
+    );
+    expect(
+      settingsRowForRecordingError(
+        'snap_mic_disconnected',
+        SttProviderType.onDevice,
+      ),
+      'recording-microphone',
+    );
     expect(recordingErrorNotice(l10n, 'transcription_empty'), isNull);
   });
 }

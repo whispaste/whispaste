@@ -154,7 +154,9 @@ void main() {
     tester,
   ) async {
     final db = HistoryDatabase.forTesting(NativeDatabase.memory());
-    final now = DateTime(2026, 11, 3);
+    // The tab lists only candidates inside the 30-day decay window counted
+    // from DateTime.now(); a fixed date turned this test red from 2026-12-03.
+    final now = DateTime.now(); // test-ok: the tab filters by the real clock
     await tester.runAsync(
       () => db.upsertCorrectionObservation(
         id: 'c1',

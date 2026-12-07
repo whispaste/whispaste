@@ -9,6 +9,7 @@ import 'channel_desktop_paste_controller.dart';
 import 'desktop_paste_controller_interface.dart';
 import 'linux_desktop_paste_controller.dart';
 import 'macos_desktop_paste_controller.dart';
+import '../permissions/snap_interface_service.dart';
 import 'windows_desktop_paste_controller.dart';
 
 export 'desktop_paste_controller_interface.dart';
@@ -58,6 +59,7 @@ DesktopPasteController? _createDesktopPasteController(Ref ref) {
       alwaysShift: () =>
           ref.read(settingsProvider).value?.behavior.linuxAlwaysShiftPaste ??
           false,
+      snapInterfaces: ref.read(snapInterfaceServiceProvider),
     );
     // Reconnects the portal keyboard when the user granted it before.
     unawaited(controller.resumePortalInput());

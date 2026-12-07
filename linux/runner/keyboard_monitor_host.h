@@ -213,9 +213,8 @@ class KeyboardMonitorHost {
   bool portal_bound_ = false;
   // trigger_description the compositor reported for the bound shortcut.
   std::string bound_trigger_;
-  // Timestamp of the last Activated (portal units), for the press length.
-  guint64 portal_down_units_ = 0;
-  bool portal_press_known_ = false;
+  // Press start and autorepeat of the bound shortcut, for the press length.
+  PortalPressTracker portal_press_;
   guint activated_sub_id_ = 0;
   guint deactivated_sub_id_ = 0;
   guint request_sub_id_ = 0;

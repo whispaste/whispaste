@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whispaste/services/feedback_diagnostics.dart';
+import 'package:whispaste/services/stt_parakeet/parakeet_gpu_policy.dart';
 import 'package:whispaste_diagnostics/whispaste_diagnostics.dart';
 
 void main() {
@@ -126,5 +127,15 @@ void main() {
       expect(report, endsWith(lines.last));
       expect(report, isNot(contains('\n0: Fehler')));
     });
+  });
+
+  test('Parakeet reports its live backend, not a fixed cpu', () {
+    expect(feedbackParakeetBackendName(ParakeetBackend.gpu), 'gpu');
+    expect(feedbackParakeetBackendName(ParakeetBackend.sherpaCpu), 'cpu');
+    expect(feedbackParakeetBackendName(ParakeetBackend.sherpaCoreml), 'coreml');
+    expect(
+      feedbackParakeetBackendName(ParakeetBackend.sherpaDirectml),
+      'directml',
+    );
   });
 }

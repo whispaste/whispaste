@@ -136,6 +136,30 @@ void main() {
     expect(toggleExecutable({}, '/usr/bin/whispaste'), '/usr/bin/whispaste');
   });
 
+  // The binary under /snap/whispaste/<revision>/ runs outside the snap's
+  // confinement and environment and is gone after a refresh (#1843).
+  test('a Snap shortcut starts the snap command, not its revision', () {
+    const env = {
+      'SNAP': '/snap/whispaste/x1',
+      'SNAP_INSTANCE_NAME': 'whispaste',
+    };
+    expect(
+      toggleExecutable(env, '/snap/whispaste/x1/whispaste/whispaste'),
+      '/snap/bin/whispaste',
+    );
+    expect(
+      manualToggleCommand(env, '/snap/whispaste/x1/whispaste/whispaste'),
+      "'/snap/bin/whispaste' --toggle",
+    );
+    expect(
+      toggleExecutable({
+        'SNAP': '/snap/whispaste/x2',
+        'SNAP_INSTANCE_NAME': 'whispaste_beta',
+      }, '/snap/whispaste/x2/whispaste/whispaste'),
+      '/snap/bin/whispaste_beta',
+    );
+  });
+
   test('the launcher matches the process name, not the AppImage file', () {
     final script = toggleLauncherScript(
       signalFile: '/s/focus.signal',

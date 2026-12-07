@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
@@ -12,6 +14,90 @@ import 'package:whispaste/widgets/wp_button.dart';
 import '../fixtures/test_helpers.dart';
 
 void main() {
+  testWidgets('saves Ctrl+Numpad 5 as a distinct Windows shortcut', (
+    tester,
+  ) async {
+    final submitted = <WpHotkeyResult>[];
+    await tester.pumpWidget(
+      makeTestable(
+        WpHotkeyRecorderDialog(onSubmit: submitted.add),
+        size: const Size(800, 600),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('hotkey-recorder-field')));
+    await tester.sendKeyDownEvent(
+      LogicalKeyboardKey.controlLeft,
+      platform: 'windows',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpad5, platform: 'windows');
+    await tester.sendKeyUpEvent(
+      LogicalKeyboardKey.controlLeft,
+      platform: 'windows',
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter, platform: 'windows');
+    await tester.pump();
+
+    expect(submitted, hasLength(1));
+    expect(submitted.single.modifiers, 'ctrl');
+    expect(submitted.single.key, 'Numpad 5');
+    expect(submitted.single.displayKey, isEmpty);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets('does not save a Windows numpad navigation key as a digit', (
+    tester,
+  ) async {
+    final submitted = <WpHotkeyResult>[];
+    await tester.pumpWidget(
+      makeTestable(
+        WpHotkeyRecorderDialog(onSubmit: submitted.add),
+        size: const Size(800, 600),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('hotkey-recorder-field')));
+    await tester.sendKeyDownEvent(
+      LogicalKeyboardKey.controlLeft,
+      platform: 'windows',
+    );
+    // Windows sends VK_END for the physical Numpad 1 with Num Lock off.
+    // Flutter's modern event still reports Numpad 1 from the scan code.
+    for (final isDown in [true, false]) {
+      tester.platformDispatcher.onKeyData!(
+        ui.KeyData(
+          type: isDown ? ui.KeyEventType.down : ui.KeyEventType.up,
+          physical: PhysicalKeyboardKey.numpad1.usbHidUsage,
+          logical: LogicalKeyboardKey.numpad1.keyId,
+          timeStamp: Duration.zero,
+          character: null,
+          synthesized: false,
+        ),
+      );
+      const channel = SystemChannels.keyEvent;
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMessage(
+          KeyEventSimulator.getKeyData(
+            LogicalKeyboardKey.end,
+            physicalKey: PhysicalKeyboardKey.numpad1,
+            platform: 'windows',
+            isDown: isDown,
+          ),
+        ),
+        (_) {},
+      );
+    }
+    await tester.sendKeyUpEvent(
+      LogicalKeyboardKey.controlLeft,
+      platform: 'windows',
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter, platform: 'windows');
+    await tester.pump();
+
+    expect(submitted.single.modifiers, 'ctrl+shift');
+    expect(submitted.single.key, 'D');
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
   for (var n = 13; n <= 20; n++) {
     testWidgets('records and submits F$n without modifiers', (tester) async {
       final submitted = <WpHotkeyResult>[];

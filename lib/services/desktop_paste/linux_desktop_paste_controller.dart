@@ -11,6 +11,7 @@ import 'focused_target/focused_target.dart';
 import 'focused_target/linux_focused_target.dart';
 import 'linux_package_format.dart';
 import 'linux_portal_input.dart';
+import '../permissions/snap_interface_service.dart';
 import 'terminal_targets.dart';
 
 /// One-time command that gives WhisPaste access to `/dev/uinput`: the same
@@ -29,11 +30,33 @@ const String kLinuxUinputUdevCommand =
 /// be connected once (packaging/snap/README.md).
 const String kSnapUinputConnectCommand = 'sudo snap connect whispaste:uinput';
 
+/// [NativeCapabilityResult.detail] when `snapctl is-connected uinput` reports
+/// the Snap's `uinput` plug is disconnected (#3055).
+const String kSnapUinputDisconnectedDetail = 'snap_uinput_disconnected';
+
+/// [NativeCapabilityResult.detail] when `snapctl is-connected uinput` reports
+/// the Snap's `uinput` plug is connected, so the remaining failure is missing
+/// host write access to `/dev/uinput` (#3055).
+const String kSnapUinputConnectedHostMissingDetail = 'snap_uinput_host_missing';
+
 /// The one-time command the Auto-Paste setup copies for [format].
-String linuxUinputCopyCommand(LinuxPackageFormat format) =>
-    format == LinuxPackageFormat.snap
-    ? kSnapUinputConnectCommand
-    : kLinuxUinputUdevCommand;
+///
+/// Inside a Snap, `sudo snap connect <snap>:uinput` comes first; once
+/// `snapctl is-connected uinput` confirms the plug is connected
+/// ([kSnapUinputConnectedHostMissingDetail]), only the host udev rule is left.
+String linuxUinputCopyCommand(
+  LinuxPackageFormat format, {
+  String? capabilityDetail,
+  Map<String, String>? env,
+}) {
+  if (format == LinuxPackageFormat.snap &&
+      capabilityDetail != kSnapUinputConnectedHostMissingDetail) {
+    return env == null
+        ? kSnapUinputConnectCommand
+        : snapConnectCommand(SnapPlug.uinput, env: env);
+  }
+  return kLinuxUinputUdevCommand;
+}
 
 /// Undoes [kLinuxUinputUdevCommand] (R-02), same steps as
 /// packaging/linux/uninstall-uinput-rule.sh: logind keeps an ACL it already
@@ -62,8 +85,12 @@ const String kLinuxPortalCapabilityDetail = 'portal';
 String? linuxUinputRemoveCommand(
   LinuxPackageFormat format, {
   required bool hostRule,
+  Map<String, String>? env,
 }) => switch (format) {
-  LinuxPackageFormat.snap => kSnapUinputDisconnectCommand,
+  LinuxPackageFormat.snap =>
+    env == null
+        ? kSnapUinputDisconnectCommand
+        : snapDisconnectCommand(SnapPlug.uinput, env: env),
   LinuxPackageFormat.flatpak => kLinuxUinputRemoveCommand,
   LinuxPackageFormat.native ||
   LinuxPackageFormat.appimage => hostRule ? kLinuxUinputRemoveCommand : null,
@@ -94,10 +121,12 @@ class LinuxDesktopPasteController extends ChannelDesktopPasteController
     bool Function()? alwaysShift,
     LinuxPortalInput? portal,
     bool? preferPortal,
+    SnapInterfaceService? snapInterfaces,
   }) : _shiftEverywhere = alwaysShift,
        _portal = portal ?? LinuxPortalInput(),
        _preferPortal =
            preferPortal ?? Platform.environment.containsKey('FLATPAK_ID'),
+       _snapInterfaces = snapInterfaces ?? SnapInterfaceService(),
        _waylandFocus =
            waylandFocus ??
            waylandFocusSourceFor(
@@ -110,6 +139,7 @@ class LinuxDesktopPasteController extends ChannelDesktopPasteController
   final bool Function()? _shiftEverywhere;
   final LinuxPortalInput _portal;
   final bool _preferPortal;
+  final SnapInterfaceService _snapInterfaces;
   Future<FocusedTarget?>? _captured;
   bool _portalConnected = false;
 
@@ -245,7 +275,10 @@ class LinuxDesktopPasteController extends ChannelDesktopPasteController
     return result;
   }
 
-  /// uinput missing is fine while the portal keyboard is connected.
+  /// uinput missing is fine while the portal keyboard is connected. Inside a
+  /// Snap, `snapctl is-connected uinput` distinguishes a disconnected `uinput`
+  /// plug (even when `/dev/uinput` is hidden from the sandbox) from missing
+  /// host write permissions on `/dev/uinput` (#3055).
   @override
   Future<NativeCapabilityResult> checkCapability({
     bool promptIfMissing = false,
@@ -253,13 +286,36 @@ class LinuxDesktopPasteController extends ChannelDesktopPasteController
     final native = await super.checkCapability(
       promptIfMissing: promptIfMissing,
     );
-    if (native.status == NativeCapabilityStatus.ready || !_portalConnected) {
+    if (native.status == NativeCapabilityStatus.ready) {
       return native;
     }
-    return const NativeCapabilityResult(
-      status: NativeCapabilityStatus.ready,
-      detail: kLinuxPortalCapabilityDetail,
-    );
+    if (_portalConnected) {
+      return const NativeCapabilityResult(
+        status: NativeCapabilityStatus.ready,
+        detail: kLinuxPortalCapabilityDetail,
+      );
+    }
+    if (_snapInterfaces.isSnap) {
+      final plug = await _snapInterfaces.check(SnapPlug.uinput);
+      switch (plug) {
+        case SnapPlugStatus.disconnected:
+          return const NativeCapabilityResult(
+            status: NativeCapabilityStatus.permissionMissing,
+            detail: kSnapUinputDisconnectedDetail,
+          );
+        case SnapPlugStatus.connected
+            when native.status == NativeCapabilityStatus.permissionMissing:
+          return const NativeCapabilityResult(
+            status: NativeCapabilityStatus.permissionMissing,
+            detail: kSnapUinputConnectedHostMissingDetail,
+          );
+        case SnapPlugStatus.connected ||
+            SnapPlugStatus.notSnap ||
+            SnapPlugStatus.unknown:
+          break;
+      }
+    }
+    return native;
   }
 
   /// Terminals paste with Ctrl+Shift+V and copy with Ctrl+Shift+C (V1). An

@@ -21,6 +21,7 @@ import 'package:whispaste/core/config/settings_labels.dart';
 import 'package:whispaste/core/config/settings_provider.dart';
 import 'package:whispaste/core/config/settings_sections.dart';
 import 'package:whispaste/core/recording/discard_confirmation.dart';
+import 'package:whispaste/services/floating_overlay/overlay_notice.dart';
 import 'package:whispaste/core/l10n/generated/app_localizations.dart';
 import 'package:whispaste/core/recording/recording_state.dart';
 import 'package:whispaste/core/theme/overlay_design_spec.dart'
@@ -261,7 +262,7 @@ void main() {
     });
 
     test(
-      'shows the discard prompt while a long recording awaits confirmation',
+      'shows the discard prompt as a card while a long recording awaits confirmation',
       () {
         FakeAsync().run((async) {
           final h = _build(async);
@@ -273,7 +274,14 @@ void main() {
             async.elapse(const Duration(milliseconds: 5));
             async.flushMicrotasks();
 
-            expect(h.snapshot.hint, _l10n.overlayDiscardConfirm('Esc'));
+            final notice = h.snapshot.notice;
+            expect(notice?.kind, OverlayNoticeKind.discardAsk);
+            expect(notice?.title, _l10n.overlayDiscardConfirm('Esc'));
+            expect(notice?.footer, isNotEmpty);
+
+            async.elapse(confirmWindow + const Duration(milliseconds: 50));
+            async.flushMicrotasks();
+            expect(h.snapshot.notice, isNull, reason: 'the question expires');
           } finally {
             h.dispose();
           }

@@ -328,7 +328,8 @@ class FloatingOverlayService
     ref.listen(durationLimitExtensionProvider, (_, _) {
       _onElapsedChanged(ref.read(recordingElapsedProvider));
     });
-    ref.listen(discardConfirmProvider, (_, _) {
+    ref.listen(discardConfirmProvider, (prev, armed) {
+      if (armed && prev != true) _announceDiscardAsk();
       _onElapsedChanged(ref.read(recordingElapsedProvider));
     });
     ref.listen(interactiveSnippetControllerProvider, (prev, next) {
@@ -1184,6 +1185,21 @@ class FloatingOverlayService
     );
   }
 
+  /// Reads the armed Esc question out once, as the card appears (#3022).
+  void _announceDiscardAsk() {
+    final s = ref.read(settingsProvider).value;
+    if (s == null) return;
+    final l10n = _l10n ?? _resolveL10n(s.locale);
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    if (view == null) return;
+    announce(
+      view,
+      l10n?.overlayDiscardConfirm(_cancelKeyLabel(s)) ??
+          'Discard recording? Press ${_cancelKeyLabel(s)} again',
+      s.locale == 'he' ? TextDirection.rtl : TextDirection.ltr,
+    );
+  }
+
   void _showRepasteEmpty() {
     final s = ref.read(settingsProvider).value;
     if (s == null) return;
@@ -1554,8 +1570,22 @@ class FloatingOverlayService
       micChangeQueued: _openMicSettingsWhenDone,
       hiddenKinds: _hiddenNotices,
     );
-    return card == null ? null : _withDiscardAsk(card, s, l10n);
+    if (card == null) {
+      return ref.read(discardConfirmProvider) ? _discardAskCard(s, l10n) : null;
+    }
+    return _withDiscardAsk(card, s, l10n);
   }
+
+  /// The card for an armed Esc confirmation when no other card is open
+  /// (#3022): the pill draws no hint line, so without it the question would
+  /// be invisible and silent.
+  OverlayNotice _discardAskCard(AppSettings s, L10n l10n) => OverlayNotice(
+    kind: OverlayNoticeKind.discardAsk,
+    tone: OverlayNoticeTone.error,
+    title: l10n.overlayDiscardConfirm(_cancelKeyLabel(s)),
+    body: '',
+    actions: const [],
+  );
 
   /// [card] while a cancel confirmation is armed: the card says what Esc does
   /// instead of its own text, so the line never promises what Esc undoes.
@@ -2562,10 +2592,6 @@ class FloatingOverlayService
             'Enter or $hotkey: next field · Esc: cancel';
       }
       final cancelKey = _cancelKeyLabel(s);
-      if (ref.read(discardConfirmProvider)) {
-        return l10n?.overlayDiscardConfirm(cancelKey) ??
-            'Discard recording? Press $cancelKey again';
-      }
       if (enabled) {
         final hotkey = quickNote
             ? formatHotkeyShortcut(

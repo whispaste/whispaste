@@ -312,6 +312,12 @@ class _PermissionsStepState extends ConsumerState<PermissionsStep> {
             ),
           // Linux keeps the full insertion setup (portal, pkexec, command).
           if (_platform == TargetPlatform.linux) const AutoPasteStep(),
+          // Windows needs no paste permission, but the choice between
+          // Auto-Paste and clipboard-only is made here (#3048).
+          if (_platform == TargetPlatform.windows) ...[
+            const SizedBox(height: WpSpacing.md),
+            const AutoPasteStep(showMicrophone: false),
+          ],
           if (_isMac && !pasteDone) ...[
             const SizedBox(height: WpSpacing.md),
             Text(

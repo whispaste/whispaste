@@ -191,4 +191,50 @@ void main() {
       expect(parakeetGgufFiles, contains(parakeetGgufDefaultQuant));
     });
   });
+
+  group('isParakeetGpuTooSlow', () {
+    test('keeps a GPU that decodes faster than 0.8x real time', () {
+      expect(
+        isParakeetGpuTooSlow(
+          audio: const Duration(seconds: 1),
+          decode: const Duration(milliseconds: 799),
+        ),
+        isFalse,
+      );
+    });
+
+    test('drops a GPU at RTF 0.8 or slower (old cards on Vulkan)', () {
+      expect(
+        isParakeetGpuTooSlow(
+          audio: const Duration(seconds: 1),
+          decode: const Duration(milliseconds: 800),
+        ),
+        isTrue,
+      );
+      // The reported case: 19 s of audio took 76.7 s (RTF 4.04).
+      expect(
+        isParakeetGpuTooSlow(
+          audio: const Duration(milliseconds: 18998),
+          decode: const Duration(milliseconds: 76694),
+          minAudio: kParakeetGpuPaceMinAudio,
+        ),
+        isTrue,
+      );
+    });
+
+    test('exempts clips shorter than minAudio and empty audio', () {
+      expect(
+        isParakeetGpuTooSlow(
+          audio: const Duration(milliseconds: 1500),
+          decode: const Duration(seconds: 5),
+          minAudio: kParakeetGpuPaceMinAudio,
+        ),
+        isFalse,
+      );
+      expect(
+        isParakeetGpuTooSlow(audio: Duration.zero, decode: Duration.zero),
+        isFalse,
+      );
+    });
+  });
 }

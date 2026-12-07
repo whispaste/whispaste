@@ -22,11 +22,13 @@ import '../features/onboarding/steps/auto_paste_step.dart'
 import '../services/desktop_paste/linux_desktop_paste_controller.dart'
     show
         kLinuxPortalCapabilityDetail,
+        kSnapUinputConnectedHostMissingDetail,
         linuxUinputCopyCommand,
         linuxUinputRemoveCommand;
 import '../services/desktop_paste/linux_uinput_access.dart';
 import '../services/desktop_paste/linux_package_format.dart';
 import '../services/paste/paste_capability_notifier.dart';
+import '../services/permissions/snap_interface_service.dart';
 import '../services/permissions/stale_entry_removal_guide.dart';
 import '../services/permissions/tcc_entry_reset_confirm.dart';
 import '../services/paste/paster.dart';
@@ -213,12 +215,25 @@ class _WpPasteCapabilityIndicatorState
     final missing =
         cap?.status == PasteCapabilityStatus.permissionMissing &&
         defaultTargetPlatform == TargetPlatform.macOS;
+    final snapUinputDisconnected = ref
+        .watch(snapInterfacesProvider)
+        .uinputDisconnected;
     // Linux: the uinput device needs a one-time udev rule that only the user
     // can install. The failed-paste notification leads here (XP-5-06), so the
-    // card hands over the command instead of the macOS grant flow.
+    // card hands over the command instead of the macOS grant flow. Inside a
+    // Snap with a disconnected uinput plug, /dev/uinput may be hidden from the
+    // sandbox (`unsupported`); connecting the plug is still the setup step.
     final linuxSetupNeeded =
-        cap?.status == PasteCapabilityStatus.permissionMissing &&
-        defaultTargetPlatform == TargetPlatform.linux;
+        defaultTargetPlatform == TargetPlatform.linux &&
+        (cap?.status == PasteCapabilityStatus.permissionMissing ||
+            (cap?.status == PasteCapabilityStatus.unsupported &&
+                snapUinputDisconnected));
+    final snapHostRuleOnly =
+        cap?.detail == kSnapUinputConnectedHostMissingDetail;
+    final linuxCommand = linuxUinputCopyCommand(
+      _linuxFormat,
+      capabilityDetail: cap?.detail,
+    );
     final linuxAccess = ref.watch(linuxUinputAccessProvider);
     final linuxRemovable = cap != null && _linuxRemovable(cap);
     final linuxRemoveCommand = cap == null ? null : _linuxRemoveCommand(cap);
@@ -248,6 +263,7 @@ class _WpPasteCapabilityIndicatorState
       cap,
       l10n,
       restartIneffective: notifier.restartWasIneffective,
+      snapUinputDisconnected: snapUinputDisconnected,
     );
 
     // Neutral card + tinted icon badge: status is carried by the badge and
@@ -342,6 +358,13 @@ class _WpPasteCapabilityIndicatorState
             _buildTroubleshoot(context, l10n, notifier),
           ],
           if (linuxSetupNeeded) ...[
+            if (snapHostRuleOnly) ...[
+              const SizedBox(height: WpSpacing.xs),
+              Text(
+                l10n.snapUinputHostRuleHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: WpSpacing.xs),
             Text(
               l10n.linuxUinputConsentDetail,
@@ -350,9 +373,7 @@ class _WpPasteCapabilityIndicatorState
             const SizedBox(height: WpSpacing.sm),
             // The command runs with sudo, so it is shown, not only copied.
             WpCommandBox(
-              command: linuxUinputCopyCommand(
-                linuxPasteFormatForOnboarding() ?? LinuxPackageFormat.native,
-              ),
+              command: linuxCommand,
               textKey: const ValueKey('settings-paste-linux-command'),
             ),
             const SizedBox(height: WpSpacing.sm),
@@ -374,7 +395,7 @@ class _WpPasteCapabilityIndicatorState
                       testId: 'settings-paste-linux-copy-command',
                       label: l10n.pasteFailureLinuxUinputCopy,
                       variant: WpButtonVariant.primary,
-                      text: () => linuxUinputCopyCommand(_linuxFormat),
+                      text: () => linuxCommand,
                     ),
             ),
           ],
@@ -562,6 +583,7 @@ class _WpPasteCapabilityIndicatorState
     PasteCapability? cap,
     L10n l10n, {
     bool restartIneffective = false,
+    bool snapUinputDisconnected = false,
   }) {
     if (cap == null) {
       return (
@@ -569,6 +591,16 @@ class _WpPasteCapabilityIndicatorState
         color: WpColors.accent,
         title: l10n.pasteCapabilityCheckTitle,
         subtitle: null,
+      );
+    }
+    if (cap.status == PasteCapabilityStatus.unsupported &&
+        defaultTargetPlatform == TargetPlatform.linux &&
+        snapUinputDisconnected) {
+      return (
+        icon: LucideIcons.shieldAlert,
+        color: WpColors.warning,
+        title: l10n.pasteCapabilityPermissionMissing,
+        subtitle: l10n.pasteFailureLinuxUinputHint,
       );
     }
     return switch (cap.status) {

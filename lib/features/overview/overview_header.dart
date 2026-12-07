@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/selectable_speech_models.dart';
 import '../../core/config/settings_provider.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/l10n/ltr_isolate.dart';
 import '../../core/overview/overview_logic.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/theme.dart';
@@ -14,6 +15,7 @@ import '../../services/audio/recovery/recording_recovery.dart';
 import '../../services/hotkey_service.dart';
 import '../../services/model_download_service.dart';
 import '../../services/permissions/mic_permission_notifier.dart';
+import '../../services/permissions/snap_interface_service.dart';
 import '../../services/stt_parakeet/parakeet_download_service.dart';
 import '../../widgets/wp_banner.dart';
 import '../../widgets/wp_button.dart';
@@ -144,6 +146,17 @@ class OverviewStatusLine extends ConsumerWidget {
             .read(micPermissionNotifierProvider.notifier)
             .openSystemSettings(),
       ),
+      OverviewStatusIssue.snapMicDisconnected => (
+        l10n.snapMicDisconnected(
+          ltrIsolate(
+            ref
+                .watch(snapInterfaceServiceProvider)
+                .connectCommand(SnapPlug.audioRecord),
+          ),
+        ),
+        l10n.pasteFailureOpenSettings,
+        () => overviewOpenTarget(ref, 'settings:recording-microphone'),
+      ),
       OverviewStatusIssue.hotkeyUnbound => (
         l10n.overviewStatusHotkeyUnbound,
         l10n.overviewStatusHotkeyAction,
@@ -217,6 +230,9 @@ final overviewStatusIssueProvider = Provider.autoDispose<OverviewStatusIssue?>((
   final micDenied =
       ref.watch(micPermissionNotifierProvider).status ==
       MicPermissionStatus.denied;
+  final snapMicDisconnected = ref
+      .watch(snapInterfacesProvider)
+      .audioRecordDisconnected;
   final hotkeyUnbound = ref.watch(waylandHotkeyNoticeReasonProvider) != null;
   return overviewStatusIssue(
     recoveryPending: recoverable > 0,
@@ -224,6 +240,7 @@ final overviewStatusIssueProvider = Provider.autoDispose<OverviewStatusIssue?>((
     modelDownloading: downloading,
     modelFailed: modelMissing && (whisperFailed || parakeetFailed),
     micDenied: micDenied,
+    snapMicDisconnected: snapMicDisconnected,
     hotkeyUnbound: hotkeyUnbound,
   );
 });

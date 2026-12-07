@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../model_download_service.dart' show kFluentRtf;
 import '../stt/whisper/whisper_ffi_engine.dart' show defaultWhisperLibraryPath;
 
 /// Platform release gate for the GPU Parakeet engine.
@@ -30,6 +31,26 @@ bool parakeetGpuPlatformEnabled() {
     return parakeetGpuWindowsLinuxEnabled;
   }
   return false;
+}
+
+/// Minimum audio length of a real dictation before its RTF can retire the GPU
+/// engine: shorter clips carry fixed per-call overhead.
+const Duration kParakeetGpuPaceMinAudio = Duration(seconds: 2);
+
+/// Whether a warm GPU decode of [audio] that took [decode] is too slow to keep
+/// the GPU backend (`RTF >= kFluentRtf`, i.e. `>= 0.8`). Old or weak GPUs
+/// (e.g. Kepler cards on Vulkan) decode several times slower than sherpa-onnx
+/// on the CPU.
+///
+/// When [minAudio] is non-zero (real dictations pass
+/// [kParakeetGpuPaceMinAudio]), shorter clips are exempt (`false`).
+bool isParakeetGpuTooSlow({
+  required Duration audio,
+  required Duration decode,
+  Duration minAudio = Duration.zero,
+}) {
+  if (audio <= Duration.zero || audio < minAudio) return false;
+  return decode.inMicroseconds / audio.inMicroseconds >= kFluentRtf;
 }
 
 /// Consecutive GPU-load crashes after which GPU Parakeet stays off (see

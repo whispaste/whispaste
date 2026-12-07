@@ -40,8 +40,10 @@ enum KeyringAvailability {
   /// The default collection is locked; the plugin would prompt.
   locked,
 
-  /// The Secret Service did not answer within [secretServiceStartTimeoutMs];
-  /// the plugin would block the GTK main thread for the GDBus timeout.
+  /// The Secret Service did not answer within [secretServiceStartTimeoutMs],
+  /// or a sandbox refused the call (Snap without `password-manager-service`);
+  /// the plugin would block the GTK main thread for the GDBus timeout, or
+  /// fail with a bare `KeyringLocked`.
   unreachable,
 }
 
@@ -143,9 +145,17 @@ int _probeDefaultCollection() {
 }
 
 /// Calls `StartServiceByName("org.freedesktop.secrets")` on the session bus
-/// with an explicit timeout. True once the name has an owner (already running
-/// or just activated), and also without a session bus: then the plugin fails
-/// fast on its own.
+/// with an explicit timeout, then reads the service's `Collections` property,
+/// which never prompts. True once the service has an owner and answers that
+/// read, and also without a session bus: then the plugin fails fast on its
+/// own.
+///
+/// The read catches a sandbox that may start the service but not talk to it:
+/// in the Snap without the `password-manager-service` connection AppArmor
+/// refuses every Secret Service call (#1843). Without the read the probe
+/// went on to `missing`, the plugin then failed with its bare
+/// `KeyringLocked`, and the data key waited for an unlock that never helps
+/// instead of taking the owner-only file.
 bool _secretServiceStarts(DynamicLibrary gio) {
   final busGetSync = gio
       .lookupFunction<
@@ -215,6 +225,11 @@ bool _secretServiceStarts(DynamicLibrary gio) {
   final bus = 'org.freedesktop.DBus'.toNativeUtf8();
   final path = '/org/freedesktop/DBus'.toNativeUtf8();
   final method = 'StartServiceByName'.toNativeUtf8();
+  final servicePath = '/org/freedesktop/secrets'.toNativeUtf8();
+  final properties = 'org.freedesktop.DBus.Properties'.toNativeUtf8();
+  final get = 'Get'.toNativeUtf8();
+  final serviceInterface = 'org.freedesktop.Secret.Service'.toNativeUtf8();
+  final collections = 'Collections'.toNativeUtf8();
   final args = malloc<Pointer<Void>>(2);
   try {
     args[0] = variantNewString(name);
@@ -235,6 +250,23 @@ bool _secretServiceStarts(DynamicLibrary gio) {
     );
     if (reply == nullptr) return false;
     variantUnref(reply);
+    args[0] = variantNewString(serviceInterface);
+    args[1] = variantNewString(collections);
+    final answer = connectionCallSync(
+      connection,
+      name,
+      servicePath,
+      properties,
+      get,
+      variantNewTuple(args, 2),
+      nullptr,
+      0,
+      secretServiceStartTimeoutMs,
+      nullptr,
+      nullptr,
+    );
+    if (answer == nullptr) return false;
+    variantUnref(answer);
     return true;
   } finally {
     malloc
@@ -242,6 +274,11 @@ bool _secretServiceStarts(DynamicLibrary gio) {
       ..free(bus)
       ..free(path)
       ..free(method)
+      ..free(servicePath)
+      ..free(properties)
+      ..free(get)
+      ..free(serviceInterface)
+      ..free(collections)
       ..free(args);
     objectUnref(connection);
   }

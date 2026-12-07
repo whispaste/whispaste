@@ -6,6 +6,8 @@
 /// diverging look-up tables.
 library;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 
@@ -19,6 +21,25 @@ const int _functionKeyBase = 0x00100000801;
 /// Storage accepts F1–F24. macOS registration is limited to the keys its
 /// native key map exposes (currently F1–F20).
 const int _lastFunctionKey = 24;
+
+/// Numpad digits have their own virtual keys on Windows (VK_NUMPAD0–9).
+const _numpadDigits = [
+  LogicalKeyboardKey.numpad0,
+  LogicalKeyboardKey.numpad1,
+  LogicalKeyboardKey.numpad2,
+  LogicalKeyboardKey.numpad3,
+  LogicalKeyboardKey.numpad4,
+  LogicalKeyboardKey.numpad5,
+  LogicalKeyboardKey.numpad6,
+  LogicalKeyboardKey.numpad7,
+  LogicalKeyboardKey.numpad8,
+  LogicalKeyboardKey.numpad9,
+];
+
+// Apply the same platform rule when recording and restoring named keys.
+bool _supportsNamedKey(LogicalKeyboardKey key) =>
+    defaultTargetPlatform == TargetPlatform.windows ||
+    !_numpadDigits.contains(key);
 
 /// Lookup table for arrow-key resolution.  Keyed on the upper-cased storage
 /// token (symbol or word form).
@@ -39,7 +60,7 @@ const Map<String, LogicalKeyboardKey> _arrowKeyMap = {
 
 /// Lookup table for named-key resolution.  Keyed on the upper-cased storage
 /// token.
-const Map<String, LogicalKeyboardKey> _namedKeyMap = {
+final Map<String, LogicalKeyboardKey> _namedKeyMap = {
   'SPACE': LogicalKeyboardKey.space,
   'ENTER': LogicalKeyboardKey.enter,
   'TAB': LogicalKeyboardKey.tab,
@@ -52,6 +73,7 @@ const Map<String, LogicalKeyboardKey> _namedKeyMap = {
   'END': LogicalKeyboardKey.end,
   'PAGEUP': LogicalKeyboardKey.pageUp,
   'PAGEDOWN': LogicalKeyboardKey.pageDown,
+  for (final (digit, key) in _numpadDigits.indexed) 'NUMPAD $digit': key,
 };
 
 /// Maps a stored key label (e.g. `'D'`, `'F1'`, `'←'`) to a
@@ -60,6 +82,7 @@ const Map<String, LogicalKeyboardKey> _namedKeyMap = {
 /// Accepted inputs (case-insensitive unless indicated):
 /// - Single letter: `'A'`–`'Z'`
 /// - Digit (top row, not numpad): `'0'`–`'9'`
+/// - Windows numpad digit: `'Numpad 0'`–`'Numpad 9'`
 /// - Function keys: `'F1'`–`'F24'`
 /// - Arrow keys: `'←'`/`'ARROWLEFT'`/`'LEFT'`,
 ///   `'↑'`/`'ARROWUP'`/`'UP'`,
@@ -93,8 +116,6 @@ LogicalKeyboardKey resolveKey(String label) {
   }
 
   // Single digit 0–9 (top row — deterministic KeyCodes cross-platform).
-  // Numpad keys are intentionally out of scope (separate KeyCode space and
-  // layout-collision concerns on some platforms).
   if (upper.length == 1 &&
       upper.codeUnitAt(0) >= 0x30 &&
       upper.codeUnitAt(0) <= 0x39) {
@@ -113,7 +134,7 @@ LogicalKeyboardKey resolveKey(String label) {
 
   // Named keys — map lookup replaces switch expression.
   final named = _namedKeyMap[upper];
-  if (named != null) return named;
+  if (named != null && _supportsNamedKey(named)) return named;
 
   // Punctuation tokens (US-layout canonical). The `uni_platform` keymap that
   // hotkey_manager uses to translate Logical→Physical includes exactly these.
@@ -172,6 +193,7 @@ final Map<LogicalKeyboardKey, String> _namedKeyLabels = {
   LogicalKeyboardKey.end: 'End',
   LogicalKeyboardKey.pageUp: 'PageUp',
   LogicalKeyboardKey.pageDown: 'PageDown',
+  for (final (digit, key) in _numpadDigits.indexed) key: 'Numpad $digit',
 };
 
 /// Precomputed F1–F24 reverse lookup. Uses the same keyId arithmetic as
@@ -193,7 +215,7 @@ final Map<LogicalKeyboardKey, String> _reversePunctuationKeys = {
 /// to match the display format used by the hotkey recorder dialog.
 ///
 /// Returns `null` for keys that have no known label in the resolver's table
-/// (e.g. media keys, numpad keys).
+/// (e.g. media keys).
 String? labelForKey(LogicalKeyboardKey key) {
   // Arrow keys — map lookup replaces if-chain.
   final arrow = _arrowKeyLabels[key];
@@ -201,7 +223,7 @@ String? labelForKey(LogicalKeyboardKey key) {
 
   // Named keys — map lookup replaces if-chain.
   final named = _namedKeyLabels[key];
-  if (named != null) return named;
+  if (named != null && _supportsNamedKey(key)) return named;
 
   // Function keys — map lookup replaces for-loop.
   final fn = _fnKeyLabels[key];
@@ -267,7 +289,18 @@ bool isRecordableKey(LogicalKeyboardKey key) {
 /// [event.logicalKey] only for keys [_physicalToLogical] does not cover
 /// (arrows, named keys, F-keys, media keys — layout-invariant, so no
 /// correction is needed there).
-LogicalKeyboardKey? canonicalRecordableKey(KeyEvent event) {
+///
+/// Windows Flutter reports numpad digits by scan code, including when Windows
+/// emits navigation keys. [windowsVirtualKey] must confirm a digit that the
+/// global registrar can bind to the same virtual key.
+LogicalKeyboardKey? canonicalRecordableKey(
+  KeyEvent event, {
+  int? windowsVirtualKey,
+}) {
+  if (_numpadDigits.contains(event.logicalKey) &&
+      kWindowsToLogicalKey[windowsVirtualKey] != event.logicalKey) {
+    return null;
+  }
   final mapped = _physicalToLogical[event.physicalKey];
   if (mapped != null && isRecordableKey(mapped)) {
     return mapped;

@@ -23,6 +23,7 @@ import '../../core/recording/recording_state.dart' show SttServerState;
 import '../../services/audio_service.dart'
     show audioInputDevicesProvider, inputDeviceToolMissingProvider;
 import '../../services/permissions/mic_permission_notifier.dart';
+import '../../services/permissions/snap_interface_service.dart';
 import '../../services/stt/stt_bundle.dart' show localSttBundleProvider;
 import '../../services/stt_parakeet/parakeet_engine_notifier.dart'
     show ParakeetEngineState, parakeetEngineProvider;
@@ -432,6 +433,7 @@ final overviewSpeechSetupProvider = Provider.autoDispose<OverviewSpeechSetup>((
     micListingUnavailable: ref.watch(inputDeviceToolMissingProvider),
     micDenied:
         ref.watch(micPermissionNotifierProvider).status ==
-        MicPermissionStatus.denied,
+            MicPermissionStatus.denied ||
+        ref.watch(snapInterfacesProvider).audioRecordDisconnected,
   );
 });

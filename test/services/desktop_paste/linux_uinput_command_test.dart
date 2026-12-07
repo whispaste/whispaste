@@ -29,7 +29,27 @@ void main() {
       linuxUinputCopyCommand(LinuxPackageFormat.snap),
       'sudo snap connect whispaste:uinput',
     );
+    expect(
+      linuxUinputCopyCommand(
+        LinuxPackageFormat.snap,
+        env: const {'SNAP_INSTANCE_NAME': 'whispaste_edge'},
+      ),
+      'sudo snap connect whispaste_edge:uinput',
+    );
   });
+
+  test(
+    'a snap whose uinput interface is already connected switches to the host udev command',
+    () {
+      expect(
+        linuxUinputCopyCommand(
+          LinuxPackageFormat.snap,
+          capabilityDetail: kSnapUinputConnectedHostMissingDetail,
+        ),
+        kLinuxUinputUdevCommand,
+      );
+    },
+  );
 
   test('the other formats copy the udev command', () {
     for (final format in [

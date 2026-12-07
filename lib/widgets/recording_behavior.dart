@@ -59,6 +59,8 @@ import '../services/paste/secure_input_notice.dart';
 import '../services/pending_audio/pending_audio_notice.dart';
 import '../services/permissions/input_monitoring_grant.dart';
 import '../services/permissions/mic_permission_notifier.dart';
+import '../services/permissions/snap_interface_service.dart';
+import '../core/l10n/ltr_isolate.dart';
 import '../services/app_restart_service.dart';
 import '../services/audio_service.dart' show RecordingStartFailure;
 import '../services/recording_orchestrator.dart';
@@ -228,6 +230,9 @@ String localizeRecordingError(
       return l10n.errorTranscriptionTimeout;
     case 'mic_permission_denied':
       return l10n.errorMicPermissionDenied;
+    case 'snap_mic_disconnected':
+      return '${l10n.errorNoticeSnapMicCause} '
+          '${l10n.errorNoticeSnapMicNext(ltrIsolate(snapConnectCommand(SnapPlug.audioRecord)))}';
     case 'recording_start_failed':
       return l10n.errorRecordingStartFailed;
     case 'no_microphone':
@@ -1453,7 +1458,11 @@ class WpRecordingErrorNotice {
 /// Covers a missing speech model, a denied microphone, a failed transcription
 /// and the GPU-to-CPU fallback. Other codes return `null` and keep the
 /// one-line [localizeRecordingError] text.
-WpRecordingErrorNotice? recordingErrorNotice(L10n l10n, String errorCode) {
+WpRecordingErrorNotice? recordingErrorNotice(
+  L10n l10n,
+  String errorCode, {
+  String? snapMicCommand,
+}) {
   return switch (errorCode) {
     'stt_model_not_found' => WpRecordingErrorNotice(
       cause: l10n.errorNoticeNoModelCause,
@@ -1462,6 +1471,12 @@ WpRecordingErrorNotice? recordingErrorNotice(L10n l10n, String errorCode) {
     'mic_permission_denied' => WpRecordingErrorNotice(
       cause: l10n.errorNoticeMicCause,
       nextStep: l10n.errorNoticeMicNext,
+    ),
+    'snap_mic_disconnected' => WpRecordingErrorNotice(
+      cause: l10n.errorNoticeSnapMicCause,
+      nextStep: l10n.errorNoticeSnapMicNext(
+        ltrIsolate(snapMicCommand ?? snapConnectCommand(SnapPlug.audioRecord)),
+      ),
     ),
     'stt_server_failed' ||
     'stt_server_connection_lost' => WpRecordingErrorNotice(
@@ -1716,6 +1731,7 @@ String? settingsRowForRecordingError(
   'custom_endpoint_not_configured' ||
   'custom_bad_response' => 'speech-custom-endpoint-url',
   'custom_model_missing' => 'speech-custom-endpoint-model',
+  'snap_mic_disconnected' => 'recording-microphone',
   _ => null,
 };
 

@@ -358,6 +358,8 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
 
   final FocusNode _focusNode = FocusNode();
 
+  ({PhysicalKeyboardKey physicalKey, int virtualKey})? _windowsKeyDown;
+
   /// This recorder's place in [HotkeyCaptureGuard]. Null while it does not
   /// listen: after its listening time ran out, or before a click re-arms it
   /// (inline). Keys are then not recorded and the hotkeys stay on.
@@ -375,6 +377,10 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
     // listens, so a combination that is already in use reaches it.
     _startListening();
     HotkeyCaptureGuard.listenLimitExpired.addListener(_onListenLimitExpired);
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      // ignore: deprecated_member_use -- KeyEvent omits the Windows virtual key.
+      RawKeyboard.instance.addListener(_rememberWindowsKeyDown);
+    }
     _loadInitialCombo();
   }
 
@@ -494,6 +500,8 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
 
   @override
   void dispose() {
+    // ignore: deprecated_member_use -- Remove the Windows virtual-key listener.
+    RawKeyboard.instance.removeListener(_rememberWindowsKeyDown);
     HotkeyCaptureGuard.listenLimitExpired.removeListener(_onListenLimitExpired);
     _stopListening();
     _focusNode.dispose();
@@ -501,6 +509,21 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
   }
 
   // ── Key event handling ─────────────────────────────────────────────
+
+  // Flutter delivers the raw message to listeners before dispatching its
+  // paired KeyEvent. Retain only the key identity for that dispatch.
+  // ignore: deprecated_member_use -- KeyEvent omits the Windows virtual key.
+  void _rememberWindowsKeyDown(RawKeyEvent event) {
+    final data = event.data;
+    _windowsKeyDown =
+        // ignore: deprecated_member_use -- Match the paired key-down message.
+        event is RawKeyDownEvent &&
+            // ignore: deprecated_member_use -- The Windows virtual key is raw data.
+            data is RawKeyEventDataWindows &&
+            _listenToken != null
+        ? (physicalKey: data.physicalKey, virtualKey: data.keyCode)
+        : null;
+  }
 
   /// Enter confirms a recorded combination, like the default button of a
   /// dialog (UX-084). Enter without a modifier is never recordable, so while a
@@ -570,10 +593,19 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
     final isFn = key == LogicalKeyboardKey.fn;
     if (!_modifierKeys.contains(key) && !(singleKeys && isFn)) {
       _soloCandidate = null;
+      final windowsKeyDown = _windowsKeyDown;
+      final canonical = key_resolver.canonicalRecordableKey(
+        event,
+        windowsVirtualKey:
+            !event.synthesized &&
+                windowsKeyDown?.physicalKey == event.physicalKey
+            ? windowsKeyDown?.virtualKey
+            : null,
+      );
       if (_heldModifiers.isNotEmpty ||
           singleKeyWhitelist.contains(key) ||
-          key_resolver.canonicalRecordableKey(event) != null) {
-        _recordKey(event, key);
+          canonical != null) {
+        _recordKey(event, key, canonical);
       }
       return;
     }
@@ -668,8 +700,11 @@ class _WpHotkeyRecorderDialogState extends State<WpHotkeyRecorderDialog> {
   /// currently-held modifiers), or shows the invalid-key hint when it cannot be
   /// used. Storage stays canonical/layout-stable; the displayed cap prefers the
   /// real character the user pressed (e.g. `Ö`), resolved natively on Windows.
-  void _recordKey(KeyEvent event, LogicalKeyboardKey key) {
-    final canonical = key_resolver.canonicalRecordableKey(event);
+  void _recordKey(
+    KeyEvent event,
+    LogicalKeyboardKey key,
+    LogicalKeyboardKey? canonical,
+  ) {
     if (canonical == null) {
       setState(() => _showInvalidKeyHint = true);
       return;

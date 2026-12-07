@@ -2,12 +2,16 @@
 /// RemoteDesktop portal) and how it falls back when one lacks access.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whispaste/services/desktop_paste/desktop_paste_controller_interface.dart';
 import 'package:whispaste/services/desktop_paste/focused_target/focused_target.dart';
 import 'package:whispaste/services/desktop_paste/linux_desktop_paste_controller.dart';
+import 'package:whispaste/services/desktop_paste/linux_package_format.dart';
 import 'package:whispaste/services/desktop_paste/linux_portal_input.dart';
+import 'package:whispaste/services/permissions/snap_interface_service.dart';
 
 class _MemoryTokenStore implements PortalRestoreTokenStore {
   _MemoryTokenStore([this.token]);
@@ -36,12 +40,14 @@ void main() {
   const channel = MethodChannel('com.whispaste.desktop_paste');
   late List<MethodCall> calls;
   late bool uinputOk;
+  late String uinputMissingStatus;
   late bool portalOk;
   late String connectStatus;
 
   setUp(() {
     calls = [];
     uinputOk = true;
+    uinputMissingStatus = 'permission_missing';
     portalOk = true;
     connectStatus = 'connected';
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -57,7 +63,7 @@ void main() {
             },
             'portalInputDisconnect' => null,
             'checkCapability' => {
-              'status': uinputOk ? 'ready' : 'permission_missing',
+              'status': uinputOk ? 'ready' : uinputMissingStatus,
             },
             'pasteClipboard' || 'copySelection' =>
               (portal ? portalOk : uinputOk)
@@ -76,10 +82,12 @@ void main() {
   LinuxDesktopPasteController controller({
     bool preferPortal = false,
     _MemoryTokenStore? store,
+    SnapInterfaceService? snapInterfaces,
   }) => LinuxDesktopPasteController(
     waylandFocus: _NoFocus(),
     preferPortal: preferPortal,
     portal: LinuxPortalInput(tokenStore: store ?? _MemoryTokenStore()),
+    snapInterfaces: snapInterfaces,
   );
 
   /// The keyboard paths the paste calls took, in order, with their delays.
@@ -181,5 +189,43 @@ void main() {
       expect(store.token, isNull);
       expect(calls.last.method, 'portalInputDisconnect');
     });
+  });
+
+  group('Snap uinput check (#3055)', () {
+    test(
+      'disconnected uinput plug turns hidden /dev/uinput (unsupported) into permissionMissing',
+      () async {
+        uinputOk = false;
+        uinputMissingStatus = 'unsupported';
+        final c = controller(
+          snapInterfaces: SnapInterfaceService(
+            packageFormat: () => LinuxPackageFormat.snap,
+            run: (_) async => ProcessResult(1, 1, '', ''),
+          ),
+        );
+
+        final cap = await c.checkCapability();
+        expect(cap.status, NativeCapabilityStatus.permissionMissing);
+        expect(cap.detail, kSnapUinputDisconnectedDetail);
+      },
+    );
+
+    test(
+      'connected uinput plug marks host /dev/uinput permission as missing',
+      () async {
+        uinputOk = false;
+        uinputMissingStatus = 'permission_missing';
+        final c = controller(
+          snapInterfaces: SnapInterfaceService(
+            packageFormat: () => LinuxPackageFormat.snap,
+            run: (_) async => ProcessResult(1, 0, '', ''),
+          ),
+        );
+
+        final cap = await c.checkCapability();
+        expect(cap.status, NativeCapabilityStatus.permissionMissing);
+        expect(cap.detail, kSnapUinputConnectedHostMissingDetail);
+      },
+    );
   });
 }

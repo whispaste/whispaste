@@ -125,6 +125,7 @@ import 'services/paste/paste_policy.dart';
 import 'services/paste/paster.dart' show PasteCapabilityStatus;
 import 'services/paste/secure_input_monitor.dart';
 import 'services/permissions/mic_permission_notifier.dart';
+import 'services/permissions/snap_interface_service.dart';
 import 'services/model_download_service.dart';
 import 'services/power_event_service.dart';
 import 'services/permissions/startup_permission_gate.dart';
@@ -1050,6 +1051,10 @@ class _AppShellState extends ConsumerState<_AppShell>
     await _maybeStartOnboardingRevisionRun();
     // Each step awaits; the shell can be torn down in between (app quit).
     if (!mounted) return;
+    if (ref.read(snapInterfaceServiceProvider).isSnap) {
+      await ref.read(snapInterfacesProvider.notifier).refresh();
+      if (!mounted) return;
+    }
     await _probeAutoPasteCapability();
     if (!mounted) return;
     _setupAutoPasteRestartWatch();
@@ -1822,6 +1827,10 @@ class _AppShellState extends ConsumerState<_AppShell>
     // may have switched it on there, and the hint must clear without a restart.
     unawaited(ref.read(autostartServiceProvider.notifier).recheckApproval());
 
+    if (ref.read(snapInterfaceServiceProvider).isSnap) {
+      unawaited(_recheckSnapInterfaces());
+    }
+
     // Same "back from System Settings" moment for the microphone permission,
     // but only while onboarding is still running: page 1 shows the mic
     // permission chip, and a side-effect-free check() promotes it to "ready"
@@ -1831,6 +1840,16 @@ class _AppShellState extends ConsumerState<_AppShell>
     final settings = ref.read(settingsProvider).value;
     if (settings != null && !settings.onboarding.onboardingCompleted) {
       unawaited(ref.read(micPermissionNotifierProvider.notifier).check());
+    }
+  }
+
+  Future<void> _recheckSnapInterfaces() async {
+    final before = ref.read(snapInterfacesProvider).audioRecord;
+    final after = await ref.read(snapInterfacesProvider.notifier).refresh();
+    if (!mounted) return;
+    if (before == SnapPlugStatus.disconnected &&
+        after.audioRecord == SnapPlugStatus.connected) {
+      ref.invalidate(audioInputDevicesProvider);
     }
   }
 

@@ -27,6 +27,8 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/generated/wp_tokens.g.dart';
 import '../../core/theme/tokens.dart';
 import '../feedback/feedback_type.dart';
+import '../../services/feedback_diagnostics.dart'
+    show feedbackParakeetBackendName;
 import '../../services/stt/stt_bundle.dart';
 import '../../services/stt_parakeet/parakeet_engine_notifier.dart';
 import '../../services/stt_parakeet/parakeet_model_registry.dart'
@@ -426,7 +428,7 @@ Future<String> _gatherReport(Ref ref) async {
       engine: OnDeviceEngine.parakeet.value,
       sttServerState: parakeet.state.name,
       sttErrorMessage: parakeet.errorMessage,
-      backend: 'cpu',
+      backend: feedbackParakeetBackendName(parakeet.backend),
       loadedModel: parakeetModelId,
     );
   }

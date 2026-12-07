@@ -13,6 +13,8 @@ import 'package:record/record.dart';
 import 'package:whispaste/services/audio/quiet_microphone_watch.dart';
 import 'package:whispaste/services/audio/signal_loss_detector.dart';
 import 'package:whispaste/services/audio_service.dart';
+import 'package:whispaste/services/desktop_paste/linux_package_format.dart';
+import 'package:whispaste/services/permissions/snap_interface_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -104,6 +106,35 @@ void main() {
 
     expect(container.read(micSignalLostProvider), isFalse);
   });
+
+  test(
+    'a Snap with disconnected audio-record refuses startRecording with snap_mic_disconnected before opening capture',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          snapInterfaceServiceProvider.overrideWithValue(
+            SnapInterfaceService(
+              packageFormat: () => LinuxPackageFormat.snap,
+              run: (_) async => ProcessResult(1, 1, '', ''),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final audio = container.read(audioServiceProvider.notifier);
+
+      await audio.startRecording();
+
+      final status = container.read(audioServiceProvider);
+      expect(status.captureState, AudioCaptureState.error);
+      expect(status.errorMessage, 'snap_mic_disconnected');
+      expect(await mic.isRecording(''), isFalse);
+      expect(
+        container.read(snapInterfacesProvider).audioRecord,
+        SnapPlugStatus.disconnected,
+      );
+    },
+  );
 }
 
 /// Completes once the service reports the capture error. Event-driven, so a

@@ -7,13 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart' show InputDevice;
 
 import '../../../core/config/settings_provider.dart';
+import '../../../core/l10n/ltr_isolate.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../services/audio_service.dart' show audioInputDevicesProvider;
 import '../../../services/microphone_selection_service.dart';
 import '../../../services/permissions/mic_permission_notifier.dart';
+import '../../../services/permissions/snap_interface_service.dart';
 import '../../../widgets/wp_button.dart';
+import '../../../widgets/wp_copy_feedback.dart';
 import '../../../widgets/wp_dropdown.dart';
 import '../../../widgets/wp_hero_button.dart';
 import '../mic_probe.dart';
@@ -68,6 +72,11 @@ class _AccessMicStepState extends ConsumerState<AccessMicStep>
 
   /// Bumped on every start. Outcomes of a superseded run are ignored.
   int _run = 0;
+  static final _log = AppLogger('OnboardingMic');
+  bool _loggedSnapDisconnected = false;
+
+  /// Snap `audio-record` plug state from `snapctl is-connected` (#3055).
+  SnapPlugStatus _snapAudioRecord = SnapPlugStatus.notSnap;
 
   /// Result of the current probe run, or `null` while it listens. The probe
   /// only resolves on speech, a denied permission or an error.
@@ -157,7 +166,38 @@ class _AccessMicStepState extends ConsumerState<AccessMicStep>
     _retryTimer?.cancel();
     await _probe.stop();
     if (!mounted || run != _run) return;
+    final snapService = ref.read(snapInterfaceServiceProvider);
+    final SnapPlugStatus snapStatus;
+    if (snapService.isSnap) {
+      snapStatus = await snapService.check(SnapPlug.audioRecord);
+      if (!mounted || run != _run) return;
+      ref
+          .read(snapInterfacesProvider.notifier)
+          .notePlugStatus(SnapPlug.audioRecord, snapStatus);
+    } else {
+      snapStatus = SnapPlugStatus.notSnap;
+    }
+
+    if (snapStatus == SnapPlugStatus.disconnected) {
+      if (!_loggedSnapDisconnected) {
+        _loggedSnapDisconnected = true;
+        _log.info('Mic test held: Snap audio-record disconnected');
+      }
+      setState(() {
+        _snapAudioRecord = snapStatus;
+        _outcome = null;
+        _silent = false;
+        _quiet = false;
+      });
+      _retryTimer = Timer(_kRetryEvery, () {
+        if (mounted && run == _run) unawaited(_start(retry: true));
+      });
+      return;
+    }
+    _loggedSnapDisconnected = false;
+
     setState(() {
+      _snapAudioRecord = snapStatus;
       if (!retry) _outcome = null;
       _silent = false;
       _quiet = false;
@@ -466,6 +506,28 @@ class _AccessMicStepState extends ConsumerState<AccessMicStep>
     // Device trouble first: it explains a silence too. Each names the
     // cause; the ones the user can fix offer the picker, and all of them
     // retry on their own.
+    final snapService = ref.watch(snapInterfaceServiceProvider);
+    final snapCommand = snapService.connectCommand(SnapPlug.audioRecord);
+    if (_snapAudioRecord == SnapPlugStatus.disconnected) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              l10n.snapMicDisconnected(ltrIsolate(snapCommand)),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(width: WpSpacing.md),
+          WpCopyButton(
+            testId: 'onboarding-mic-snap-copy-command',
+            label: l10n.pasteFailureLinuxUinputCopy,
+            variant: WpButtonVariant.ghost,
+            text: () => snapCommand,
+          ),
+        ],
+      );
+    }
     final (String? line, bool offerPicker) = switch (outcome) {
       // Linux has no permission dialog and no privacy pane to open: a refused
       // stream points to the sound settings instead of a dead button.

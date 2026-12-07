@@ -10,12 +10,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/settings_provider.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/ltr_isolate.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/config/settings_sections.dart'
     show MediaWhileRecording, maxInputGainDb, minInputGainDb;
 import '../../../services/audio/speech_leveler.dart' show dbToGain, gainToDb;
 import '../../../services/audio_service.dart';
 import '../../../services/media_pause/media_pause_providers.dart';
+import '../../../services/permissions/snap_interface_service.dart';
+import '../../../widgets/wp_button.dart';
+import '../../../widgets/wp_command_box.dart';
+import '../../../widgets/wp_copy_feedback.dart';
 import '../../recording/clipping_state.dart';
 import '../record_duration_steps.dart';
 import '../settings_widgets.dart';
@@ -41,7 +46,11 @@ class _AudioSectionState extends ConsumerState<AudioSection> {
     // so a microphone plugged in meanwhile is offered (the dock menu does the
     // same when it opens).
     Future.microtask(() {
-      if (mounted) ref.invalidate(audioInputDevicesProvider);
+      if (!mounted) return;
+      ref.invalidate(audioInputDevicesProvider);
+      if (ref.read(snapInterfaceServiceProvider).isSnap) {
+        unawaited(ref.read(snapInterfacesProvider.notifier).refresh());
+      }
     });
   }
 
@@ -96,6 +105,10 @@ class _AudioSectionState extends ConsumerState<AudioSection> {
         ? devices
         : [currentMic, ...devices];
 
+    final snapMicDisconnected = ref
+        .watch(snapInterfacesProvider)
+        .audioRecordDisconnected;
+
     return WpSettingsGroup(
       heading: l10n.settingsAudio,
       children: [
@@ -123,7 +136,9 @@ class _AudioSectionState extends ConsumerState<AudioSection> {
           WpSettingsRow(
             rowId: 'recording-microphone',
             title: l10n.settingsMicrophone,
-            subtitle: devicesAsync.isLoading
+            subtitle: snapMicDisconnected
+                ? null
+                : devicesAsync.isLoading
                 ? l10n.settingsMicSystemHint
                 : ref.watch(inputDeviceToolMissingProvider)
                 ? l10n.settingsMicToolMissingHint
@@ -136,6 +151,9 @@ class _AudioSectionState extends ConsumerState<AudioSection> {
               ),
             ),
           ),
+        // The Snap hint belongs to the microphone row above (no divider).
+        if (snapMicDisconnected)
+          const WpSettingsDetail(child: _SnapAudioRecordDetail()),
         // #1611: the automatic level is the default; the manual volume
         // only appears when it is off (like the hold threshold under its
         // mode), so the page stays calm for most users.
@@ -244,6 +262,48 @@ class _MediaWhileRecordingRow extends ConsumerWidget {
                 ),
               );
         },
+      ),
+    );
+  }
+}
+
+class _SnapAudioRecordDetail extends ConsumerWidget {
+  const _SnapAudioRecordDetail();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(snapInterfacesProvider).audioRecordDisconnected) {
+      return const SizedBox.shrink();
+    }
+    final l10n = L10n.of(context);
+    final command = ref
+        .watch(snapInterfaceServiceProvider)
+        .connectCommand(SnapPlug.audioRecord);
+    return Semantics(
+      container: true,
+      identifier: 'recording-microphone-snap-audio-record',
+      child: Column(
+        key: const Key('recording-microphone-snap-audio-record'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.snapMicDisconnected(ltrIsolate(command)),
+            style: settingsRowExplanationStyle(),
+          ),
+          const SizedBox(height: WpSpacing.sm),
+          WpCommandBox(
+            command: command,
+            textKey: const ValueKey('recording-microphone-snap-command'),
+          ),
+          const SizedBox(height: WpSpacing.sm),
+          WpCopyButton(
+            testId: 'recording-microphone-snap-copy',
+            label: l10n.pasteFailureLinuxUinputCopy,
+            variant: WpButtonVariant.secondary,
+            text: () => command,
+          ),
+        ],
       ),
     );
   }

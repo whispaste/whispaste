@@ -1,31 +1,34 @@
 # Snap — Snap Store / Ubuntu App Center
 
-## Stand 2026-11-18
+## Stand 2026-11-29
 
 Name `whispaste`, Publisher `silvioli`, Snap-ID `L8btngjUpqlBSGW6hhUn6U9zL5SWq3SY`.
-Revision 2 (1.5.2, amd64) wurde am 18.11. über Launchpad gebaut und hochgeladen;
-sie ersetzt die am 17.11. eingereichte Revision 1 (1.5.1). Die alte Revision
-wurde aus der Review-Warteschlange genommen, damit Revision 2 geprüft wird.
-Das Listing ist privat, ohne veröffentlichten Kanal. Die Store-Prüfung verlangt
-für `uinput` eine `allow-installation`-Deklaration; strict Confinement umgeht
-sie nicht. [Freigabeanfrage](https://forum.snapcraft.io/t/54267): uinput-Installation
-und Auto-Verbindung sowie audio-record-Auto-Verbindung. Genehmigung steht aus.
+Im Store liegt Revision 2 (1.5.2, amd64, hochgeladen 18.11.), privat und ohne
+veröffentlichten Kanal. Die Store-Prüfung verlangt für `uinput` eine
+`allow-installation`-Deklaration; strict Confinement umgeht sie nicht.
+[Freigabeanfrage](https://forum.snapcraft.io/t/54267): uinput-Installation und
+Auto-Verbindung sowie audio-record-Auto-Verbindung. Stand 01.12.: manuelle
+Verbindung (`allow-installation`, keine Auto-Verbindung) freigegeben; die App
+prüft `audio-record` und `uinput` per `snapctl is-connected` und führt durch
+die Verbindungsbefehle (#3055).
 
-Das Manifest verwendet 1.5.2 und **core26**: Bibliotheken im Linux-Release
-benötigen GLIBC_2.43. core24 mit glibc 2.39 reicht nicht aus. Snapcraft 9.2
-unterstützt die GNOME-Erweiterung auf core26. Paketbau ersetzt keinen Laufzeittest.
+Das Manifest verwendet 1.5.5 und **core26** (Bibliotheken im Linux-Release
+benötigen GLIBC_2.43, core24 mit glibc 2.39 reicht nicht). Launchpad-Build
+[#3367024](https://launchpad.net/~silvioli/silvioli-craft-remote-build/+snap/snapcraft-whispaste-188ad67e51be2f2960f586fe7e3541bd/+build/3367024):
+`whispaste_1.5.5_amd64.snap`, 168902656 Bytes, SHA-256
+`783662076a15636d363538821a552f3cd0d888c1415aec1927c95f8fb21b4657`.
+Noch nicht hochgeladen (Snapcraft-Anmeldung auf dem Mac fehlt).
 
-Der erste 1.5.2-Build (#3351905) wurde wegen einer fehlenden direkten
-Runner-Abhängigkeit (`libopusfile.so.0`) nicht hochgeladen. `libopusfile0` ist nun
-explizit enthalten. Die verbleibende Linter-Warnung für `libdartjni.so` /
-`libjvm.so` betrifft Sentrys Android-Anbindung: `sentry_flutter` 9.25.0 wählt in
-`lib/src/native/factory_real.dart` unter Linux `SentryNative` (C), nicht Java.
-Die Java-Bibliothek wird deshalb nicht als zusätzliche Laufzeit installiert.
+**Nicht für `stable`:** 1.5.5 enthält die Laufzeit-Korrekturen unten noch nicht
+(Portal unter Snap, Halten unter GNOME Wayland, Datenschlüssel ohne Keyring,
+Desktop-Kürzel nach Update). Sie kommen mit dem nächsten Release-Bundle; erst
+dessen Snap ist ein Kandidat für `stable`.
 
-Korrigiertes Artefakt: `whispaste_1.5.2_amd64.snap`, 155918336 Bytes,
-SHA-256 `24830bb115117f08aa55f9258f9647aca42cdcb286edc92fc6787cc89a6befc6`.
-Paketmetadaten (`core26`, `strict`, Version 1.5.2) und die enthaltene
-`libopusfile.so.0` wurden direkt im SquashFS geprüft.
+Ältere Stände: Revision 1 (1.5.1, 17.11.) wurde aus der Warteschlange genommen.
+Der erste 1.5.2-Build (#3351905) fehlte `libopusfile.so.0`; `libopusfile0` ist
+seitdem explizit enthalten. Die Linter-Warnung für `libdartjni.so` / `libjvm.so`
+betrifft Sentrys Android-Anbindung: `sentry_flutter` wählt unter Linux
+`SentryNative` (C), die Java-Laufzeit wird nicht installiert.
 
 ## Build
 
@@ -77,11 +80,106 @@ mit Exit 0 / `ok: true`; Whisper, FFI-Guard und Smart-Mode-Bibliothek samt
 CPU-Backends laden erfolgreich. Auch der normale Start zeigt das Onboarding.
 
 Die Standard-Schnittstellen und GNOME-/Mesa-Inhalte wurden automatisch verbunden;
-`audio-record` und `uinput` ließen sich manuell verbinden. `/dev/uinput` fehlt im
-Lab weiterhin, der virtuelle Desktop hat keinen Tray-Host. Aufnahme, tatsächliche
-Transkription, automatisches Einfügen, Import und Autostart sind mit diesem
-Starttest noch nicht abgenommen. Vor `stable` bleibt die vollständige Desktop-
-Abnahme erforderlich.
+`audio-record` und `uinput` ließen sich manuell verbinden.
+
+### Laufzeitabnahme im LXC-Lab (24.11.2026, #1843)
+
+Seit 24.11. ist `/dev/uinput` (root:input, 0660) in den Container eingebunden,
+`tester` ist in der Gruppe `input`, und ein SNI-Tray-Host
+(`gtk-sni-tray-standalone`) läuft auf dem virtuellen X11-Desktop (Xvfb + Openbox).
+Geprüft unter strict Confinement, ohne `devmode`:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Modell-Download (whisper-small) in `$SNAP_USER_DATA` | ok |
+| Hotkey Strg+Umschalt+D (X11, Push-to-talk), Aufnahme über `lab_mic`, lokale Transkription | ok |
+| Aufnahme über das Tray-Menü starten/stoppen, Menü zeigt Status und Verlauf | ok |
+| Import über den Dateidialog (Portal): WAV | ok |
+| Import M4A/AAC | mit Revision 2 **Fehler** („GStreamer-AAC-Decoder fehlt“), mit korrigiertem Manifest ok |
+| Autostart-Schalter schreibt/entfernt `$SNAP_USER_DATA/.config/autostart/…`; `snap userd --autostart` startet still in den Tray | ok |
+| Einstellungen und Verlauf über Neustart und Revisionswechsel (x1 → x2) | ok |
+| Auto-Paste: Fähigkeitsprüfung `ready`, uinput-Gerät angelegt, Tastendruck gesendet | ok |
+| Auto-Paste: Text kommt im Zielfenster an | im Lab nicht prüfbar, siehe unten |
+| Rückfall: Text bleibt in der Zwischenablage, manuelles Strg+V fügt ihn ein | ok |
+
+M4A-Fehler in Revision 2: Das Manifest setzte `GST_PLUGIN_SYSTEM_PATH_1_0` auf
+`$SNAP/usr/…/gstreamer-1.0`. Dort liegt nach der Deduplizierung gegen
+gnome-platform nur `libgstlibav.so`; GStreamer bevorzugt die `_1_0`-Variante und
+fand weder `typefind` noch `isomp4`/`playback`. Das Manifest setzt jetzt nur noch
+`GST_REGISTRY_1_0`; Plugin-Pfade und Scanner kommen aus der GNOME-Erweiterung
+(`GST_PLUGIN_SYSTEM_PATH` = gnome-platform, `GST_PLUGIN_PATH` = `$SNAP/usr/…`).
+Geprüft mit einem lokal umgepackten Snap (nur `meta/snap.yaml` geändert).
+
+Grenze des Labs: Xvfb liest keine Kernel-Eingabegeräte. Das virtuelle
+uinput-Keyboard landet im Host-Kernel, nicht im X-Server; die App meldet
+korrekt „Einfügen nicht bestätigt“ und lässt den Text in der Zwischenablage.
+Dass der Tastendruck in einem echten Fenster ankommt, lässt sich erst auf einem
+Desktop mit libinput-Sitzung (echte Hardware oder VM) belegen. Unter Wayland
+(verschachteltes Weston) startet die App; ohne GlobalShortcuts-Portal meldet sie
+korrekt den Rückfall auf ein Desktop-Kürzel. Der Wayland-Hotkey selbst ist dort
+nicht prüfbar.
+
+### Laufzeitabnahme auf GNOME Wayland (29.11.2026, #1843)
+
+`ubu` ist inzwischen eine Ubuntu-26.04.1-VM mit echter GNOME-50-Wayland-Sitzung
+(gdm). Eingaben per `ydotool` (Kernel-uinput, landen wie echte Tasten bei
+Mutter), Sprache per `lab-say` ins virtuelle Mikrofon. Geprüft wurde der
+Launchpad-Snap 1.5.5 (x1) und ein lokal umgepackter Snap mit Runner und
+`libapp.so` dieses Branches (x2/x3, nur zur Abnahme, nie hochladen):
+
+| Prüfung | 1.5.5 | mit Korrekturen |
+|---|---|---|
+| Installation strict auf core26, Start, Tray, Mikrofon | ok | ok |
+| GlobalShortcuts-Portal (Halten, Wayland-weit) | **Fehler** `noAppId` | ok: Dialog „Add Keyboard Shortcuts“, danach `wayland=bound`, nach Neustart ohne Dialog |
+| Halten Strg+Umschalt+D → Aufnahme → Transkription | **Fehler**: Aufnahme beim Loslassen verworfen | ok (347 ms für 5,3 s Audio) |
+| Auto-Paste per uinput in ein natives Wayland-Fenster (GTK) | – | ok, Text kommt an |
+| Datenschlüssel ohne Secret Service | **Fehler**: als „gesperrt“ gewertet, kein Schlüssel | ok: Datei-Rückfall mit Hinweis, `history.db` beim nächsten Start verschlüsselt |
+| Modell-Download (Parakeet), Fortsetzen nach Abbruch und Revisionswechsel | ok | ok |
+| Import M4A/AAC über den Portal-Dateidialog | – | ok |
+| Tray-Menü vollständig, „Beenden“ beendet | ok | ok |
+| Autostart „Minimiert“ → `snap userd --autostart` startet still in den Tray, Hotkey und Einfügen danach ok | – | ok |
+
+Befunde und Korrekturen:
+
+- **Portal unter Snap:** `org.freedesktop.host.portal.Registry.Register` ist
+  nur für unsandboxed Apps; AppArmor verweigert den Aufruf, die App las das als
+  „keine App-ID“. Ein Snap überspringt Register, das Portal erkennt ihn am
+  AppArmor-Label (`keyboard_monitor_host.cc`).
+- **Portal-Zeitstempel:** GNOME sendet `Activated`/`Deactivated` in
+  Millisekunden (2 s Halten: 13034557 → 13036572) und wiederholt `Activated`
+  etwa alle 30 ms. Der Host las Mikrosekunden und startete die Messung bei jeder
+  Wiederholung neu; jedes Halten wirkte wie ein Tipp von wenigen ms und wurde
+  verworfen. Betrifft **alle** Linux-Pakete auf GNOME Wayland, nicht nur den
+  Snap (`autorepeat_filter.h`, `PortalPressTracker`; dieselbe Korrektur kam
+  parallel über #2268 nach `dev`).
+- **Secret Service:** ohne `password-manager-service`-Plug blockiert AppArmor
+  den Dienst; die Probe meldete „gesperrt“ statt „nicht erreichbar“. Die Probe
+  fragt jetzt zusätzlich eine Eigenschaft ab (`linux_keyring_lock_probe.dart`).
+  Folge im Snap: API-Schlüssel für Cloud-Dienste werden nicht gespeichert.
+- **Desktop-Kürzel:** zeigte auf `/snap/whispaste/<revision>/…` und brach nach
+  jedem Update; jetzt `/snap/bin/whispaste` (`linux_desktop_shortcut.dart`).
+
+Lab-Artefakt: `lab-session gnome-wayland` setzt `GDK_BACKEND=wayland`. Dann
+greift der X11-Hotkey nicht („already grabbed“) und die Portal-Bindung bleibt
+aus. Eine echte Anmeldung setzt die Variable nicht; App im Lab mit
+`env -u GDK_BACKEND` starten.
+
+Lab-Hinweis: Wird `tester` erst nachträglich in `input` aufgenommen, fehlt die
+Gruppe allen Prozessen des schon laufenden `systemd --user`. Dann meldet die App
+„no write access to /dev/uinput“. App aus einer neuen Anmeldung starten oder den
+User-Manager neu starten.
+
+### Hotfix 1.5.6 (30.11.2026, #2423)
+
+Stand `main` 1.5.5 plus Halten-Fix (#2268) und die Snap-Korrekturen oben.
+`snapcraft.yaml` bleibt bis zum Release auf dem verifizierten 1.5.5-Tarball:
+Den 1.5.6-Tarball und seinen Hash gibt es erst nach dem Release-Lauf, Build,
+Hash und Upload sind #2424. Abnahme auf `ubu` (GNOME 50 Wayland) mit
+`scripts/release/linux-build.sh 1.5.6` und einem daraus lokal per
+`snapcraft pack --destructive-mode` gebauten Snap (Quelle: der lokale Tarball,
+nur zur Abnahme, nie hochladen): AppImage, Tarball und Snap halten,
+transkribieren und fügen ein; im Snap `wayland=bound`, Einfügen per uinput in
+ein fremdes GTK-Fenster.
 
 ## Berechtigungen und Abnahme
 
@@ -102,7 +200,10 @@ snap connections whispaste
 ```
 
 Die uinput-Verbindung hebt Unix-Dateirechte auf `/dev/uinput` **nicht** auf.
-Host-Berechtigungen bzw. ein geeigneter Portal-Weg müssen separat funktionieren.
+Host-Berechtigungen bzw. ein geeigneter Portal-Weg müssen separat funktionieren
+(sobald `snapctl is-connected uinput` verbunden meldet und `/dev/uinput` weiter
+nicht beschreibbar ist, zeigt die App den Host-udev-Befehl statt erneut
+`snap connect`).
 Ohne automatische Eingabe bleibt manuelles Einfügen aus der Zwischenablage.
 Eine hostweite udev-Regel wird nicht automatisch durch den Snap installiert.
 
@@ -118,7 +219,7 @@ Komponenten gehören in die Snap-Benutzerverzeichnisse. Schreibpfade und Ausfüh
 dieser Komponenten sind Teil der Laufzeitabnahme, keine Zusicherung des Manifests.
 
 ```bash
-sudo snap install --dangerous ./whispaste_1.5.2_amd64.snap
+sudo snap install --dangerous ./whispaste_1.5.5_amd64.snap
 snap run whispaste
 # Diagnose benötigt ein Display, headless gegebenenfalls:
 xvfb-run -a snap run whispaste --diagnose

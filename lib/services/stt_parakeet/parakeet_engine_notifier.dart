@@ -613,11 +613,30 @@ class ParakeetEngineNotifier extends Notifier<ParakeetStatus> {
     final gpu = _gpu;
     if (gpu != null) {
       try {
+        final decodeSw = Stopwatch()..start();
         final text = await gpu.transcribePcm(
           audioSource,
           timeout: _budgetFor(audio),
         );
+        decodeSw.stop();
         _budgetBoost = 1;
+        if (isParakeetGpuTooSlow(
+          audio: audio,
+          decode: decodeSw.elapsed,
+          minAudio: kParakeetGpuPaceMinAudio,
+        )) {
+          final rtf = decodeSw.elapsedMicroseconds / audio.inMicroseconds;
+          _log.warning(
+            'GPU Parakeet dictation too slow '
+            '(audioMs=${audio.inMilliseconds}, '
+            'decodeMs=${decodeSw.elapsedMilliseconds}, '
+            'rtf=${rtf.toStringAsFixed(2)}x); switching session to sherpa-onnx',
+          );
+          await _dropGpu();
+          if (!state.isReady && generation == _stopGeneration) {
+            unawaited(prewarm());
+          }
+        }
         return text;
       } on ParakeetGpuException catch (e) {
         // Runtime failure on the GPU: this request is retried on sherpa-onnx,
@@ -822,6 +841,31 @@ class ParakeetEngineNotifier extends Notifier<ParakeetStatus> {
         for (var i = 0; i < 16000; i++) (rng.nextDouble() - 0.5) * 0.02,
       ]);
       await engine.transcribe(warmup, timeout: const Duration(seconds: 60));
+      // The first pass pays Vulkan's one-time shader compilation; a second 1 s
+      // pass measures the warm GPU pace before keeping the GPU backend. A GPU
+      // slower than real time (old cards on Vulkan) loses to sherpa-onnx.
+      final paceSw = Stopwatch()..start();
+      await engine.transcribe(warmup, timeout: const Duration(seconds: 10));
+      paceSw.stop();
+      if (isParakeetGpuTooSlow(
+        audio: const Duration(seconds: 1),
+        decode: paceSw.elapsed,
+      )) {
+        final slowEngine = engine;
+        engine = null;
+        marker.abandonAttempt();
+        _gpuDisabledForSession = true;
+        await slowEngine.close();
+        _log.warning(
+          'Parakeet GPU warm pace too slow on ${slowEngine.device} '
+          '(paceMs=${paceSw.elapsedMilliseconds}); using sherpa-onnx',
+        );
+        state = state.copyWith(
+          state: ParakeetEngineState.stopped,
+          backend: ParakeetBackend.sherpaCpu,
+        );
+        return false;
+      }
       marker.confirmHealthy();
       _gpu = engine;
       state = state.copyWith(

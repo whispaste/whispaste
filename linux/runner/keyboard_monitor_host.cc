@@ -657,8 +657,10 @@ void KeyboardMonitorHost::ProbePortal(FlMethodCall* method_call) {
   // The portal resolves the app ID through `<app-id>.desktop`; a tarball or
   // AppImage has none until WhisPaste writes it.
   EnsureDesktopEntry(APPLICATION_ID);
-  // Register works once per connection; a reconnect reuses the ID.
-  if (app_id_registered_) {
+  // Register works once per connection; a reconnect reuses the ID. A snap
+  // skips it: the portal knows a snap by its AppArmor label, and AppArmor
+  // refuses the host Registry call, which read as "no app ID" (#1843).
+  if (app_id_registered_ || g_getenv("SNAP") != nullptr) {
     ProbeVersion(ctx);
     return;
   }
@@ -985,15 +987,12 @@ void KeyboardMonitorHost::OnPortalSignal(
     return;
   }
   if (strcmp(signal_name, "Activated") == 0) {
-    // A zero timestamp means the portal does not report one.
-    self->portal_down_units_ = timestamp;
-    self->portal_press_known_ = timestamp != 0;
-    self->SendToDart("onKeyDown");
+    // GNOME repeats Activated with the key autorepeat while the shortcut is
+    // held; only the first one is the press (see PortalPressTracker).
+    if (self->portal_press_.Activated(timestamp)) self->SendToDart("onKeyDown");
     return;
   }
-  self->SendKeyUp(PortalPressDurationMs(self->portal_press_known_,
-                                        self->portal_down_units_, timestamp));
-  self->portal_press_known_ = false;
+  self->SendKeyUp(self->portal_press_.Deactivated(timestamp));
 }
 
 void KeyboardMonitorHost::PortalFailed(const char* why, const char* reason) {
@@ -1027,4 +1026,5 @@ void KeyboardMonitorHost::ClosePortalSession() {
   portal_active_ = false;
   portal_reason_.clear();
   bound_trigger_.clear();
+  portal_press_.Reset();
 }

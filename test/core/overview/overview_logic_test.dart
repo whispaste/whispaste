@@ -235,6 +235,7 @@ void main() {
       bool downloading = false,
       bool failed = false,
       bool mic = false,
+      bool snapMic = false,
       bool hotkey = false,
       bool recovery = false,
     }) => overviewStatusIssue(
@@ -243,6 +244,7 @@ void main() {
       modelDownloading: downloading,
       modelFailed: failed,
       micDenied: mic,
+      snapMicDisconnected: snapMic,
       hotkeyUnbound: hotkey,
     );
 
@@ -277,6 +279,10 @@ void main() {
         OverviewStatusIssue.modelMissing,
       );
       expect(issue(mic: true, hotkey: true), OverviewStatusIssue.micDenied);
+      expect(
+        issue(snapMic: true, hotkey: true),
+        OverviewStatusIssue.snapMicDisconnected,
+      );
       expect(issue(hotkey: true), OverviewStatusIssue.hotkeyUnbound);
     });
   });
@@ -647,6 +653,28 @@ void main() {
         );
       }
       expect(whatsNewKey('1.5.1', kWhatsNewRegistry), '1.5.0');
+    });
+
+    test('a patch after a patch with own entries shows those entries, and '
+        'a card closed there stays closed (1.5.6)', () {
+      expect(whatsNewKey('1.5.6', kWhatsNewRegistry), '1.5.5');
+      expect(whatsNewKey('1.5.2', kWhatsNewRegistry), '1.5.0');
+      final closedIn155 = overviewWhatsNewView(
+        currentVersion: '1.5.6',
+        closedVersion: '1.5.5',
+        openedVersion: '1.5.5',
+        onboardedInVersion: '1.5.2',
+      );
+      expect(closedIn155.items, isEmpty);
+      expect(closedIn155.dot, isFalse);
+      final from152 = overviewWhatsNewView(
+        currentVersion: '1.5.6',
+        closedVersion: '1.5.2',
+        openedVersion: '1.5.2',
+        onboardedInVersion: '1.5.2',
+      );
+      expect(from152.items, kWhatsNewRegistry['1.5.5']);
+      expect(from152.dot, isTrue);
     });
 
     test('every version has 2 to 5 entries with own ids, real targets and '

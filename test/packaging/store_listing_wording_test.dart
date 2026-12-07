@@ -74,7 +74,40 @@ Iterable<File> _listingFiles() sync* {
   }
 }
 
+/// Product titles of other publishers. Microsoft Store policy 10.1.3 bans
+/// them as search terms (certification of submission 52 failed on
+/// "whisper", #3211). Deliberately scoped to the Microsoft Store search
+/// terms: the website and the listing text keep "Whisper" as a search term.
+final _foreignProductTitles = RegExp(r'whisper', caseSensitive: false);
+
 void main() {
+  test('Microsoft Store search terms follow policy 10.1.3', () {
+    final problems = <String>[];
+    final files = Directory('store')
+        .listSync()
+        .whereType<Directory>()
+        .map((d) => File('${d.path}/search-terms.txt'))
+        .where((f) => f.existsSync())
+        .toList();
+    expect(files, isNotEmpty);
+    for (final file in files) {
+      final terms = file
+          .readAsLinesSync()
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+      if (terms.toSet().length > 7) {
+        problems.add('${file.path}: more than seven terms');
+      }
+      for (final term in terms) {
+        if (_foreignProductTitles.hasMatch(term)) {
+          problems.add('${file.path}: foreign product title in "$term"');
+        }
+      }
+    }
+    expect(problems, isEmpty, reason: 'Microsoft Store policy 10.1.3');
+  });
+
   test('store listings cover both stores', () {
     // `File.path` keeps the platform separator after the listed root
     // (`fastlane/metadata\de-DE\...` on Windows); the URI form is the

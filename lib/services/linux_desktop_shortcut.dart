@@ -86,8 +86,14 @@ Future<bool> globalShortcutsPortalAvailable(DBusClient bus) async {
 }
 
 /// What a shortcut starts: the AppImage file itself (its mount point
-/// changes with every start), else this executable.
+/// changes with every start), the snap's command in a Snap (the binary under
+/// `/snap/<name>/<revision>/` would run outside the snap's confinement and
+/// vanish after a refresh, #1843), else this executable.
 String toggleExecutable(Map<String, String> env, String resolvedExecutable) {
+  final snap = env['SNAP_INSTANCE_NAME'] ?? env['SNAP_NAME'];
+  if ((env['SNAP'] ?? '').isNotEmpty && snap != null && snap.isNotEmpty) {
+    return '/snap/bin/$snap';
+  }
   final appImage = env['APPIMAGE'];
   return (appImage != null && appImage.isNotEmpty)
       ? appImage

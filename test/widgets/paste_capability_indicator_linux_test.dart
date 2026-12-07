@@ -14,6 +14,7 @@ import 'package:whispaste/services/desktop_paste/linux_package_format.dart';
 import 'package:whispaste/services/desktop_paste/linux_uinput_access.dart';
 import 'package:whispaste/services/paste/paste_capability_notifier.dart';
 import 'package:whispaste/services/paste/paster.dart';
+import 'package:whispaste/services/permissions/snap_interface_service.dart';
 import 'package:whispaste/widgets/paste_capability_indicator.dart';
 
 import '../fixtures/test_helpers.dart';
@@ -82,6 +83,7 @@ void main() {
     PasteCapabilityStatus status, {
     LinuxUinputAccess? access,
     String? detail,
+    SnapInterfaceService? snapInterfaces,
   }) async {
     await tester.pumpWidget(
       makeTestable(
@@ -91,6 +93,8 @@ void main() {
             () => capability = _FakeCapability(status, detail),
           ),
           linuxUinputAccessProvider.overrideWithValue(access ?? _access()),
+          if (snapInterfaces != null)
+            snapInterfaceServiceProvider.overrideWithValue(snapInterfaces),
         ],
         locale: const Locale('en'),
       ),
@@ -290,4 +294,57 @@ void main() {
     expect(find.byKey(revokeButton), findsNothing);
     expect(find.text(en.pasteCapabilityReady), findsNothing);
   }, variant: linux);
+
+  testWidgets(
+    'a snap with connected uinput interface offers the host udev rule instead of snap connect',
+    (tester) async {
+      debugLinuxPackageFormatOverride = LinuxPackageFormat.snap;
+      await pump(
+        tester,
+        PasteCapabilityStatus.permissionMissing,
+        detail: kSnapUinputConnectedHostMissingDetail,
+      );
+
+      expect(find.text(en.snapUinputHostRuleHint), findsOneWidget);
+      expect(
+        tester
+            .widget<SelectableText>(
+              find.byKey(const ValueKey('settings-paste-linux-command')),
+            )
+            .data,
+        kLinuxUinputUdevCommand,
+      );
+      await tester.tap(find.byKey(copyButton));
+      await tester.pumpAndSettle();
+      expect(copied, [kLinuxUinputUdevCommand]);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    },
+    variant: linux,
+  );
+
+  testWidgets(
+    'a snap with disconnected uinput still offers snap connect when /dev/uinput is hidden',
+    (tester) async {
+      debugLinuxPackageFormatOverride = LinuxPackageFormat.snap;
+      await pump(
+        tester,
+        PasteCapabilityStatus.unsupported,
+        snapInterfaces: SnapInterfaceService(
+          packageFormat: () => LinuxPackageFormat.snap,
+          run: (_) async => ProcessResult(1, 1, '', ''),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<SelectableText>(
+              find.byKey(const ValueKey('settings-paste-linux-command')),
+            )
+            .data,
+        kSnapUinputConnectCommand,
+      );
+    },
+    variant: linux,
+  );
 }

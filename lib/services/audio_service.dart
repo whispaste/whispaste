@@ -38,6 +38,7 @@ import 'media_pause/media_pause_providers.dart';
 import 'mic_busy_app.dart';
 import 'microphone_priority.dart';
 import 'path_service.dart';
+import 'permissions/snap_interface_service.dart';
 import 'recording/safety_guard.dart' show GuardSample;
 import 'telemetry_service.dart' show telemetrySessionAggregatorProvider;
 
@@ -503,6 +504,23 @@ class AudioServiceNotifier extends Notifier<AudioStatus> {
       _watchRecorderState(recorder);
 
       // Check / request microphone permission.
+      final snapService = ref.read(snapInterfaceServiceProvider);
+      if (snapService.isSnap) {
+        final snapMic = await snapService.check(SnapPlug.audioRecord);
+        ref
+            .read(snapInterfacesProvider.notifier)
+            .notePlugStatus(SnapPlug.audioRecord, snapMic);
+        if (snapMic == SnapPlugStatus.disconnected) {
+          _log.warning(
+            'startRecording refused: Snap audio-record interface disconnected',
+          );
+          state = const AudioStatus(
+            captureState: AudioCaptureState.error,
+            errorMessage: 'snap_mic_disconnected',
+          );
+          return;
+        }
+      }
       final hasPermission = await _micCache.hasPermission(
         recorder.hasPermission,
       );

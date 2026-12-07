@@ -26,7 +26,7 @@
 name: whispaste
 title: WhisPaste
 base: core26  # Linux release libraries require GLIBC_2.43 (Ubuntu 26.04).
-version: '1.5.2'
+version: '1.5.5'
 license: MIT
 website: https://whispaste.de/
 contact: https://github.com/whispaste/whispaste/issues
@@ -61,12 +61,16 @@ grade: stable
 # Review request: https://forum.snapcraft.io/t/54267
 confinement: strict
 
-# GStreamer plugins staged by the runtime-libs part (M4A/AAC import). The
-# registry lives in the per-user common dir, which strict confinement keeps
-# writable. Not verified on a built snap yet.
+# GStreamer for M4A/AAC import. The gnome extension's launcher already sets
+# GST_PLUGIN_SYSTEM_PATH (gnome-platform: typefind, playback, isomp4, ...),
+# GST_PLUGIN_PATH ($SNAP/usr/...: libav from the runtime-libs part, the only
+# plugin not deduplicated against gnome-platform) and GST_PLUGIN_SCANNER.
+# Do NOT set the *_1_0 variants of these: GStreamer prefers them, and a
+# GST_PLUGIN_SYSTEM_PATH_1_0 pointing at $SNAP/usr hides every gnome-platform
+# plugin, so M4A import fails with "decoder unavailable" (verified on
+# Ubuntu 26.04 with revision 2, #1843). Only the registry is moved into the
+# per-user common dir, which strict confinement keeps writable.
 environment:
-  GST_PLUGIN_SYSTEM_PATH_1_0: $SNAP/usr/lib/x86_64-linux-gnu/gstreamer-1.0
-  GST_PLUGIN_SCANNER_1_0: $SNAP/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner
   GST_REGISTRY_1_0: $SNAP_USER_COMMON/gstreamer-registry.bin
 
 platforms:
@@ -146,9 +150,9 @@ parts:
   # $SNAP/whispaste. Per-release: bump `source` to the tag's tarball asset.
   whispaste-bundle:
     plugin: dump
-    source: https://github.com/whispaste/whispaste/releases/download/v1.5.2/WhisPaste-1.5.2-linux-x64.tar.gz
+    source: https://github.com/whispaste/whispaste/releases/download/v1.5.5/WhisPaste-1.5.5-linux-x64.tar.gz
     source-type: tar
-    source-checksum: sha256/5757076dc94418970c7275628c2bf86ba7cd1c97884186eb3d11abf10cfda215
+    source-checksum: sha256/0e07012c1625c687c705b7ed351b541fab9e14f9ae86df9dac6146c596559fa4
     # The tarball root contains a file named `whispaste` alongside lib/ and
     # data/, so `organize: '*': whispaste/` collides with that file
     # (FileExistsError). Copy the pulled bundle into whispaste/ explicitly.

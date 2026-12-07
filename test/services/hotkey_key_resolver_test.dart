@@ -4,6 +4,7 @@
 /// modifier combos, round-trips and the ArgumentError error path.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
@@ -11,6 +12,38 @@ import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:whispaste/services/hotkey_key_resolver.dart';
 
 void main() {
+  test('numpad digits round-trip to the distinct Windows virtual keys', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (var digit = 0; digit <= 9; digit++) {
+      final virtualKey = 0x60 + digit; // VK_NUMPAD0 through VK_NUMPAD9.
+      final logicalKey = kWindowsToLogicalKey[virtualKey]!;
+      final label = 'Numpad $digit';
+      expect(labelForKey(logicalKey), label);
+      expect(resolveKey(label.toLowerCase()), logicalKey);
+      expect(resolveKey('$digit'), isNot(logicalKey));
+      final physicalKey = HotKey(key: resolveKey(label)).physicalKey;
+      final registeredVirtualKey = kWindowsToLogicalKey.entries
+          .firstWhere(
+            (entry) => entry.value == HotKey(key: physicalKey).logicalKey,
+          )
+          .key;
+      expect(registeredVirtualKey, virtualKey, reason: label);
+    }
+  });
+
+  test(
+    'Linux rejects imported Windows numpad shortcuts before registration',
+    () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      for (var digit = 0; digit <= 9; digit++) {
+        expect(() => resolveKey('Numpad $digit'), throwsArgumentError);
+        expect(resolveKey('$digit'), kWindowsToLogicalKey[0x30 + digit]);
+      }
+    },
+  );
+
   group('resolveKey — arrow keys', () {
     // Symbol forms (stored by WpHotkeyRecorderDialog.keyLabel)
     test('← resolves to arrowLeft', () {

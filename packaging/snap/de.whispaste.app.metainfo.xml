@@ -89,6 +89,18 @@
   <!-- Per-release: prepend a <release> entry with the tag version + date.
        See packaging/flatpak/README.md (runbook). -->
   <releases>
+    <release version="1.5.6" date="2026-11-30">
+      <url type="details">https://github.com/whispaste/whispaste/releases/tag/v1.5.6</url>
+      <description>
+        <p>Holding the dictation shortcut works again on GNOME 50 Wayland (Ubuntu 26.04); the Snap binds the shortcut through the desktop portal, falls back to a private key file without a keyring, keeps desktop shortcuts working after updates and imports M4A/AAC again.</p>
+      </description>
+    </release>
+    <release version="1.5.5" date="2026-11-25">
+      <url type="details">https://github.com/whispaste/whispaste/releases/tag/v1.5.5</url>
+      <description>
+        <p>Folders, links, saved views, spell check and find and replace for notes and recordings; a key of its own per dictation language; names from a contacts export in the dictionary; fewer invented lines at the end of a dictation; more video formats to import.</p>
+      </description>
+    </release>
     <release version="1.5.2" date="2026-11-17">
       <url type="details">https://github.com/whispaste/whispaste/releases/tag/v1.5.2</url>
       <description>
