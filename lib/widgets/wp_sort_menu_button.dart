@@ -101,6 +101,8 @@ class WpSortMenuButton<T> extends StatelessWidget {
           label: reverseLabel!,
           icon: LucideIcons.arrowUpDown,
           checked: isReversed,
+          // The direction is its own group, apart from the fields (#3313).
+          dividerBefore: true,
           onSelected: () => reverse(!isReversed),
         ),
     ];

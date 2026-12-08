@@ -1249,29 +1249,43 @@ class _SnippetsPageState extends ConsumerState<SnippetsPage>
                 testId: 'snippets-tools-more',
                 icon: LucideIcons.ellipsis,
                 tooltip: l10n.dockOverflow,
+                // Same tools as the wide row, in groups (#3313, internal-notes
+                // §5.10a): import, then the order with its direction, then
+                // the selection mode.
                 onPressed: () => showWpListMenu(buttonContext, [
-                  if (hasSnippets)
-                    WpListMenuAction(
-                      itemKey: const ValueKey('snippets-select-mode'),
-                      label: l10n.snippetsSelectMode,
-                      icon: LucideIcons.listChecks,
-                      checked: _selecting,
-                      onSelected: _toggleSelecting,
-                    ),
-                  for (final option in sortOptions)
-                    WpListMenuAction(
-                      itemKey: ValueKey('snippets-sort-${option.id}'),
-                      label: option.label,
-                      icon: option.icon,
-                      checked: option.value == sort.field,
-                      onSelected: () => _chooseSort(ListSort(option.value)),
-                    ),
                   WpListMenuAction(
                     itemKey: const ValueKey('snippets-import-menu'),
                     label: l10n.snippetsImportAction,
                     icon: LucideIcons.fileUp,
                     onSelected: () => importSnippetsFile(context, ref),
                   ),
+                  for (final (index, option) in sortOptions.indexed)
+                    WpListMenuAction(
+                      itemKey: ValueKey('snippets-sort-${option.id}'),
+                      label: option.label,
+                      icon: option.icon,
+                      checked: option.value == sort.field,
+                      dividerBefore: index == 0,
+                      onSelected: () => _chooseSort(ListSort(option.value)),
+                    ),
+                  WpListMenuAction(
+                    itemKey: const ValueKey('snippets-sort-reverse-menu'),
+                    label: l10n.listSortReverse,
+                    icon: LucideIcons.arrowUpDown,
+                    checked: sort.reversed,
+                    onSelected: () => _chooseSort(
+                      ListSort(sort.field, reversed: !sort.reversed),
+                    ),
+                  ),
+                  if (hasSnippets)
+                    WpListMenuAction(
+                      itemKey: const ValueKey('snippets-select-mode'),
+                      label: l10n.snippetsSelectMode,
+                      icon: LucideIcons.listChecks,
+                      checked: _selecting,
+                      dividerBefore: true,
+                      onSelected: _toggleSelecting,
+                    ),
                 ]),
               ),
             ),

@@ -31,8 +31,8 @@ import '../widgets/wp_settings_group.dart';
 import 'profile_options.dart';
 
 /// The editable fields of one profile. Every change is saved at once; a field
-/// on "Unverändert lassen" is stored as `null`, so activating the profile does
-/// not touch that setting.
+/// on "Wie in den Einstellungen" is stored as `null`, so activating the
+/// profile does not touch that setting.
 class ProfileDetailGroup extends ConsumerStatefulWidget {
   const ProfileDetailGroup({
     super.key,
@@ -319,7 +319,7 @@ class _ProfileDetailGroupState extends ConsumerState<ProfileDetailGroup> {
     final profile = widget.profile;
     final settings = ref.watch(settingsProvider).value ?? AppSettings.defaults;
     final providerId = settings.smartMode.provider;
-    final keep = l10n.profileKeepUnchanged;
+    final keep = l10n.profileFollowSettings;
     String unavailable(String value) => l10n.profileValueUnavailable(value);
 
     final modelOptions = withKeepEntry(
@@ -434,6 +434,14 @@ class _ProfileDetailGroupState extends ConsumerState<ProfileDetailGroup> {
               rowId: 'profiles-detail-after',
               testId: 'profile-detail-after',
               title: l10n.profileDetailAfter,
+              // "As in settings" alone does not say whether the text is
+              // pasted, copied or both: name what applies now (#3314).
+              subtitle: profile.afterTranscription == null
+                  ? profileAfterTranscriptionKeepLabel(
+                      l10n,
+                      settings.afterTranscriptionAction,
+                    )
+                  : null,
               value: profile.afterTranscription ?? kProfileKeepValue,
               options: afterOptions,
               onChanged: (v) => _save(

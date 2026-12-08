@@ -2574,8 +2574,12 @@ class _AppShellState extends ConsumerState<_AppShell>
                                           afterTranscriptionDockLabel(
                                             resolvedAfterAction,
                                             l10n,
+                                            savesHistory:
+                                                settings.history.saveHistory,
                                           ),
                                       afterAction: resolvedAfterAction,
+                                      savesHistory:
+                                          settings.history.saveHistory,
                                       microphoneLabel: currentMic,
                                       microphoneOptions: micOptions,
                                       onMicrophoneChanged: (label) {

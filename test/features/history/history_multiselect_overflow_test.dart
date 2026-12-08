@@ -239,4 +239,44 @@ void main() {
       });
     }
   }
+
+  // #3313: once Delete folds into the menu it stays the last entry, set
+  // apart by a divider, so it is never one more sibling of Archive.
+  testWidgets('a folded Delete is the last menu entry, after a divider', (
+    tester,
+  ) async {
+    _useView(tester, 800);
+    const prefix = 'history-multiselect';
+    await tester.pumpWidget(
+      makeTestable(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(width: 520, child: _bar(trash: false)),
+            ),
+          ),
+        ),
+        size: const Size(800, 700),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('$prefix-delete')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('$prefix-more')));
+    await tester.pumpAndSettle();
+    final entries = tester
+        .widgetList(
+          find.byWidgetPredicate(
+            (w) => w is PopupMenuItem || w is PopupMenuDivider,
+          ),
+        )
+        .toList();
+    expect(entries.last.key, const ValueKey('$prefix-delete'));
+    expect(entries[entries.length - 2], isA<PopupMenuDivider>());
+  });
 }

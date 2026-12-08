@@ -658,6 +658,7 @@ void main() {
     test('a patch after a patch with own entries shows those entries, and '
         'a card closed there stays closed (1.5.6)', () {
       expect(whatsNewKey('1.5.6', kWhatsNewRegistry), '1.5.5');
+      expect(whatsNewKey('1.5.7', kWhatsNewRegistry), '1.5.5');
       expect(whatsNewKey('1.5.2', kWhatsNewRegistry), '1.5.0');
       final closedIn155 = overviewWhatsNewView(
         currentVersion: '1.5.6',

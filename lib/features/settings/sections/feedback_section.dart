@@ -16,6 +16,8 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../services/desktop_paste/focused_target/linux_focused_target.dart';
+import '../../../services/app_profiles/app_profile.dart';
+import '../../../services/app_profiles/app_profile_repository.dart';
 import '../../../services/paste/auto_paste_blocklist.dart';
 import '../../../services/paste/auto_send.dart';
 import '../../../services/paste/paste_capability_notifier.dart';
@@ -400,39 +402,51 @@ class AfterTranscriptionSection extends ConsumerWidget {
               ),
             ),
           ),
-        WpSettingsRow(
-          rowId: 'text-paste-clipboard-after',
-          title: l10n.settingsPasteClipboardAfter,
-          subtitle: l10n.settingsPasteClipboardAfterSubtitle,
-          trailing: Semantics(
-            identifier: 'settings-paste-clipboard-after',
-            child: settingsDropdown(
-              context: context,
-              keyPrefix: 'settings-paste-clipboard-after',
-              value: settings.behavior.restoreClipboardAfterPaste
-                  ? 'restore'
-                  : 'keep',
-              items: const <String>['restore', 'keep'],
-              labels: <String>[
-                l10n.settingsPasteClipboardAfterRestore,
-                l10n.settingsPasteClipboardAfterKeep,
-              ],
-              onChanged: (v) {
-                if (v == null) return;
-                ref
-                    .read(settingsProvider.notifier)
-                    .updateSettings(
-                      (s) => s.copyWithSections(
-                        behavior: s.behavior.copyWith(
-                          restoreClipboardAfterPaste: v == 'restore',
+        // Only where it can act (#3314): hidden, not greyed out, under the
+        // actions that never restore the clipboard; the value stays stored.
+        if (clipboardAfterPasteApplies(
+          settings,
+          profileActions: [
+            for (final p
+                in ref.watch(appProfilesProvider).value ?? const <AppProfile>[])
+              p.afterTranscription,
+          ],
+          autoPasteSupported: autoPasteSupported,
+        )) ...[
+          WpSettingsRow(
+            rowId: 'text-paste-clipboard-after',
+            title: l10n.settingsPasteClipboardAfter,
+            subtitle: l10n.settingsPasteClipboardAfterSubtitle,
+            trailing: Semantics(
+              identifier: 'settings-paste-clipboard-after',
+              child: settingsDropdown(
+                context: context,
+                keyPrefix: 'settings-paste-clipboard-after',
+                value: settings.behavior.restoreClipboardAfterPaste
+                    ? 'restore'
+                    : 'keep',
+                items: const <String>['restore', 'keep'],
+                labels: <String>[
+                  l10n.settingsPasteClipboardAfterRestore,
+                  l10n.settingsPasteClipboardAfterKeep,
+                ],
+                onChanged: (v) {
+                  if (v == null) return;
+                  ref
+                      .read(settingsProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWithSections(
+                          behavior: s.behavior.copyWith(
+                            restoreClipboardAfterPaste: v == 'restore',
+                          ),
                         ),
-                      ),
-                    );
-              },
+                      );
+                },
+              ),
             ),
           ),
-        ),
-        _legacyRestoreRow(ref, settings, l10n),
+          _legacyRestoreRow(ref, settings, l10n),
+        ],
         if (!kIsMasBuild) _fitStartRow(ref, settings, l10n),
         _pasteMarkdownRow(ref, settings, l10n),
         // Auto-paste blocklist (spec §3, moved from Erweitert).

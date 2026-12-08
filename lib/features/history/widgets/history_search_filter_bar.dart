@@ -1401,7 +1401,8 @@ class _SearchHelpButton extends StatelessWidget {
             WpListMenuAction(
               itemKey: const ValueKey('history-search-help-range'),
               label: l10n.historySearchHelpRange,
-              hint: 'date:7d',
+              // Both prefixes the label names (#3313).
+              hint: 'date:7d · longer:30s',
               icon: LucideIcons.calendarRange,
               onSelected: () => _start('date:'),
             ),

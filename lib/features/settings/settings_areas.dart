@@ -65,7 +65,12 @@ const Map<SettingsArea, List<String>> kSettingsAreaSections = {
   SettingsArea.recording: ['audio', 'recordingSafety', 'sound'],
   SettingsArea.speech: ['stt'],
   SettingsArea.models: ['models'],
-  SettingsArea.textInsert: ['afterTranscription', 'textProcessing'],
+  // The Wörterbuch switches follow the text steps they run after (#3313).
+  SettingsArea.textInsert: [
+    'afterTranscription',
+    'textProcessing',
+    'dictionary',
+  ],
   SettingsArea.profiles: ['profiles'],
   SettingsArea.privacy: [
     'permissions',

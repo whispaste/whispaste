@@ -50,10 +50,14 @@
 /// themes. [WpButtonVariant.secondary] and [WpButtonVariant.ghost] keep the
 /// accent ring: they have no fill for it to collide with.
 ///
-/// Disabled is a token change (`textMuted` on `surfaceVariant`, outline back to
-/// `borderSubtle`), never an opacity veil over live colours — the same rule the
-/// dropdown's unselectable rows follow. ([WpHeroButton] keeps its own 50 %
-/// opacity language; it is a different, louder component.)
+/// Disabled is a token change (`textDisabled` on `surfaceVariant`, outline back
+/// to `borderSubtle`), never an opacity veil over live colours — the same rule
+/// the dropdown's unselectable rows follow. ([WpHeroButton] keeps its own 50 %
+/// opacity language; it is a different, louder component.) Every boxed variant
+/// turns into the same grey box when disabled: an outlined button that only
+/// swapped its petrol label for `textMuted` and kept its frame read as enabled
+/// next to its enabled twins (#3316), so the secondary variant takes the
+/// disabled fill too and the label the paler `textDisabled`.
 ///
 /// That swap on its own leaves the filled variant without a shape, though.
 /// Cards across the app are tinted with the very `surfaceVariant` the disabled
@@ -292,11 +296,12 @@ class _WpButtonState extends State<WpButton> {
     };
 
     final style = ButtonStyle(
-      backgroundColor: WidgetStatePropertyAll(
-        isPrimary
-            ? (_isDisabled ? palette.disabledFill : tone.fill)
-            : Colors.transparent,
-      ),
+      backgroundColor: WidgetStatePropertyAll(switch (widget.variant) {
+        _ when _isDisabled && widget.variant != WpButtonVariant.ghost =>
+          palette.disabledFill,
+        WpButtonVariant.primary => tone.fill,
+        _ => Colors.transparent,
+      }),
       foregroundColor: WidgetStatePropertyAll(contentColor),
       overlayColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.pressed)) return pressedWash;
@@ -592,7 +597,7 @@ class _WpButtonPalette {
   /// wrong for this app, painting white on the accent fill where the
   /// dark palette paints the near-black background colour.
   static _WpButtonPalette current() => _WpButtonPalette(
-    disabledContent: WpColors.textMuted,
+    disabledContent: WpColors.textDisabled,
     disabledFill: WpColors.surfaceVariant,
     disabledBorder: WpColors.borderSubtle,
     focusRing: WpColors.textPrimary,

@@ -56,6 +56,10 @@ const _notLabels = <String, String>{
   'Pressionar a tecla 🌐 para':
       'macOS System Settings label (globe key), not ours',
   'Não Fazer Nada': 'macOS System Settings option (globe key), not ours',
+  // Until #3314 these matched WhisPaste's old "do nothing" action by chance.
+  'No hacer nada': 'macOS System Settings option (globe key), not ours',
+  'Ne rien faire': 'macOS System Settings option (globe key), not ours',
+  'Ничего не делать': 'macOS System Settings option (globe key), not ours',
   'Нажатие клавиши 🌐': 'macOS System Settings label (globe key), not ours',
   'Мониторинг ввода': 'macOS System Settings pane (Input Monitoring), not ours',
   // The file-manager entry (#1684): the verb the installer registers and the

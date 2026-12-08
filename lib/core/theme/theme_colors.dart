@@ -36,6 +36,7 @@ final class WpThemeColors {
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
+    required this.textDisabled,
     required this.switchTrackOff,
     required this.selectionBorder,
     required this.accent,
@@ -119,6 +120,11 @@ final class WpThemeColors {
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
+
+  /// Label of a control that cannot be used right now (`text-disabled`
+  /// token): visibly paler than [textMuted], so a disabled button no longer
+  /// reads like an enabled one (#3316). Exempt from 4.5:1, still 3:1 or more.
+  final Color textDisabled;
 
   /// Off-state switch track. Value mirrors the `switch-track-off` token
   /// (app.tokens.json), pinned to the generated palette by the switch spec.
@@ -236,6 +242,7 @@ const WpThemeColors wpLightColors = WpThemeColors(
   textPrimary: WpPalette.glacier900,
   textSecondary: WpPalette.glacier700,
   textMuted: WpPalette.glacier600,
+  textDisabled: WpPalette.glacier500,
   switchTrackOff: WpPalette.glacier600,
   selectionBorder: Color(0xFF6B7A96),
   accent: WpPalette.cyan700,
@@ -358,6 +365,10 @@ const WpThemeColors wpDarkColors = WpThemeColors(
   textPrimary: WpColorsDark.textPrimary,
   textSecondary: WpColorsDark.textSecondary,
   textMuted: WpColorsDark.textMuted,
+  // `text-disabled` of the stage (#8A99B2 at A0) is measured on the navy
+  // background; on the disabled button fill (surfaceVariant) it fell to
+  // 2.8:1, so the working area takes the same tone at B8 (3.2:1).
+  textDisabled: Color(0xB88A99B2),
   switchTrackOff: WpPalette.glacier500,
   selectionBorder: Color(0xFF6B7A96),
   accent: WpColorsDark.accent,
@@ -438,6 +449,7 @@ const WpThemeColors wpNavyColors = WpThemeColors(
   textPrimary: WpPalette.glacier900,
   textSecondary: WpPalette.glacier700,
   textMuted: WpPalette.glacier600,
+  textDisabled: WpPalette.glacier500,
   switchTrackOff: WpPalette.glacier600,
   selectionBorder: Color(0xFF6B7A96),
   accent: WpPalette.cyan700,

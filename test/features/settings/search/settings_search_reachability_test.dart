@@ -42,6 +42,8 @@ const Set<String> _unrenderedRowIds = {'stt-language'};
 /// are still checked: the static scan finds them and the search suggests
 /// them. Their page jump is not asserted here.
 const Set<String> _renderedOnlyInState = {
+  // Only with an engine that runs the term similarity step (#147, #3313).
+  'text-term-similarity',
   // Only while the system speech engine is the chosen provider.
   'speech-system',
   'advanced-automation-status',

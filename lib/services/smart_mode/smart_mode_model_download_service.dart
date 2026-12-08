@@ -25,6 +25,7 @@ import '../download_fragment_guard.dart';
 import '../download_error_kind.dart';
 import '../download_tls_failure.dart';
 import '../file_verification_service.dart';
+import '../model_file_removal.dart';
 import '../free_disk_space.dart';
 import '../http_model_fetcher.dart';
 import '../model_install_check.dart';
@@ -137,10 +138,11 @@ Future<bool> _scanExistingModelAsync(
       _log.warning('Failed to create Smart Mode model directory', e);
     }
   }
-  final exists = await fileExists(
-    p.join(smartModeModelDir(), smartModeModel.filename),
-  );
+  final path = p.join(smartModeModelDir(), smartModeModel.filename);
+  final exists = await fileExists(path);
   _log.info('Scan: Smart Mode model downloaded=$exists');
+  // Verified once, gone now: say so once (#3331, Anlass #3317).
+  if (!exists) await noteVanishedModelFile(path);
   return exists;
 }
 
@@ -242,6 +244,18 @@ class SmartModeDownloadNotifier extends Notifier<SmartModeDownloadState> {
           _markDone();
           return;
         }
+        if (result is VerificationIoError) {
+          // Unreadable is no proof of a bad file: keep the 3 GB model and
+          // report storage instead of deleting it (#3331).
+          _log.warning('Smart Mode model unreadable, not deleted');
+          state = state.copyWith(
+            phase: SmartModeDownloadPhase.error,
+            errorMessage: '${result.error}',
+            errorKind: DownloadErrorKind.storage,
+          );
+          return;
+        }
+        logModelFileRemoval(destPath, ModelFileRemovalReason.checksumMismatch);
         await File(destPath).delete(); // Hash mismatch — re-download.
       }
 
@@ -335,10 +349,15 @@ class SmartModeDownloadNotifier extends Notifier<SmartModeDownloadState> {
     );
   }
 
+  /// Deletes the model and, with it, its verification stamp, download lock
+  /// and partial download (#3331); the removal is logged with its reason.
   Future<void> deleteModel() async {
     final file = File(p.join(smartModeModelDir(), smartModeModel.filename));
     try {
-      if (file.existsSync()) await file.delete();
+      if (file.existsSync()) {
+        logModelFileRemoval(file.path, ModelFileRemovalReason.userDeleted);
+        await file.delete();
+      }
     } on FileSystemException catch (e) {
       // Held open (Windows) or no permission: keep it listed, say so.
       _log.warning('Smart Mode model not deleted: ${e.message}');
@@ -349,6 +368,8 @@ class SmartModeDownloadNotifier extends Notifier<SmartModeDownloadState> {
       );
       return;
     }
+    // The lock belongs to a running download; leave it then.
+    if (!state.isBusy) await removeModelCompanions(file.path);
     state = state.copyWith(modelDownloaded: false);
   }
 

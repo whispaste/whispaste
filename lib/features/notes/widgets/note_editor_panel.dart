@@ -1127,6 +1127,13 @@ class _NoteEditorMenu extends StatelessWidget {
       ),
     ].where((entry) => entry.$4 != null).toList();
     if (entries.isEmpty) return const SizedBox.shrink();
+    // Groups with dividers (#3313, internal-notes §5.10a): work on the text,
+    // view and navigation, pass on or file away, and moving to the trash
+    // always last. The order inside a group stays as listed above.
+    final grouped = [
+      for (var group = 0; group < 4; group++)
+        ...entries.where((entry) => _menuGroupOf(entry.$1) == group),
+    ];
 
     return WpHeadMenuButton<String>(
       key: ValueKey('notes-editor-more-$noteId'),
@@ -1135,7 +1142,10 @@ class _NoteEditorMenu extends StatelessWidget {
       onSelected: (testId) =>
           entries.firstWhere((entry) => entry.$1 == testId).$4!.call(),
       itemBuilder: (_) => [
-        for (final entry in entries)
+        for (final (index, entry) in grouped.indexed) ...[
+          if (index > 0 &&
+              _menuGroupOf(entry.$1) != _menuGroupOf(grouped[index - 1].$1))
+            const PopupMenuDivider(),
           PopupMenuItem<String>(
             key: ValueKey(entry.$1),
             value: entry.$1,
@@ -1148,7 +1158,24 @@ class _NoteEditorMenu extends StatelessWidget {
               ),
             ),
           ),
+        ],
       ],
     );
   }
 }
+
+/// Group of a notes editor menu entry: 0 work on the text, 1 view and
+/// navigation, 2 pass on or file away, 3 trash.
+int _menuGroupOf(String testId) => switch (testId) {
+  'notes-editor-menu-read-toggle' ||
+  'notes-editor-menu-versions' ||
+  'notes-editor-menu-goto' ||
+  'notes-editor-menu-fold-all' ||
+  'notes-editor-menu-unfold-all' ||
+  'notes-editor-menu-focus' => 1,
+  'notes-editor-menu-export' ||
+  'notes-editor-menu-quicknote' ||
+  'notes-editor-menu-archive' => 2,
+  'notes-editor-menu-trash' => 3,
+  _ => 0,
+};

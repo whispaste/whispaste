@@ -97,6 +97,25 @@ void main() {
     test('scripts without word gaps get none', () {
       expect(adapt('你好', '我们', language: 'zh'), '你好');
     });
+
+    // #2139: web fields such as YouTube comments read a new line in ways the
+    // plain `\n` check missed, and the dictation got a space at the start.
+    test('a new line gets no space, however the field ends the line', () {
+      for (final lineEnd in ['\n', '\r', '\r\n', '\v', '\u2028', '\u2029']) {
+        expect(adapt(' hallo', 'Erste Zeile$lineEnd'), 'Hallo');
+      }
+      expect(adapt(' hallo', 'Erste Zeile\n\u200B'), 'Hallo');
+      expect(adapt(' hallo', '\uFEFF'), 'Hallo');
+    });
+
+    test('an embedded element in front gets no space and keeps the case', () {
+      expect(adapt(' hallo', 'Erste Zeile\uFFFC'), 'hallo');
+      expect(adapt(' Und dann', '\uFFFC'), 'Und dann');
+    });
+
+    test('a zero-width mark behind a word still gets its space', () {
+      expect(adapt('und dann', 'Wir kommen\u200B'), ' und dann');
+    });
   });
 
   test('a blank transcript stays as it is', () {

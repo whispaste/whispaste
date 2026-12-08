@@ -24,15 +24,17 @@ import '../../../services/app_commands/tray_choice_commands.dart'
 import '../../../services/app_profiles/app_profile.dart';
 import '../../../services/microphone_selection_service.dart'
     show micDefaultLabel;
+import '../../../services/paste/paste_policy.dart'
+    show resolveAfterTranscriptionAction;
 
-/// Value of the "Unverändert lassen" entry. It never reaches the stored
+/// Value of the "Wie in den Einstellungen" entry. It never reaches the stored
 /// profile: the editor writes `null` (or [AppProfileSmartMode.standard]).
 const kProfileKeepValue = 'keep';
 
 /// One entry of a profile field's dropdown.
 typedef ProfileOption = ({String value, String label});
 
-/// [options] behind the leading "Unverändert lassen" entry.
+/// [options] behind the leading "Wie in den Einstellungen" entry.
 List<ProfileOption> withKeepEntry(
   String keepLabel,
   List<ProfileOption> options,
@@ -98,6 +100,25 @@ List<ProfileOption> profileAfterTranscriptionOptions(
         label: afterTranscriptionSettingsLabel(action, l10n),
       ),
 ];
+
+/// The explanation under the after-transcription field while it is on "Wie in
+/// den Einstellungen": names the action that applies ([current], resolved as
+/// the dictation resolves it), because "as in settings" alone does not say
+/// whether the text is pasted, copied or both (maintainer 2026-12-07, #3314).
+/// Below the field, not inside the option, so the dropdown keeps its width.
+String profileAfterTranscriptionKeepLabel(
+  L10n l10n,
+  AfterTranscriptionAction current, {
+  bool autoPasteSupported = kAutoPasteSupported,
+}) => l10n.profileFollowSettingsCurrent(
+  afterTranscriptionSettingsLabel(
+    resolveAfterTranscriptionAction(
+      current,
+      autoPasteSupported: autoPasteSupported,
+    ),
+    l10n,
+  ),
+);
 
 /// Microphones: the system default, then the enumerated devices.
 List<ProfileOption> profileMicrophoneOptions({

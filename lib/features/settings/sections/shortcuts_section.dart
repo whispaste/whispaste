@@ -230,17 +230,9 @@ class _KeyboardShortcutSectionState
             // Modes of the recording hotkey: they also apply to Smart Mode.
             _HotkeyOperationRow(settings: settings),
             _DoubleTapRow(settings: settings),
-            // Extra dictation keys with a language of their own (#2055).
+            // Extra dictation keys with a language of their own (#2055):
+            // they start a recording, so they stay in this group.
             DictationKeysBlock(settings: settings),
-            _OneShotHotkeyBlock(
-              settings: settings,
-              hotkey: languageCycleHotkey,
-              rowId: 'general-hotkey-language-cycle',
-              title: l10n.settingsLanguageCycleHotkeyEnabled,
-              subtitle: l10n.settingsLanguageCycleHotkeyHint,
-              status: languageCycleHotkeyRegistrationStatusProvider,
-            ),
-            _FavoriteLanguageHotkeysBlock(settings: settings),
             _OneShotHotkeyBlock(
               settings: settings,
               hotkey: repasteHotkey,
@@ -257,6 +249,23 @@ class _KeyboardShortcutSectionState
               subtitle: l10n.settingsLearnCorrectionHotkeyHint,
               status: learnCorrectionHotkeyRegistrationStatusProvider,
             ),
+          ],
+        ),
+        settingsSectionBreak,
+        // The two shortcuts that only switch the language and never start a
+        // recording stand together under their own heading (#2752).
+        WpSettingsGroup(
+          heading: l10n.shortcutsGroupLanguage,
+          children: [
+            _OneShotHotkeyBlock(
+              settings: settings,
+              hotkey: languageCycleHotkey,
+              rowId: 'general-hotkey-language-cycle',
+              title: l10n.settingsLanguageCycleHotkeyEnabled,
+              subtitle: l10n.settingsLanguageCycleHotkeyHint,
+              status: languageCycleHotkeyRegistrationStatusProvider,
+            ),
+            _FavoriteLanguageHotkeysBlock(settings: settings),
           ],
         ),
         settingsSectionBreak,

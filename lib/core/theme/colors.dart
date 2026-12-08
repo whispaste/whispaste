@@ -105,6 +105,9 @@ abstract final class WpColors {
   static Color get textPrimary => _active.textPrimary;
   static Color get textSecondary => _active.textSecondary;
   static Color get textMuted => _active.textMuted;
+
+  /// Label of a disabled control; see [WpThemeColors.textDisabled].
+  static Color get textDisabled => _active.textDisabled;
   static Color get accent => _active.accent;
   static Color get action => _active.action;
   static Color get onAction => _active.onAction;

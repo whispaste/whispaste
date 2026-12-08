@@ -428,60 +428,78 @@ String formatHotkeyKeycap(
   isMacOS: isMacOS,
 );
 
-/// Both label flavors for [action] in one pass — the status bar's compact
-/// "After: X" form and the Settings dropdown's full descriptive form — so
-/// the two only need a single switch between them (see
-/// [afterTranscriptionStatusLabel] / [afterTranscriptionSettingsLabel]).
-({String status, String settings}) _afterTranscriptionLabels(
-  AfterTranscriptionAction action,
-  L10n l10n,
-) {
-  return switch (action) {
-    AfterTranscriptionAction.clipboard => (
-      status: l10n.statusBarAfterCopy,
-      settings: l10n.settingsAfterTranscriptionClipboard,
-    ),
-    AfterTranscriptionAction.paste => (
-      status: l10n.statusBarAfterPaste,
-      settings: l10n.settingsAfterTranscriptionPaste,
-    ),
-    AfterTranscriptionAction.clipboardAndPaste => (
-      status: l10n.statusBarAfterBoth,
-      settings: l10n.settingsAfterTranscriptionBoth,
-    ),
-    AfterTranscriptionAction.nothing => (
-      status: l10n.statusBarAfterNothing,
-      settings: l10n.settingsAfterTranscriptionNothing,
-    ),
-  };
-}
+/// The one name source of the after-transcription actions (#3314): every
+/// surface (Settings, profiles, tray, onboarding, dock, status bar) reads its
+/// label from here, so an option cannot be named twice in different words.
+///
+/// - `full`: the self-explaining name that says what happens to the text and
+///   to the clipboard ("Einfügen" vs. "Einfügen + in Zwischenablage").
+///   Used wherever a list of choices has room: the Settings dropdown, the
+///   profile editor, the tray submenu, the onboarding summary.
+/// - `dock`: the compact value of the dock selector, a fixed UI term
+///   (glossary §5.3a, maintainer decision 2026-12-07: "Nur kopieren /
+///   Einfügen / Einfügen + behalten / Nur speichern"); its overline already
+///   names the step.
+/// - `status`: the dock value with the "Danach:" prefix, for the compact dock
+///   style without overline and the tray tooltip.
+///
+/// [savesHistory] is the "Aufnahmen speichern" switch. `nothing` is only
+/// "Nur speichern" while the text really lands in the recordings; with the
+/// switch off it goes nowhere, so the short name says "Nichts tun" instead.
+typedef AfterTranscriptionLabels = ({String full, String dock, String status});
 
-/// Returns a short, localized label for the post-transcription action — the
-/// compact "After: X" form used in the status bar chip and its menu items.
+AfterTranscriptionLabels afterTranscriptionLabels(
+  AfterTranscriptionAction action,
+  L10n l10n, {
+  bool savesHistory = true,
+}) => switch (action) {
+  AfterTranscriptionAction.clipboard => (
+    full: l10n.settingsAfterTranscriptionClipboard,
+    dock: l10n.dockOutputCopy,
+    status: l10n.statusBarAfterCopy,
+  ),
+  AfterTranscriptionAction.paste => (
+    full: l10n.settingsAfterTranscriptionPaste,
+    dock: l10n.dockOutputPaste,
+    status: l10n.statusBarAfterPaste,
+  ),
+  AfterTranscriptionAction.clipboardAndPaste => (
+    full: l10n.settingsAfterTranscriptionBoth,
+    dock: l10n.dockOutputBoth,
+    status: l10n.statusBarAfterBoth,
+  ),
+  AfterTranscriptionAction.nothing when !savesHistory => (
+    full: l10n.settingsAfterTranscriptionNothing,
+    dock: l10n.dockOutputNothingUnsaved,
+    status: l10n.statusBarAfterNothingUnsaved,
+  ),
+  AfterTranscriptionAction.nothing => (
+    full: l10n.settingsAfterTranscriptionNothing,
+    dock: l10n.dockOutputNothing,
+    status: l10n.statusBarAfterNothing,
+  ),
+};
+
+/// The compact "Danach: X" form, see [afterTranscriptionLabels].
 String afterTranscriptionStatusLabel(
   AfterTranscriptionAction action,
-  L10n l10n,
-) => _afterTranscriptionLabels(action, l10n).status;
+  L10n l10n, {
+  bool savesHistory = true,
+}) => afterTranscriptionLabels(action, l10n, savesHistory: savesHistory).status;
 
-/// Returns the full, localized label for the post-transcription action — the
-/// descriptive form used in the Settings dropdown (e.g. "Auto-Paste at
-/// Cursor" rather than the status bar's short "After: Paste").
+/// The full, self-explaining name, see [afterTranscriptionLabels].
 String afterTranscriptionSettingsLabel(
   AfterTranscriptionAction action,
   L10n l10n,
-) => _afterTranscriptionLabels(action, l10n).settings;
+) => afterTranscriptionLabels(action, l10n).full;
 
-/// The bare action for the dock's output selector, without the "After:" or
-/// "Danach:" prefix: the overline already names the step.
+/// The bare dock value without the "Danach:" prefix, see
+/// [afterTranscriptionLabels].
 String afterTranscriptionDockLabel(
   AfterTranscriptionAction action,
-  L10n l10n,
-) => switch (action) {
-  AfterTranscriptionAction.clipboard => l10n.dockOutputCopy,
-  AfterTranscriptionAction.paste => l10n.dockOutputPaste,
-  AfterTranscriptionAction.clipboardAndPaste => l10n.dockOutputBoth,
-  AfterTranscriptionAction.nothing => l10n.dockOutputNothing,
-};
+  L10n l10n, {
+  bool savesHistory = true,
+}) => afterTranscriptionLabels(action, l10n, savesHistory: savesHistory).dock;
 
 /// Name of the right Command, Windows or Super key on this platform. Each
 /// system calls it something else, so the label names only that key (PAR-054).

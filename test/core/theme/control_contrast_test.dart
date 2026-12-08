@@ -2,11 +2,14 @@
 // the dark and Marine modes (UX-008): the off state of a switch is a UI
 // component boundary (3:1 against its surface), and helper text is text
 // (4.5:1). Checked per mode against the theme that the app actually builds.
+// The label of a disabled button (#3316) keeps 3:1 on the disabled fill, the
+// one exemption from 4.5:1.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:whispaste/core/theme/generated/wp_tokens.g.dart';
 import 'package:whispaste/core/theme/theme.dart';
 import 'package:whispaste/core/theme/theme_colors.dart';
 
@@ -60,6 +63,18 @@ void main() {
       for (final ground in [c.surface, c.background, c.surfaceElevated]) {
         final text = _over(c.textMuted, ground);
         expect(_ratio(text, ground), greaterThanOrEqualTo(4.5), reason: mode);
+      }
+    });
+
+    test('$mode: disabled label keeps 3:1 on the disabled fill', () {
+      // Light content mirrors the `text-disabled` token; the dark working
+      // area lifts the stage token's alpha for its lighter fill.
+      if (c.brightness == Brightness.light) {
+        expect(c.textDisabled, wpJournalPalette.textDisabled, reason: mode);
+      }
+      for (final ground in [c.surfaceVariant, c.surface]) {
+        final text = _over(c.textDisabled, ground);
+        expect(_ratio(text, ground), greaterThanOrEqualTo(3.0), reason: mode);
       }
     });
   }

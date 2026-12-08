@@ -166,7 +166,7 @@ void main() {
   });
 
   group('fields', () {
-    testWidgets('"Unverändert lassen" is saved as null, not as a value', (
+    testWidgets('"Wie in den Einstellungen" is saved as null, not as a value', (
       tester,
     ) async {
       final l10n = await _en();
@@ -174,7 +174,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('profile-detail-model')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.profileKeepUnchanged).last);
+      await tester.tap(find.text(l10n.profileFollowSettings).last);
       await tester.pumpAndSettle();
 
       expect(fake.saves.last.modelId, isNull);

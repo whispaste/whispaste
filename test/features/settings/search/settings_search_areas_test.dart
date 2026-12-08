@@ -296,6 +296,21 @@ final List<_RowState> _states = [
     ],
   ),
   _RowState(
+    name: 'engine without a prompt (the term similarity switch shows)',
+    area: SettingsArea.textInsert,
+    rowIds: const {'text-term-similarity'},
+    overrides: () => [
+      _settingsWith(
+        (s) => s.copyWithSections(
+          stt: s.stt.copyWith(
+            provider: SttProviderType.onDevice.value,
+            engine: OnDeviceEngine.system.value,
+          ),
+        ),
+      ),
+    ],
+  ),
+  _RowState(
     name: 'on-device Whisper with CUDA pack offered',
     area: SettingsArea.speech,
     rowIds: const {'speech-cuda-pack'},
@@ -389,7 +404,12 @@ final List<_RowState> _states = [
   _RowState(
     name: 'Linux with Auto-Paste',
     area: SettingsArea.textInsert,
-    rowIds: const {'text-linux-always-shift-paste'},
+    rowIds: const {
+      'text-linux-always-shift-paste',
+      // Shown only where they can act (#3314): with "Einfügen".
+      'text-paste-clipboard-after',
+      'text-paste-clipboard-without-receipt',
+    },
     overrides: () => [
       linuxPasteShortcutRowShownProvider.overrideWith((ref) => true),
       pasteCapabilityNotifierProvider.overrideWith(_ReadyPaste.new),

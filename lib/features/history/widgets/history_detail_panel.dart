@@ -1702,6 +1702,30 @@ class _DetailOverflowMenu extends ConsumerWidget {
               label: l10n.historyDuplicate,
             ),
           ),
+        // Groups with dividers (#3313, internal-notes §5.10a): copy and pass
+        // on, make the text anew, organise, the rule for the target app,
+        // deleting last.
+        PopupMenuItem(
+          key: const ValueKey('history-detail-menu-export'),
+          value: 'export',
+          child: WpMenuRow(
+            icon: LucideIcons.download,
+            label: l10n.historyExportAction,
+          ),
+        ),
+        if (!isTrashView) const PopupMenuDivider(),
+        if (!isTrashView)
+          PopupMenuItem(
+            key: const ValueKey('history-detail-menu-retranscribe'),
+            value: 'retranscribe',
+            enabled: hasAudio,
+            child: WpMenuRow(
+              icon: LucideIcons.refreshCw,
+              label: hasAudio
+                  ? l10n.historyRetranscribe
+                  : l10n.historyRetranscribeNoAudio,
+            ),
+          ),
         if (onApplyPreset != null) ...[
           const PopupMenuDivider(),
           PopupMenuItem(
@@ -1741,18 +1765,7 @@ class _DetailOverflowMenu extends ConsumerWidget {
             ),
           ),
         ],
-        if (!isTrashView)
-          PopupMenuItem(
-            key: const ValueKey('history-detail-menu-retranscribe'),
-            value: 'retranscribe',
-            enabled: hasAudio,
-            child: WpMenuRow(
-              icon: LucideIcons.refreshCw,
-              label: hasAudio
-                  ? l10n.historyRetranscribe
-                  : l10n.historyRetranscribeNoAudio,
-            ),
-          ),
+        if (onManageTags != null || !isTrashView) const PopupMenuDivider(),
         if (onManageTags != null)
           PopupMenuItem(
             key: const ValueKey('history-detail-manage-tags'),
@@ -1763,23 +1776,6 @@ class _DetailOverflowMenu extends ConsumerWidget {
                 icon: LucideIcons.tags,
                 label: l10n.historyManageTags,
               ),
-            ),
-          ),
-        PopupMenuItem(
-          key: const ValueKey('history-detail-menu-export'),
-          value: 'export',
-          child: WpMenuRow(
-            icon: LucideIcons.download,
-            label: l10n.historyExportAction,
-          ),
-        ),
-        if (offerAutoPasteOff)
-          PopupMenuItem(
-            key: const ValueKey('history-detail-menu-auto-paste-off'),
-            value: 'auto_paste_off',
-            child: WpMenuRow(
-              icon: LucideIcons.ban,
-              label: l10n.historyAutoPasteOffForApp,
             ),
           ),
         if (!isTrashView)
@@ -1794,6 +1790,17 @@ class _DetailOverflowMenu extends ConsumerWidget {
                   : l10n.historyArchive,
             ),
           ),
+        if (offerAutoPasteOff) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            key: const ValueKey('history-detail-menu-auto-paste-off'),
+            value: 'auto_paste_off',
+            child: WpMenuRow(
+              icon: LucideIcons.ban,
+              label: l10n.historyAutoPasteOffForApp,
+            ),
+          ),
+        ],
         // Destructive entry is set apart by a divider so it is never read as
         // one more equal-weight sibling of Archivieren (UX-012). Deleting is
         // a soft delete with an undo toast outside the trash view.

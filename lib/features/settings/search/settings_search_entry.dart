@@ -210,6 +210,9 @@ const Map<String, String> kSettingsRowFallbacks = {
   'speech-custom-endpoint-key': 'speech-provider',
   'speech-custom-endpoint-model': 'speech-provider',
   'speech-custom-endpoint-test': 'speech-provider',
+  'text-paste-clipboard-without-receipt': 'text-paste-clipboard-after',
+  // Shown only where it can act (#3314): else the jump lands on the action.
+  'text-paste-clipboard-after': 'text-after-dictation-action',
 };
 
 /// The row a jump to [rowId] lands on: [rowId] itself when [isShown], else
@@ -964,6 +967,8 @@ final List<SettingsSearchEntry> kSettingsSearchTable = [
     cardKey: null,
     titleOf: (l10n) => l10n.settingsLanguageCycleHotkeyEnabled,
     keywords: [
+      'keine Aufnahme',
+      'no recording',
       'Sprache',
       'Favorit',
       'Favoriten',
@@ -982,6 +987,8 @@ final List<SettingsSearchEntry> kSettingsSearchTable = [
     cardKey: null,
     titleOf: (l10n) => l10n.settingsFavoriteLanguageHotkeysTitle,
     keywords: [
+      'keine Aufnahme',
+      'no recording',
       'Sprache',
       'Favorit',
       'Favoriten',
@@ -1001,6 +1008,10 @@ final List<SettingsSearchEntry> kSettingsSearchTable = [
     cardKey: null,
     titleOf: (l10n) => l10n.settingsDictationKeysTitle,
     keywords: [
+      'Aufnahme starten',
+      'feste Sprache',
+      'record',
+      'start recording',
       'Diktiertaste',
       'Sprache',
       'zweite Taste',
@@ -1679,6 +1690,72 @@ final List<SettingsSearchEntry> kSettingsSearchTable = [
       'question',
       'mark',
       'colon',
+    ],
+  ),
+  // The Wörterbuch card of "Text & Einfügen" (#3313): the switches that
+  // were checkable rows of the dictionary's "⋯" menu.
+  SettingsSearchEntry(
+    rowId: 'text-replacements-enabled',
+    area: SettingsRowArea.textInsert,
+    labelKey: 'replacementsToggleLabel',
+    cardKey: null,
+    titleOf: (l10n) => l10n.replacementsToggleLabel,
+    keywords: [
+      'Wörterbuch',
+      'Ersetzungen',
+      'Textersetzung',
+      'dictionary',
+      'replacements',
+      'text replacement',
+    ],
+  ),
+  SettingsSearchEntry(
+    rowId: 'text-replacements-cascade',
+    area: SettingsRowArea.textInsert,
+    labelKey: 'replacementsCascadeToggleLabel',
+    cardKey: null,
+    titleOf: (l10n) => l10n.replacementsCascadeToggleLabel,
+    keywords: [
+      'Kaskade',
+      'Reihenfolge',
+      'nacheinander',
+      'cascade',
+      'chain',
+      'order',
+    ],
+  ),
+  SettingsSearchEntry(
+    rowId: 'text-term-similarity',
+    area: SettingsRowArea.textInsert,
+    labelKey: 'dictionaryTermsSimilarityLabel',
+    cardKey: null,
+    titleOf: (l10n) => l10n.dictionaryTermsSimilarityLabel,
+    keywords: [
+      'Begriffe',
+      'ähnlich',
+      'Schreibweise',
+      'Tippfehler',
+      'terms',
+      'similar',
+      'spelling',
+      'typo',
+    ],
+  ),
+  SettingsSearchEntry(
+    rowId: 'text-correction-learning',
+    area: SettingsRowArea.textInsert,
+    labelKey: 'correctionLearningToggleLabel',
+    cardKey: null,
+    titleOf: (l10n) => l10n.correctionLearningToggleLabel,
+    keywords: [
+      'Korrekturen',
+      'lernen',
+      'Lernprotokoll',
+      'Vorschläge',
+      'corrections',
+      'learn',
+      'learning log',
+      'suggestions',
     ],
   ),
   SettingsSearchEntry(

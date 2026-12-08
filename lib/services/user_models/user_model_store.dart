@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/logging/app_logger.dart';
+import '../model_file_removal.dart';
 import '../path_service.dart' show userModelsDir;
 import 'user_model.dart';
 
@@ -167,7 +168,15 @@ class UserModelStore {
   void deleteModelFiles(String id) {
     final dir = Directory(modelDir(id));
     try {
-      if (dir.existsSync()) dir.deleteSync(recursive: true);
+      if (dir.existsSync()) {
+        // By id: the file names inside are the user's own (#3331).
+        logModelFileRemoval(
+          dir.path,
+          ModelFileRemovalReason.userDeleted,
+          label: 'imported model $id',
+        );
+        dir.deleteSync(recursive: true);
+      }
     } on FileSystemException catch (e) {
       _log.warning('Could not delete the files of $id: $e');
     }

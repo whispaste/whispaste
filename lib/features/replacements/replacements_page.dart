@@ -418,6 +418,7 @@ class ReplacementsPage extends ConsumerStatefulWidget {
   const ReplacementsPage({
     super.key,
     this.leadingMenuActions = const [],
+    this.trailingMenuActions = const [],
     this.dictionaryBuilder,
     this.query = '',
   });
@@ -435,6 +436,10 @@ class ReplacementsPage extends ConsumerStatefulWidget {
 
   /// Actions the parent adds in front of this page's own overflow entries.
   final List<WpListMenuAction> leadingMenuActions;
+
+  /// Actions the parent adds after this page's own overflow entries; the
+  /// first of them usually starts a new group (`dividerBefore`).
+  final List<WpListMenuAction> trailingMenuActions;
 
   @override
   ConsumerState<ReplacementsPage> createState() => _ReplacementsPageState();
@@ -639,8 +644,9 @@ class _ReplacementsPageState extends ConsumerState<ReplacementsPage>
                 WpSpacing.xl,
                 WpSpacing.xs,
               ),
-              // Live region: the banner appears after a tap elsewhere (the
-              // menu toggle), so screen readers must hear the state change.
+              // Live region: the banner appears after a change elsewhere (the
+              // switch in Settings), so screen readers must hear the state
+              // change.
               child: Semantics(
                 liveRegion: true,
                 child: WpBanner(
@@ -725,14 +731,16 @@ class _ReplacementsPageState extends ConsumerState<ReplacementsPage>
       dimContent: !enabled,
       menuKey: const ValueKey('replacements-more'),
       menuTooltip: l10n.dockOverflow,
+      // Actions only (#3313): the switches "Ersetzungen aktivieren" and
+      // "Ersetzungen aufeinander aufbauen" live in Settings → Text &
+      // Einfügen → Wörterbuch; the explanations live in the manual. A hint
+      // line only says why an entry is unavailable right now.
       menuActions: [
         ...widget.leadingMenuActions,
         WpListMenuAction(
           itemKey: const ValueKey('replacements-import-folder'),
           label: l10n.replacementsImportFromFolder,
-          hint: _importing
-              ? l10n.replacementsImportScanning
-              : l10n.replacementsImportHint,
+          hint: _importing ? l10n.replacementsImportScanning : null,
           icon: LucideIcons.folderInput,
           enabled: !_importing,
           onSelected: _importFromFolder,
@@ -740,30 +748,10 @@ class _ReplacementsPageState extends ConsumerState<ReplacementsPage>
         WpListMenuAction(
           itemKey: const ValueKey('replacements-symbol-pack'),
           label: l10n.replacementsSymbolPackAction,
-          hint: l10n.replacementsSymbolPackHint,
           icon: LucideIcons.hash,
           onSelected: _addSymbolPack,
         ),
-        WpListMenuAction(
-          itemKey: const ValueKey('replacements-toggle'),
-          label: l10n.replacementsToggleLabel,
-          icon: LucideIcons.replace,
-          hint: enabled
-              ? l10n.replacementsToggleEnabled
-              : l10n.replacementsToggleDisabled,
-          checked: enabled,
-          onSelected: () => _setEnabled(!enabled),
-        ),
-        WpListMenuAction(
-          itemKey: const ValueKey('replacements-cascade-toggle'),
-          label: l10n.replacementsCascadeToggleLabel,
-          icon: LucideIcons.layers,
-          hint: cascade
-              ? l10n.replacementsCascadeOnHint
-              : l10n.replacementsCascadeOffHint,
-          checked: cascade,
-          onSelected: () => _setCascade(!cascade),
-        ),
+        ...widget.trailingMenuActions,
       ],
       onItemActivate: (r) => _showAddEditDialog(existing: r),
       onItemDelete: _confirmDelete,
@@ -869,14 +857,6 @@ class _ReplacementsPageState extends ConsumerState<ReplacementsPage>
   void _setEnabled(bool value) => ref
       .read(settingsProvider.notifier)
       .updateSettings((s) => s.copyWith(textReplacementsEnabled: value));
-
-  void _setCascade(bool value) => ref
-      .read(settingsProvider.notifier)
-      .updateSettings(
-        (s) => s.copyWithSections(
-          behavior: s.behavior.copyWith(replacementsCascade: value),
-        ),
-      );
 
   // ── Add / Edit dialog ────────────────────────────────────────────────
 
@@ -1005,8 +985,14 @@ class _ReplacementsPageState extends ConsumerState<ReplacementsPage>
 
       final selected = await Navigator.of(context).push<List<String>>(
         MaterialPageRoute(
-          builder: (_) =>
-              VocabularyImportReviewPage(candidates: scanResult.candidates),
+          // What the scan does and that nothing leaves the device is said
+          // here, on the page that shows its result, not in the menu (#3313).
+          builder: (_) => VocabularyImportReviewPage(
+            candidates: scanResult.candidates,
+            subtitleBuilder: (count) =>
+                '${l10n.replacementsImportReviewSubtitle(count)} '
+                '${l10n.replacementsImportHint}',
+          ),
         ),
       );
       if (selected == null || selected.isEmpty || !mounted) return;

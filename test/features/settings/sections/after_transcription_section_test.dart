@@ -237,7 +237,7 @@ void main() {
       await tester.tap(find.byType(DropdownButton<String>).first);
       await tester.pumpAndSettle();
 
-      // "Auto-Paste at Cursor" = settingsAfterTranscriptionPaste
+      // "Paste" = settingsAfterTranscriptionPaste
       await tester.tap(find.text(l10n.settingsAfterTranscriptionPaste).last);
       await tester.pumpAndSettle();
 

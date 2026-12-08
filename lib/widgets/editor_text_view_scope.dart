@@ -284,6 +284,8 @@ List<WpListMenuAction> editorTextViewMenuActions(BuildContext context) {
         label: lengthLabel(length),
         icon: LucideIcons.wrapText,
         checked: view.lineLength == length,
+        // Size, line length and spacing are three groups (#3313).
+        dividerBefore: length == EditorLineLength.values.first,
         onSelected: () => choose(view.copyWith(lineLength: length)),
       ),
     for (final spacing in EditorLineSpacing.values)
@@ -292,6 +294,7 @@ List<WpListMenuAction> editorTextViewMenuActions(BuildContext context) {
         label: spacingLabel(spacing),
         icon: LucideIcons.listCollapse,
         checked: view.lineSpacing == spacing,
+        dividerBefore: spacing == EditorLineSpacing.values.first,
         onSelected: () => choose(view.copyWith(lineSpacing: spacing)),
       ),
   ];

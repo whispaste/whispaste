@@ -19,6 +19,7 @@ import 'download_allowlist.dart';
 import 'download_fragment_guard.dart';
 import 'download_tls_failure.dart';
 import 'file_verification_service.dart';
+import 'model_file_removal.dart';
 import 'tmp_reaper.dart';
 
 final _log = AppLogger('HttpModelFetcher');
@@ -295,6 +296,7 @@ class HttpModelFetcher {
     return withDestinationLock(destPath, () async {
       final dest = File(destPath);
       if (dest.existsSync()) {
+        var reason = ModelFileRemovalReason.sizeMismatch;
         if (dest.lengthSync() == expectedSize) {
           onVerifying?.call();
           final existing = await verifier.verifyStamped(dest, expectedSha256);
@@ -303,7 +305,17 @@ class HttpModelFetcher {
             _log.info('${p.basename(destPath)} is already in place');
             return null;
           }
+          if (existing is VerificationIoError) {
+            // Unreadable is no proof of a bad file: never delete a model
+            // with the right size for that (#3331); report storage.
+            final error = existing.error;
+            throw error is FileSystemException
+                ? error
+                : FileSystemException('$error', destPath);
+          }
+          reason = ModelFileRemovalReason.checksumMismatch;
         }
+        logModelFileRemoval(destPath, reason);
         await _deleteQuietly(dest);
       }
 
@@ -721,6 +733,7 @@ class HttpModelFetcher {
   /// Atomic rename of the finished fragment onto [destPath].
   Future<void> _promote(File tmpFile, String destPath) async {
     if (File(destPath).existsSync()) {
+      logModelFileRemoval(destPath, ModelFileRemovalReason.replacedByDownload);
       await File(destPath).delete();
     }
     await tmpFile.rename(destPath);

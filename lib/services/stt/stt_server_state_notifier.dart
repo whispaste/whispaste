@@ -68,6 +68,7 @@ import 'whisper/cuda_ab.dart';
 import 'whisper/cuda_pack.dart';
 import 'whisper/gpu_load_crash_guard.dart';
 import '../gpu_probe_process.dart';
+import '../model_file_removal.dart';
 import 'whisper/gpu_probe.dart';
 import 'whisper/vram_gate.dart';
 import 'whisper/whisper_engine.dart';
@@ -2921,6 +2922,7 @@ class SttServerStateNotifier extends Notifier<SttStatus> {
     // Awaited: the re-download below checks for the file and must not see
     // it while this delete is still pending (Windows run10 race).
     try {
+      logModelFileRemoval(modelFile.path, ModelFileRemovalReason.damaged);
       await modelFile.delete();
     } on FileSystemException catch (e) {
       _log.warning('Failed to delete corrupt model file: $e');

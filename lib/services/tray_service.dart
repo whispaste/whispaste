@@ -19,7 +19,11 @@ import 'package:window_manager/window_manager.dart';
 import '../core/config/build_config.dart' show kAutoPasteSupported;
 import '../core/config/settings_enums.dart' show OnDeviceEngine, OverlayMode;
 import '../core/config/settings_labels.dart'
-    show afterTranscriptionStatusLabel, formatHotkeyShortcut, modifierOnlyLabel;
+    show
+        afterTranscriptionSettingsLabel,
+        afterTranscriptionStatusLabel,
+        formatHotkeyShortcut,
+        modifierOnlyLabel;
 import '../core/config/settings_provider.dart';
 import '../core/config/selectable_speech_models.dart';
 import '../core/config/stt_choice.dart';
@@ -965,6 +969,7 @@ class TrayService extends Notifier<void> implements TrayListener {
     final output = afterTranscriptionStatusLabel(
       resolveAfterTranscriptionAction(settings.afterTranscriptionAction),
       l,
+      savesHistory: settings.history.saveHistory,
     );
     // While a dictation runs, its state leads the tooltip (#137).
     final state = trayIconStateFor(_lastRecording.phase);
@@ -1223,7 +1228,9 @@ List<AppCommand> trayCommandTree(
               current: resolveAfterTranscriptionAction(
                 settings.afterTranscriptionAction,
               ),
-              labelFor: (a) => afterTranscriptionStatusLabel(a, l),
+              // The submenu already names the step, and the menu has room:
+              // the full names keep paste and paste-and-keep apart (#3314).
+              labelFor: (a) => afterTranscriptionSettingsLabel(a, l),
               autoPasteSupported: kAutoPasteSupported,
             ),
       actionNeeded: actionNeeded,

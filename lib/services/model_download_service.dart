@@ -31,6 +31,7 @@ import 'free_disk_space.dart';
 import '../core/utils/sharing_violation_retry.dart';
 import 'hardware_info_service.dart' as hw;
 import 'http_model_fetcher.dart';
+import 'model_file_removal.dart';
 import 'model_install_check.dart';
 import 'path_service.dart';
 import 'download_tls_failure.dart';
@@ -397,8 +398,12 @@ Future<ModelDownloadState> _scanExistingModelsAsync(
   }
   if (await dir.exists()) {
     for (final model in sttModels) {
-      if (await fileExists(p.join(dir.path, model.filename))) {
+      final path = p.join(dir.path, model.filename);
+      if (await fileExists(path)) {
         downloaded.add(model.id);
+      } else {
+        // Verified once, gone now: say so once (#3331).
+        await noteVanishedModelFile(path);
       }
     }
   }
@@ -683,6 +688,7 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
 
     final file = File(p.join(sttDir(), model.filename));
     if (file.existsSync()) {
+      logModelFileRemoval(file.path, ModelFileRemovalReason.userDeleted);
       final delete = deleteFileOverride ?? (File f) => f.delete();
       try {
         await retryOnSharingViolation(
@@ -708,6 +714,11 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
         );
         return;
       }
+    }
+    // Stamp, lock and fragment go with the model (#3331); the lock only
+    // while this model is not downloading.
+    if (!(state.isBusy && state.activeModelId == modelId)) {
+      await removeModelCompanions(file.path);
     }
     state = state.copyWith(
       downloadedModels: {...state.downloadedModels}..remove(modelId),

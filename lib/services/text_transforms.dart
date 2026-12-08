@@ -43,7 +43,7 @@ final _ambiguousPunctuation = RegExp(r'[.,](?!\d)|(?<!\d)[.,]');
 String stripPunctuation(String text) {
   return text
       .splitMapJoin(
-        _writtenFormSpan,
+        writtenFormSpan,
         onMatch: (match) => match[0]!,
         onNonMatch: (plain) => plain
             .replaceAll(_alwaysStrip, '')
@@ -59,7 +59,7 @@ String stripPunctuation(String text) {
 /// "10:30" into "1030" or "john@gmail.com" into "john@gmailcom". A span never
 /// ends in sentence punctuation, so "beispiel.de." keeps its host and the
 /// period is still stripped.
-final _writtenFormSpan = RegExp(
+final writtenFormSpan = RegExp(
   r'\S*@\S*[^\s.,;:!?]'
   r'|(?:https?://|www\.)\S*[^\s.,;:!?]'
   r'|[\p{L}\p{N}-]+\.(?:com|de|org|net|eu|io|ch|at|co|info|dev|uk)(?![\p{L}\p{N}])(?:\S*[^\s.,;:!?])?'

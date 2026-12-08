@@ -6,6 +6,11 @@
 library;
 
 const Map<String, String> kSettingsCoverageLabelKeys = {
+  // Wörterbuch card of "Text & Einfügen" (#3313)
+  'replacementsToggleLabel': 'dictionary',
+  'replacementsCascadeToggleLabel': 'dictionary',
+  'dictionaryTermsSimilarityLabel': 'dictionary',
+  'correctionLearningToggleLabel': 'dictionary',
   // Interface
   'settingsAppLanguage': 'interface',
   'settingsCloseToTray': 'interface',

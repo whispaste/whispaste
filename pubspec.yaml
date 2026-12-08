@@ -1,7 +1,7 @@
 name: whispaste
 description: "Cross-platform dictation — hotkey, speak, paste anywhere."
 publish_to: 'none'
-version: 1.5.6+56
+version: 1.5.7+57
 
 environment:
   sdk: ^3.12.0
@@ -303,7 +303,7 @@ msix_config:
   publisher_display_name: silvio_lindstedt
   identity_name: 12342SilvioLindstedt.WhisPaste
   publisher: CN=F08EEF05-5870-4208-B156-E597A1AB80B0
-  msix_version: 1.5.6.0
+  msix_version: 1.5.7.0
   store: true
   logo_path: assets/icons/app_icon.png
   # contacts: names from the Windows contacts for the dictionary (#2038),

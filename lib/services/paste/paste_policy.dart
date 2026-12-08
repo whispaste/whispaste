@@ -1,5 +1,6 @@
 import '../../core/config/build_config.dart';
 import '../../core/config/settings_enums.dart';
+import '../../core/config/settings_provider.dart' show AppSettings;
 import '../../core/onboarding/onboarding_surface.dart';
 import 'paster.dart' show PasteCapabilityStatus;
 
@@ -166,4 +167,38 @@ bool shouldOfferPasteSetupHint({
       !alreadyShown &&
       !offHintDismissed &&
       action == AfterTranscriptionAction.clipboard;
+}
+
+/// Whether "Zwischenablage nach dem Einfügen" (restore the previous clipboard
+/// or keep the text) can change anything for this user (#3314), so Settings
+/// shows the row only then and folds it away otherwise; the stored value
+/// stays untouched.
+///
+/// The dictation honours it only with "Einfügen" (`paste`), set globally or
+/// by a profile: "Einfügen + behalten" copies before pasting, so the paster
+/// "restores" the dictation itself, and the other two actions never paste.
+/// Every other paste WhisPaste performs reads the same value, so a switched
+/// on paste feature keeps the row as well: the repaste hotkey, the snippet
+/// picker hotkey, the selection-edit hotkey and the side panel.
+bool clipboardAfterPasteApplies(
+  AppSettings settings, {
+  Iterable<String?> profileActions = const [],
+  bool autoPasteSupported = kAutoPasteSupported,
+}) {
+  bool pastes(AfterTranscriptionAction action) =>
+      resolveAfterTranscriptionAction(
+        action,
+        autoPasteSupported: autoPasteSupported,
+      ) ==
+      AfterTranscriptionAction.paste;
+  if (pastes(settings.afterTranscriptionAction)) return true;
+  for (final value in profileActions) {
+    if (value != null && pastes(AfterTranscriptionAction.fromValue(value))) {
+      return true;
+    }
+  }
+  return settings.behavior.repasteHotkeyEnabled ||
+      settings.snippetPickerHotkey.snippetPickerHotkeyEnabled ||
+      settings.selectionEditHotkey.selectionEditHotkeyEnabled ||
+      settings.interface_.sidePanelEnabled;
 }

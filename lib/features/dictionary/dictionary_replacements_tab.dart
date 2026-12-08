@@ -7,7 +7,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/config/settings_provider.dart';
 import '../../core/l10n/generated/app_localizations.dart';
-import '../../core/l10n/ltr_isolate.dart';
 import '../../core/theme/tokens.dart';
 import '../../services/replacements/text_replacement_matcher.dart';
 import '../../widgets/dialog.dart';
@@ -39,33 +38,38 @@ class DictionaryReplacementsTab extends ConsumerWidget {
     return ReplacementsPage(
       dictionaryBuilder: dictionaryBuilder,
       query: query,
+      // Import group first, then export, then the tool (#3313). The CSV
+      // format is described where it matters: in the manual and in the
+      // notice when a file does not fit, not in the menu.
       leadingMenuActions: [
-        WpListMenuAction(
-          itemKey: const ValueKey('dictionary-test-open'),
-          label: l10n.dictionaryTestTitle,
-          hint: l10n.dictionaryTestInputHint,
-          icon: LucideIcons.flaskConical,
-          onSelected: () => _openTestDialog(context),
-        ),
         WpListMenuAction(
           itemKey: const ValueKey('dictionary-csv-import'),
           label: dictionaryBuilder == null
               ? l10n.dictionaryCsvImport
               : '${l10n.dictionaryTabReplacements}: ${l10n.dictionaryCsvImport}',
-          hint: l10n.dictionaryCsvHint(ltrIsolate('|')),
           icon: LucideIcons.fileUp,
           onSelected: () => importReplacementsCsv(context, ref),
         ),
+      ],
+      trailingMenuActions: [
         WpListMenuAction(
           itemKey: const ValueKey('dictionary-csv-export'),
           label: dictionaryBuilder == null
               ? l10n.dictionaryCsvExport
               : '${l10n.dictionaryTabReplacements}: ${l10n.dictionaryCsvExport}',
           icon: LucideIcons.fileDown,
+          dividerBefore: true,
           // A disabled row says why: the empty list is the reason.
           hint: items.isEmpty ? l10n.dictionaryCsvExportEmpty : null,
           enabled: items.isNotEmpty,
           onSelected: () => exportReplacementsCsv(context, items),
+        ),
+        WpListMenuAction(
+          itemKey: const ValueKey('dictionary-test-open'),
+          label: l10n.dictionaryTestTitle,
+          icon: LucideIcons.flaskConical,
+          dividerBefore: true,
+          onSelected: () => _openTestDialog(context),
         ),
       ],
     );

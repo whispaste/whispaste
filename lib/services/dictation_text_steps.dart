@@ -1,6 +1,7 @@
 import '../core/config/settings_provider.dart';
 import 'dictionary/term_hint_effect.dart';
 import 'dictionary/term_similarity.dart';
+import 'english_pronoun_i.dart';
 import 'itn/itn_pipeline.dart';
 import 'text_transforms.dart' as transforms;
 import 'voice_line_breaks.dart';
@@ -14,7 +15,8 @@ typedef ReplacementsApplier =
 
 /// The text steps that turn a whitespace-cleaned transcript into the text a
 /// dictation saves to history, before Smart Mode: filler words, spoken
-/// punctuation, spoken line breaks, written forms, dictionary replacements,
+/// punctuation, spoken line breaks, written forms, the English pronoun "I"
+/// (#2753), dictionary replacements,
 /// in that order.
 ///
 /// The live pipeline and the recovery of a parked raw transcript both run
@@ -108,6 +110,9 @@ class DictationTextSteps {
   /// user's own replacement always has the last word, and a trigger
   /// interrupted by a filler word still fires and Smart Mode sees the
   /// corrected terms.
+  ///
+  /// The English pronoun "I" comes last before the replacements, so a user's
+  /// own rule can still change it.
   Future<String> apply(
     String cleaned, {
     required String languageCode,
@@ -131,6 +136,9 @@ class DictationTextSteps {
         enabled: writtenForms,
       );
     }
+    // Always on, before the replacements, so a user rule has the last word
+    // (#2753).
+    text = capitalizeEnglishPronounI(text, languageCode: languageCode);
     if (textReplacements) {
       text = await applyReplacements(text, cascade: replacementsCascade);
     }

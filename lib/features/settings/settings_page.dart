@@ -34,6 +34,7 @@ import 'sections/recording_sections.dart';
 import 'sections/settings_portability_section.dart';
 import 'sections/shortcuts_section.dart';
 import 'sections/stt_section.dart';
+import 'sections/dictionary_settings_section.dart';
 import 'sections/text_processing_section.dart';
 import 'sections/updates_section.dart';
 import 'search/settings_search_provider.dart';
@@ -91,6 +92,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     'audio': GlobalKey(),
     'afterTranscription': GlobalKey(),
     'textProcessing': GlobalKey(),
+    'dictionary': GlobalKey(),
     'overlay': GlobalKey(),
     'floatingButton': GlobalKey(),
     'hotkey': GlobalKey(),
@@ -294,6 +296,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           AfterTranscriptionSection(key: _sectionKeys['afterTranscription']),
       'textProcessing': () =>
           TextProcessingSection(key: _sectionKeys['textProcessing']),
+      'dictionary': () =>
+          DictionarySettingsSection(key: _sectionKeys['dictionary']),
       'overlay': () => OverlaySection(key: _sectionKeys['overlay']),
       'floatingButton': () =>
           FloatingButtonSection(key: _sectionKeys['floatingButton']),

@@ -318,7 +318,9 @@ bool overviewTipsEligible({
 /// 1.5.5: five own entries, picked from the CHANGELOG for the release.
 /// 1.5.6: no own entries, a Linux hotfix; shows the 1.5.5 entries, so a card
 /// closed in 1.5.5 stays closed (see [whatsNewKey]).
-const kWhatsNewReviewedVersion = '1.5.6';
+/// 1.5.7: no own entries, a hotfix for three dictation details from GitHub
+/// feedback; shows the 1.5.5 entries like 1.5.6.
+const kWhatsNewReviewedVersion = '1.5.7';
 
 /// One highlight of a version: a title, one sentence, and the place its
 /// "Try it" action leads to (a nav page id, `settings:<row>` or

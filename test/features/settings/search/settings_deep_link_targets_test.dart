@@ -137,7 +137,11 @@ void main() {
         id = kSettingsRowFallbacks[id];
       }
       // The last row of a chain shows in every configuration of its area.
-      expect(seen.last, 'speech-provider', reason: start);
+      expect(
+        seen.last,
+        isIn(const {'speech-provider', 'text-after-dictation-action'}),
+        reason: start,
+      );
     }
   });
 

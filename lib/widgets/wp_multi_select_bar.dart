@@ -568,7 +568,13 @@ class _HistoryMultiSelectMoreButton extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: WpRadius.borderSm),
       onSelected: (onTap) => onTap(),
       itemBuilder: (_) => [
-        for (final action in actions)
+        // Groups with dividers (#3313, internal-notes §5.10a); deleting always
+        // last, apart from the rest.
+        for (final (index, action) in actions.indexed) ...[
+          if (index > 0 &&
+              _overflowGroupOf(action.id) !=
+                  _overflowGroupOf(actions[index - 1].id))
+            const PopupMenuDivider(),
           PopupMenuItem<VoidCallback>(
             key: action.key ?? ValueKey('$idPrefix-more-${action.id}'),
             value: action.onTap,
@@ -602,10 +608,22 @@ class _HistoryMultiSelectMoreButton extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }
 }
+
+/// Group of an overflow entry: 0 selection, 1 copy and pass on, 2 organise,
+/// 3 restore or archive, 4 delete.
+int _overflowGroupOf(String id) => switch (id) {
+  'select-all' => 0,
+  'merge' || 'copy' || 'markdown' || 'export' => 1,
+  'tag' || 'move' || 'favourite' => 2,
+  'restore' || 'archive' => 3,
+  'delete' => 4,
+  _ => 1,
+};
 
 // ---------------------------------------------------------------------------
 // Multi-select action button

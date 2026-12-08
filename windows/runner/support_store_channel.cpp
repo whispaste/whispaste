@@ -145,10 +145,16 @@ EncodableValue Offers(const StoreProductQueryResult& query,
 // results there, or |on_fail| with a message when Store reports an error. Any
 // work |on_done| needs on the platform thread must go through
 // PostToPlatformThread.
+//
+// The callbacks are forwarded into the handler, which owns its own copies or
+// moves for as long as the operation runs; |operation| itself is only borrowed
+// to register the handler (CodeQL alert #586, large object passed by value).
 template <typename Operation, typename OnDone, typename OnFail>
-void OnStoreCompleted(Operation operation, OnDone on_done, OnFail on_fail) {
-  operation.Completed([on_done, on_fail](const auto& sender,
-                                         AsyncStatus status) {
+void OnStoreCompleted(const Operation& operation, OnDone&& on_done,
+                      OnFail&& on_fail) {
+  operation.Completed([on_done = std::forward<OnDone>(on_done),
+                       on_fail = std::forward<OnFail>(on_fail)](
+                          const auto& sender, AsyncStatus status) {
     try {
       if (status != AsyncStatus::Completed) {
         throw winrt::hresult_error(sender.ErrorCode());
@@ -165,7 +171,7 @@ void OnStoreCompleted(Operation operation, OnDone on_done, OnFail on_fail) {
 // Replies to |reply| with |convert|(results) on the platform thread, or with
 // the "store_error" error when Store fails.
 template <typename Operation, typename Convert>
-void ReplyWhenDone(HWND window, SharedResult reply, Operation operation,
+void ReplyWhenDone(HWND window, SharedResult reply, const Operation& operation,
                    Convert convert) {
   OnStoreCompleted(
       operation,

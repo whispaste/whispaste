@@ -6,7 +6,11 @@ library;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:whispaste/core/navigation/page_state.dart';
+import 'package:whispaste/features/settings/search/settings_search_entry.dart';
+import 'package:whispaste/features/settings/sections/dictionary_settings_section.dart';
 import 'package:whispaste/core/config/settings_provider.dart';
 import 'package:whispaste/core/data/database.dart';
 import 'package:whispaste/core/l10n/generated/app_localizations.dart';
@@ -67,25 +71,52 @@ void main() {
       expect(find.byType(WpSearchField), findsOneWidget);
     });
 
-    testWidgets('common menu contains the CSV actions', (tester) async {
+    // Guard for #3313: the ⋯ menu holds actions only. Every action it had
+    // stays in it; every switch it had moved to Settings → Text & Einfügen
+    // → Wörterbuch, which the last entry opens.
+    testWidgets('the menu keeps every action and leads to the switches', (
+      tester,
+    ) async {
       await pumpPage(tester);
 
-      await tester.pumpAndSettle();
-
-      // CSV import/export and the try-it dialog sit behind the ⋯ menu.
       await tester.tap(find.byKey(const ValueKey('dictionary-more')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('dictionary-csv-import')),
-        findsOneWidget,
+      for (final key in const [
+        'dictionary-add-replacement',
+        'dictionary-terms-import',
+        'dictionary-contacts-import',
+        'dictionary-csv-import',
+        'replacements-import-folder',
+        'replacements-symbol-pack',
+        'dictionary-csv-export',
+        'dictionary-test-open',
+        'dictionary-settings-open',
+      ]) {
+        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+      }
+      for (final key in const [
+        'replacements-toggle',
+        'replacements-cascade-toggle',
+        'dictionary-learning-toggle',
+        'dictionary-terms-similarity-toggle',
+      ]) {
+        expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
+      }
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DictionaryPage)),
       );
+      await tester.tap(find.byKey(const ValueKey('dictionary-settings-open')));
+      await tester.pumpAndSettle();
+      expect(container.read(activePageProvider), 'settings');
       expect(
-        find.byKey(const ValueKey('dictionary-csv-export')),
-        findsOneWidget,
+        container.read(settingsScrollTargetProvider),
+        kDictionarySettingsFirstRowId,
       );
+      // The landing row is one the settings search knows.
       expect(
-        find.byKey(const ValueKey('dictionary-test-open')),
-        findsOneWidget,
+        kSettingsSearchTable.map((e) => e.rowId),
+        contains(kDictionarySettingsFirstRowId),
       );
     });
 

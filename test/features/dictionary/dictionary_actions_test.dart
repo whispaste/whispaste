@@ -140,30 +140,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    AppSettings settingsOf(WidgetTester tester) => ProviderScope.containerOf(
-      tester.element(find.byType(DictionaryPage)),
-    ).read(settingsProvider).requireValue;
-
-    testWidgets('the learning switch turns correction learning off', (
-      tester,
-    ) async {
-      final db = await seed([]);
-      await openSuggestionsTab(tester, db);
-      expect(settingsOf(tester).behavior.correctionLearningEnabled, isTrue);
-
-      await tester.tap(find.byKey(const ValueKey('dictionary-more')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('dictionary-learning-toggle')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('dictionary-learning-toggle')),
-      );
-      await tester.pumpAndSettle();
-
-      expect(settingsOf(tester).behavior.correctionLearningEnabled, isFalse);
-    });
-
     testWidgets('keeping a suggestion as a term adds the term entry', (
       tester,
     ) async {

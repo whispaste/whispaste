@@ -29,6 +29,7 @@ import '../download_tls_failure.dart';
 import '../model_download_service.dart'
     show formatModelSizeLabel, modelDeleteFailedError;
 import '../tmp_reaper.dart';
+import '../model_file_removal.dart';
 import 'parakeet_gguf_model.dart';
 import 'parakeet_gpu_policy.dart';
 import 'parakeet_model_registry.dart';
@@ -451,6 +452,7 @@ class ParakeetDownloadNotifier extends Notifier<ParakeetDownloadState> {
     try {
       final dir = Directory(parakeetModelDir());
       if (dir.existsSync()) {
+        logModelFileRemoval(dir.path, ModelFileRemovalReason.userDeleted);
         await dir.delete(recursive: true);
       }
       state = state.copyWith(

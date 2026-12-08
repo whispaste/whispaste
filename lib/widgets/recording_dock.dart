@@ -139,6 +139,7 @@ class WpRecordingDock extends ConsumerWidget {
     this.doneUnconfirmed = false,
     this.afterActionLabel,
     this.afterAction,
+    this.savesHistory = true,
     this.microphoneLabel,
     this.microphoneOptions,
     this.hotkeyLabel,
@@ -216,6 +217,10 @@ class WpRecordingDock extends ConsumerWidget {
 
   /// Current after-transcription action value (for menu selection).
   final AfterTranscriptionAction? afterAction;
+
+  /// Whether dictations land in the recordings ("Aufnahmen speichern"):
+  /// names the `nothing` action "Nur speichern" or "Nichts tun" (#3314).
+  final bool savesHistory;
 
   /// Raw label of the currently selected microphone (`'Default'` sentinel or
   /// a device name), or null to hide the microphone chip.
@@ -485,7 +490,11 @@ class WpRecordingDock extends ConsumerWidget {
         'output-action',
         l10n.settingsAfterTranscription,
         afterActionLabel!,
-        compactValue: afterTranscriptionStatusLabel(afterAction!, l10n),
+        compactValue: afterTranscriptionStatusLabel(
+          afterAction!,
+          l10n,
+          savesHistory: savesHistory,
+        ),
         rank: 1,
       );
     }
@@ -803,7 +812,11 @@ class WpRecordingDock extends ConsumerWidget {
           WpDockMenuAction(
             id: 'dock-menu-output-${action.name}',
             icon: _outputIcon(action),
-            label: afterTranscriptionDockLabel(action, l10n),
+            label: afterTranscriptionDockLabel(
+              action,
+              l10n,
+              savesHistory: savesHistory,
+            ),
             onTap: () => onAfterActionChanged!(action),
             checked: action == current,
             choice: true,
@@ -822,7 +835,11 @@ class WpRecordingDock extends ConsumerWidget {
     icon: _outputIcon(afterAction!),
     overline: l10n.settingsAfterTranscription,
     value: afterActionLabel!,
-    compactValue: afterTranscriptionStatusLabel(afterAction!, l10n),
+    compactValue: afterTranscriptionStatusLabel(
+      afterAction!,
+      l10n,
+      savesHistory: savesHistory,
+    ),
     menu: () => [
       WpDockMenuHeader(l10n.settingsAfterTranscription),
       ..._outputChoices(l10n),

@@ -145,7 +145,12 @@ Future<void> tapNoteHeadAction(WidgetTester tester, String action) async {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey('notes-editor-menu-$action')));
+    // The menu is grouped (#3313) and scrolls in a short window; bring the
+    // entry into view first.
+    final entry = find.byKey(ValueKey('notes-editor-menu-$action'));
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
   }
   await tester.pumpAndSettle();
 }

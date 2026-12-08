@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/l10n/ltr_isolate.dart';
 import '../../services/dictionary/replacement_csv.dart';
 import '../../services/dictionary/replacement_import_plan.dart';
 import '../../widgets/wp_banner.dart';
@@ -35,6 +36,11 @@ void _fail(BuildContext context, String id, String message, [String? next]) =>
       page: dictionaryNoticePage,
       notice: WpPageNotice(id: id, message: message, nextStep: next),
     );
+
+/// The next step after a file that does not fit, with the expected format:
+/// the menu entry no longer carries it (#3313).
+String _nextWithFormat(L10n l10n) =>
+    '${l10n.dictionaryCsvNextPickFile} ${l10n.dictionaryCsvHint(ltrIsolate('|'))}';
 
 void _result(BuildContext context, String id, String message) =>
     showWpPageNotice(
@@ -104,7 +110,7 @@ Future<void> importReplacementsCsv(BuildContext context, WidgetRef ref) async {
       ReplacementCsvRefusal.unsupportedFormat =>
         l10n.dictionaryCsvRefusedFormat,
       ReplacementCsvRefusal.unsupportedType => l10n.dictionaryCsvRefusedType,
-    }, l10n.dictionaryCsvNextPickFile);
+    }, _nextWithFormat(l10n));
     return;
   }
   if (result.rows.isEmpty && result.errors.isEmpty) {
@@ -112,7 +118,7 @@ Future<void> importReplacementsCsv(BuildContext context, WidgetRef ref) async {
       context,
       'import-nothing',
       l10n.dictionaryCsvImportNothing,
-      l10n.dictionaryCsvNextPickFile,
+      _nextWithFormat(l10n),
     );
     return;
   }

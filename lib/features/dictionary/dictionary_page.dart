@@ -7,15 +7,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/config/settings_provider.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/navigation/page_state.dart';
 import '../../core/theme/tokens.dart';
-import '../../services/dictionary/term_hint_effect.dart';
-import '../../services/replacements/correction_candidate_detector.dart';
 import '../../widgets/page_shell.dart';
 import '../../widgets/searchable_list_page.dart';
 import '../../widgets/wp_button.dart';
 import '../../widgets/wp_icon_button.dart';
 import '../../widgets/wp_page_notice.dart';
 import '../replacements/replacements_page.dart';
+import '../settings/sections/dictionary_settings_section.dart'
+    show kDictionarySettingsFirstRowId;
 import 'contact_import_page.dart';
 import 'correction_learning_log.dart';
 import 'dictionary_notice.dart';
@@ -69,14 +70,6 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
     });
     final open =
         ref.watch(pendingCorrectionCandidatesProvider).value?.length ?? 0;
-    final learning = settings?.behavior.correctionLearningEnabled ?? true;
-    final noHints =
-        settings != null &&
-        termHintEffectFor(
-              provider: settings.sttProviderType,
-              engine: settings.onDeviceEngine,
-            ) ==
-            TermHintEffect.replacementOnly;
 
     return DictionaryReplacementsTab(
       query: _query,
@@ -96,10 +89,14 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
                   testId: 'dictionary-more',
                   icon: LucideIcons.ellipsis,
                   tooltip: l10n.dockOverflow,
+                  // Actions only, in groups (#3313, internal-notes §5.10a): add
+                  // and import, export, try out, and the way to the
+                  // Wörterbuch switches in Settings. No switches and no
+                  // explanations here; "+" next to the search adds a term.
                   onPressed: () => showWpListMenu(buttonContext, [
                     WpListMenuAction(
                       itemKey: const ValueKey('dictionary-add-replacement'),
-                      label: l10n.replacementsAdd,
+                      label: l10n.dictionaryReplacementAddMenu,
                       icon: LucideIcons.replace,
                       onSelected: addReplacement,
                     ),
@@ -117,43 +114,12 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
                     ),
                     ...actions,
                     WpListMenuAction(
-                      itemKey: const ValueKey('dictionary-learning-toggle'),
-                      label: l10n.correctionLearningToggleLabel,
-                      hint: l10n.dictionarySuggestionsHint(
-                        correctionCandidateThreshold,
-                      ),
-                      icon: LucideIcons.sparkles,
-                      checked: learning,
-                      onSelected: () => ref
-                          .read(settingsProvider.notifier)
-                          .updateSettings(
-                            (s) => s.copyWithSections(
-                              behavior: s.behavior.copyWith(
-                                correctionLearningEnabled: !learning,
-                              ),
-                            ),
-                          ),
+                      itemKey: const ValueKey('dictionary-settings-open'),
+                      label: l10n.dictionarySettingsMenu,
+                      icon: LucideIcons.settings2,
+                      dividerBefore: true,
+                      onSelected: () => openDictionarySettings(ref),
                     ),
-                    if (noHints)
-                      WpListMenuAction(
-                        itemKey: const ValueKey(
-                          'dictionary-terms-similarity-toggle',
-                        ),
-                        label: l10n.dictionaryTermsSimilarityLabel,
-                        hint: l10n.dictionaryTermsSimilarityHint,
-                        icon: LucideIcons.spellCheck,
-                        checked: settings.behavior.termSimilarityEnabled,
-                        onSelected: () => ref
-                            .read(settingsProvider.notifier)
-                            .updateSettings(
-                              (s) => s.copyWithSections(
-                                behavior: s.behavior.copyWith(
-                                  termSimilarityEnabled:
-                                      !s.behavior.termSimilarityEnabled,
-                                ),
-                              ),
-                            ),
-                      ),
                   ]),
                 ),
               ),
@@ -241,4 +207,13 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
       child: Text(label, style: Theme.of(context).textTheme.titleSmall),
     ),
   );
+}
+
+/// Opens Settings → Text & Einfügen at the Wörterbuch card, where the
+/// dictionary's switches live (#3313).
+void openDictionarySettings(WidgetRef ref) {
+  ref
+      .read(settingsScrollTargetProvider.notifier)
+      .set(kDictionarySettingsFirstRowId);
+  ref.read(activePageProvider.notifier).setPage('settings');
 }

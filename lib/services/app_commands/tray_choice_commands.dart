@@ -88,7 +88,7 @@ List<AppCommand> buildSmartModeCommands({required String current}) =>
 /// The after-transcription actions, with [current] checked. Like the dock, the
 /// paste actions are left out where the build cannot paste (MAS sandbox).
 /// [labelFor] gives the final text of an action, see
-/// `afterTranscriptionStatusLabel`.
+/// `afterTranscriptionSettingsLabel`.
 List<AppCommand> buildOutputCommands({
   required AfterTranscriptionAction current,
   required String Function(AfterTranscriptionAction action) labelFor,

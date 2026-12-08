@@ -58,12 +58,25 @@ const Map<String, Set<String>> _functionWords = {
 };
 
 final RegExp _sentenceEnd = RegExp(r'[.!?…]["»“”’)\]]*$');
-final RegExp _lineStart = RegExp(r'\n[ \t]*$');
+// Accessibility APIs end a line with `\n`, `\r`, a vertical tab (a soft break
+// in word processors) or a Unicode line or paragraph separator.
+final RegExp _lineStart = RegExp(r'[\n\r\v\u2028\u2029][ \t]*$');
 final RegExp _plainWord = RegExp(r'^\p{L}+$', unicode: true);
 final RegExp _wordEdge = RegExp(r'^(\p{L}+)(\p{P}*)$', unicode: true);
 final RegExp _noSpaceAfter = RegExp(r'''[(\[{„“‘«"'/\-–—]$''');
 final RegExp _noSpaceBefore = RegExp(r'^[.,;:!?…)\]}»”’]');
 final RegExp _noGapScript = RegExp(r'[　-ヿ㐀-鿿豈-﫿＀-￯]');
+
+/// Zero-width marks rich-text editors keep in an empty line (#2139). The user
+/// does not see them, so the start looks past them: otherwise a new line that
+/// holds one reads as text and the dictation gets a space in front.
+final RegExp _trailingZeroWidth = RegExp(r'[\u200B-\u200D\u2060\uFEFF]+$');
+
+/// The accessibility placeholder for an embedded element (#2139): on Linux a
+/// web field shows each line block, image or emoji as this one character.
+/// What it stands for is unknown, so the start adds no space and keeps the
+/// case: a missing space is less wrong than one at the start of a line.
+const String _embeddedObject = '\uFFFC';
 
 /// What stands in front of the caret, as far as the first letter cares.
 enum _Position { sentenceStart, insideSentence, undecided }
@@ -100,12 +113,15 @@ String adaptDictationStart(
   final body = text.trimLeft();
   if (body.isEmpty) return text;
 
-  final position = _positionAfter(before);
+  final visible = before.replaceFirst(_trailingZeroWidth, '');
+  if (visible.trimRight().endsWith(_embeddedObject)) return body;
+
+  final position = _positionAfter(visible);
   final fitted = _fitCase(body, position, languageCode, protectedTerms);
 
-  final hasGap = before.isEmpty || before.trimRight() != before;
+  final hasGap = visible.isEmpty || visible.trimRight() != visible;
   if (hasGap) return fitted;
-  return _needsSpace(before, fitted) ? ' $fitted' : fitted;
+  return _needsSpace(visible, fitted) ? ' $fitted' : fitted;
 }
 
 bool _needsSpace(String before, String body) {

@@ -19,6 +19,13 @@ const _fixedTerms = <String, Map<String, String>>{
     // The section keeps its name; the row inside it is the speech model.
     'settingsSpeechRecognition': 'Spracherkennung',
     'settingsSttEngine': 'Sprachmodell',
+    // Dock values of "Nach der Transkription" (maintainer 2026-12-07,
+    // #3314): each says what happens, "Nichts tun" with saving off.
+    'dockOutputCopy': 'Nur kopieren',
+    'dockOutputPaste': 'Einfügen',
+    'dockOutputBoth': 'Einfügen + behalten',
+    'dockOutputNothing': 'Nur speichern',
+    'dockOutputNothingUnsaved': 'Nichts tun',
   },
   'en': {
     'navOverview': 'Overview',
@@ -30,6 +37,11 @@ const _fixedTerms = <String, Map<String, String>>{
     'settingsAreaShortcuts': 'Keyboard shortcuts',
     'settingsSpeechRecognition': 'Speech recognition',
     'settingsSttEngine': 'Speech model',
+    'dockOutputCopy': 'Copy only',
+    'dockOutputPaste': 'Paste',
+    'dockOutputBoth': 'Paste + keep',
+    'dockOutputNothing': 'Save only',
+    'dockOutputNothingUnsaved': 'Do nothing',
   },
   'es': {'dockDictate': 'Dictar', 'settingsSttEngine': 'Modelo de voz'},
   'pt': {'dockDictate': 'Ditar', 'settingsSttEngine': 'Modelo de voz'},

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whispaste/core/config/settings_enums.dart';
+import 'package:whispaste/core/config/settings_provider.dart';
+import 'package:whispaste/core/config/settings_sections.dart';
 import 'package:whispaste/services/paste/paste_policy.dart';
 import 'package:whispaste/services/paste/paster.dart';
 
@@ -378,6 +380,87 @@ void main() {
     test('every other build is unchanged', () {
       expect(decide(masBuild: false), isFalse);
       expect(decide(autoPasteSupported: false), isFalse);
+    });
+  });
+
+  // #3314: "Zwischenablage nach dem Einfügen" shows only where it can act.
+  group('clipboardAfterPasteApplies', () {
+    AppSettings withAction(AfterTranscriptionAction action) =>
+        AppSettings.defaults.copyWithSections(
+          afterTranscriptionSection: AfterTranscriptionSettings(
+            afterTranscription: action.value,
+          ),
+        );
+
+    test('the dictation honours it only with paste', () {
+      for (final action in AfterTranscriptionAction.values) {
+        expect(
+          clipboardAfterPasteApplies(
+            withAction(action),
+            autoPasteSupported: true,
+          ),
+          action == AfterTranscriptionAction.paste,
+          reason: action.name,
+        );
+      }
+    });
+
+    test('a build without auto-paste never pastes a dictation', () {
+      expect(
+        clipboardAfterPasteApplies(
+          withAction(AfterTranscriptionAction.paste),
+          autoPasteSupported: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a profile that sets paste counts, keep and others do not', () {
+      final base = withAction(AfterTranscriptionAction.clipboard);
+      expect(
+        clipboardAfterPasteApplies(
+          base,
+          profileActions: const [null, 'clipboard_and_paste', 'nothing'],
+          autoPasteSupported: true,
+        ),
+        isFalse,
+      );
+      expect(
+        clipboardAfterPasteApplies(
+          base,
+          profileActions: const [null, 'paste'],
+          autoPasteSupported: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('every other paste feature keeps it', () {
+      final base = withAction(AfterTranscriptionAction.nothing);
+      final on = [
+        base.copyWithSections(
+          behavior: base.behavior.copyWith(repasteHotkeyEnabled: true),
+        ),
+        base.copyWithSections(
+          snippetPickerHotkey: base.snippetPickerHotkey.copyWith(
+            snippetPickerHotkeyEnabled: true,
+          ),
+        ),
+        base.copyWithSections(
+          selectionEditHotkey: base.selectionEditHotkey.copyWith(
+            selectionEditHotkeyEnabled: true,
+          ),
+        ),
+        base.copyWithSections(
+          interface_: base.interface_.copyWith(sidePanelEnabled: true),
+        ),
+      ];
+      for (final settings in on) {
+        expect(
+          clipboardAfterPasteApplies(settings, autoPasteSupported: true),
+          isTrue,
+        );
+      }
     });
   });
 }

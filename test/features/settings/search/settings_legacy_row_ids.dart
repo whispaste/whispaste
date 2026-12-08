@@ -155,6 +155,13 @@ const Map<String, List<String>> _legacySectionRows = {
     'advanced-automation-write-protocol',
     'advanced-automation-docs',
   ],
+  // Not of the old layout: the Wörterbuch card of "Text & Einfügen" (#3313).
+  'dictionary': [
+    'text-replacements-enabled',
+    'text-replacements-cascade',
+    'text-term-similarity',
+    'text-correction-learning',
+  ],
   'onboardingReview': ['advanced-onboarding-again'],
   'reviewSupport': ['advanced-review'],
 };

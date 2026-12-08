@@ -62,6 +62,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/logging/crash_fingerprints.dart';
 import '../../core/logging/crash_reporter.dart';
 import '../../core/utils/sharing_violation_retry.dart';
+import '../model_file_removal.dart';
 import '../audio/retention/pending_wipe.dart' show recordPendingWipe;
 import '../path_service.dart' show userAudioDirectories;
 
@@ -293,6 +294,7 @@ class FactoryResetCoordinator {
     // Phase 2 — wipe model directory + logs (the large I/O work).
     yield ResetPhase.deletingModels;
     await runPhase(ResetPhase.deletingModels, () async {
+      logModelFileRemoval(modelDirPath, ModelFileRemovalReason.factoryReset);
       await _deleteIfExists(modelDirPath);
       // Our own log file sits in this directory and stays open for the
       // whole process lifetime — release it for the delete.

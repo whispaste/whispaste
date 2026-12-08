@@ -211,28 +211,6 @@ void main() {
       expect(_rows(), findsNWidgets(3));
     });
 
-    testWidgets(
-      'the master switch sits in the overflow menu and turns the list off',
-      (tester) async {
-        final notifier = _FakeSettingsNotifier(
-          AppSettings.defaults.copyWith(textReplacementsEnabled: true),
-        );
-        await _pump(
-          tester,
-          overrides: [settingsProvider.overrideWith(() => notifier)],
-        );
-        expect(_k('replacements-enable'), findsNothing);
-
-        await tester.tap(_k('replacements-more'));
-        await tester.pumpAndSettle();
-        await tester.tap(_k('replacements-toggle'));
-        await tester.pumpAndSettle();
-
-        expect(notifier.state.value?.behavior.textReplacementsEnabled, isFalse);
-        expect(_k('replacements-enable'), findsOneWidget);
-      },
-    );
-
     testWidgets('toolbar controls and the disabled banner carry identifiers', (
       tester,
     ) async {
