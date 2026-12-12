@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,11 @@ class ClipboardSnapshot {
   ClipboardSnapshot& operator=(const ClipboardSnapshot&) = delete;
 
   // Replaces any earlier snapshot and calls [done] once with the result.
+  // When this process owns the selection, or nobody does, and Klipper
+  // returns text, that text is put on the clipboard first. After a restore
+  // this process still owns the X11 selection, which is not the clipboard
+  // Ctrl+C writes on KDE. A selection this process owns is only replaced
+  // when Klipper's text changed since the previous Take.
   void Take(Done done);
 
   // Owns [clipboard_] with the saved targets plus the Klipper history hint.
@@ -66,12 +72,15 @@ class ClipboardSnapshot {
                          gpointer user_data);
   static gboolean OnTimeout(gpointer user_data);
 
+  void PublishKlipperText();
   void RequestNext(const std::shared_ptr<Job>& job);
   void Finish(const std::shared_ptr<Job>& job, const char* status);
 
   GtkClipboard* clipboard_;
   std::vector<Target> targets_;
   std::shared_ptr<Job> job_;
+  // Klipper's text at the previous Take; unset before the first one.
+  std::optional<std::string> klipper_seen_;
 };
 
 #endif  // RUNNER_CLIPBOARD_SNAPSHOT_H_

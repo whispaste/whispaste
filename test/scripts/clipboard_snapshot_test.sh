@@ -13,7 +13,12 @@ trap 'rm -rf "$OUT"' EXIT
   "$ROOT/linux/runner/clipboard_receipt.cc" \
   "$ROOT/linux/runner/clipboard_snapshot.cc" \
   "$ROOT/linux/runner/clipboard_snapshot_test.cc" \
-  $(pkg-config --cflags --libs gtk+-3.0) -o "$OUT/clipboard_snapshot_test"
+  $(pkg-config --cflags --libs gtk+-3.0 x11) -o "$OUT/clipboard_snapshot_test"
 # GDK_BACKEND=x11: the test always runs on the private X display.
-env -u WAYLAND_DISPLAY GDK_BACKEND=x11 \
+# Take() asks Klipper when this process owns the selection. The in-process
+# transcript check expects that text, so the bus is a missing socket and a
+# developer's Klipper is not read.
+env -u WAYLAND_DISPLAY \
+  DBUS_SESSION_BUS_ADDRESS='unix:path=/whispaste-snapshot-test-no-bus' \
+  GDK_BACKEND=x11 \
   timeout 60 xvfb-run -a "$OUT/clipboard_snapshot_test"

@@ -2,6 +2,10 @@
 
 All entries are written in English.
 
+## 1.5.8
+
+- **KDE: Ctrl+V pastes what you copied after a dictation:** on KDE Plasma, WhisPaste could keep holding the clipboard it had put back after a dictation, so text you copied afterwards only reached Klipper. The next dictation then saved and restored the old content, and Ctrl+V pasted that instead of your copy. Before saving the clipboard, WhisPaste now takes the current text from Klipper when the clipboard is still its own or empty; a clipboard another app holds, and a restored password, image or formatted text with nothing copied since, stay as they are. Thanks to @rashchedrin for the fix (#3502, GitHub #165).
+
 ## 1.5.7
 
 - **No space at the start of a line in web text fields:** when you dictated into a rich web field such as a YouTube comment, WhisPaste could still put a space in front of the text at the start of a line. The start of a dictation now recognises a line start behind invisible marks, other line endings and embedded elements such as emoji or images, and adds no space there (#2139, GitHub #161).
