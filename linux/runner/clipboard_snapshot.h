@@ -42,6 +42,10 @@ class ClipboardSnapshot {
   ClipboardSnapshot& operator=(const ClipboardSnapshot&) = delete;
 
   // Replaces any earlier snapshot and calls [done] once with the result.
+  // When this process owns the selection, or nobody does, and Klipper
+  // returns text, that text is put on the clipboard first. After a restore
+  // this process still owns the X11 selection, which is not the clipboard
+  // Ctrl+C writes on KDE.
   void Take(Done done);
 
   // Owns [clipboard_] with the saved targets plus the Klipper history hint.
