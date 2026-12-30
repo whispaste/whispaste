@@ -27,6 +27,11 @@ inline bool IsTilingWindowManager(const char* wm_name) {
       "wlroots wm", "i3",    "hyprland", "bspwm",        "awesome",
       "xmonad",     "qtile", "dwm",      "herbstluftwm", "spectrwm",
       "leftwm",
+      // COSMIC. Its floating mode would not tile them, but it gives every
+      // managed window the keyboard focus on map, even with accept-focus
+      // off: the recording overlay then receives the paste shortcut instead
+      // of the target app.
+      "smithay x wm",
   };
   for (const char* tiling : kTiling) {
     if (name == tiling) return true;

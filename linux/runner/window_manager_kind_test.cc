@@ -24,6 +24,7 @@ int main() {
   Expect(IsTilingWindowManager("herbstluftwm"), true, "herbstluftwm");
   Expect(IsTilingWindowManager("qtile"), true, "qtile");
   Expect(IsTilingWindowManager("dwm"), true, "dwm");
+  Expect(IsTilingWindowManager("Smithay X WM"), true, "Smithay X WM (COSMIC)");
 
   // Stacking WMs keep the WM-managed toplevel.
   Expect(IsTilingWindowManager("GNOME Shell"), false, "GNOME Shell");
