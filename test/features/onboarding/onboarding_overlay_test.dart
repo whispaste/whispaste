@@ -386,7 +386,7 @@ Future<void> _pumpOverlay(
           desktopShortcutFallbackProvider.overrideWith(
             (ref) async => desktopShortcut,
           ),
-          gnomeToggleShortcutInstalledProvider.overrideWith(
+          desktopToggleShortcutInstalledProvider.overrideWith(
             (ref) async => false,
           ),
           manualToggleCommandProvider.overrideWithValue(

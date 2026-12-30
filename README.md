@@ -173,6 +173,8 @@ On GNOME and KDE under Wayland, WhisPaste's hotkey works in other apps only afte
 
 **GNOME:** Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts → **+**. Name `WhisPaste`, command `whispaste --toggle`, then set the shortcut. Add a second one with `whispaste --cancel` if you like.
 
+**COSMIC:** the desktop has no shortcut portal yet, so Settings → Keyboard shortcuts in WhisPaste offers **Add to COSMIC**, which puts the hotkey into COSMIC's custom shortcuts and keeps it up to date. By hand: COSMIC Settings → Input Devices → Keyboard → Keyboard Shortcuts → Custom, command `whispaste --toggle`.
+
 **KDE Plasma 6:** System Settings → Keyboard → Shortcuts → **Add New** → **Command or Script…**, enter `whispaste --toggle` and assign the shortcut. (Plasma 5: System Settings → Shortcuts → Custom Shortcuts → Edit → New → Global Shortcut → Command/URL.)
 
 **Transcribe a file without the app / benchmark** (not the same as `--transcribe` above: runs on its own and prints the result)

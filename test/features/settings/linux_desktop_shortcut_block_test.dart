@@ -47,6 +47,7 @@ void main() {
     DesktopShortcutFallback fallback, {
     Locale locale = const Locale('en'),
     Size size = const Size(1280, 800),
+    DesktopToggleShortcut? shortcut,
   }) async {
     await tester.pumpWidget(
       makeTestable(
@@ -64,13 +65,14 @@ void main() {
         overrides: [
           linuxDesktopShortcutHostProvider.overrideWithValue(true),
           desktopShortcutFallbackProvider.overrideWith((ref) async => fallback),
-          gnomeToggleShortcutProvider.overrideWithValue(
-            GnomeToggleShortcut(
-              run: dconf.call,
-              launcherPath: '${dir.path}/toggle.sh',
-              signalFile: '/s/focus.signal',
-              executable: '/usr/bin/whispaste',
-            ),
+          desktopToggleShortcutProvider.overrideWithValue(
+            shortcut ??
+                GnomeToggleShortcut(
+                  run: dconf.call,
+                  launcherPath: '${dir.path}/toggle.sh',
+                  signalFile: '/s/focus.signal',
+                  executable: '/usr/bin/whispaste',
+                ),
           ),
           manualToggleCommandProvider.overrideWithValue(
             "'/usr/bin/whispaste' --toggle",
@@ -121,6 +123,44 @@ void main() {
       find.byKey(const ValueKey('general-desktop-shortcut-add')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('COSMIC: the block names COSMIC and edits its file', (
+    tester,
+  ) async {
+    final custom = File('${dir.path}/custom')..writeAsStringSync('{}');
+    await pump(
+      tester,
+      DesktopShortcutFallback.cosmic,
+      shortcut: CosmicToggleShortcut(
+        shortcutsPath: custom.path,
+        launcherPath: '${dir.path}/toggle.sh',
+        signalFile: '/s/focus.signal',
+        executable: '/usr/bin/whispaste',
+      ),
+    );
+    await pumpUntil(
+      tester,
+      () => find
+          .byKey(const ValueKey('general-desktop-shortcut-add'))
+          .evaluate()
+          .isNotEmpty,
+      what: 'the add button',
+    );
+    expect(text(tester), contains('COSMIC keyboard shortcuts instead'));
+
+    await tapAndWait(tester, 'general-desktop-shortcut-add');
+    await pumpUntil(
+      tester,
+      () => find
+          .byKey(const ValueKey('general-desktop-shortcut-remove'))
+          .evaluate()
+          .isNotEmpty,
+      what: 'the remove button',
+    );
+
+    expect(custom.readAsStringSync(), contains('modifiers: [Ctrl, Shift]'));
+    expect(text(tester), contains('is set up in the COSMIC keyboard'));
   });
 
   testWidgets('a refused change says so instead of pretending', (tester) async {

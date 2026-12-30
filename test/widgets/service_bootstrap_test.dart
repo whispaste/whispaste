@@ -831,6 +831,27 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a toggle from the desktop shortcut counts as a press on the '
+        'onboarding hotkey page', (tester) async {
+      await queueRemoteCommand(tester, 'toggle');
+      await tester.pumpWidget(
+        _makeApp(
+          hotkeySvc: _FakeHotkeyService(),
+          orchestrator: _CounterOrchestrator(),
+          settings: _FakeSettingsNotifier(pushToTalk: false),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(container.read(dictationHotkeyActivityProvider).presses, 1);
+      // No key-up on this way: the lit key goes out by itself.
+      await tester.pump(const Duration(seconds: 1));
+      expect(container.read(dictationHotkeyActivityProvider).held, isFalse);
+    });
+
     testWidgets('a queued --toggle toggles the recording once mounted, even '
         'in Push-to-Talk mode', (tester) async {
       await queueRemoteCommand(tester, 'toggle');
