@@ -1367,8 +1367,8 @@ class _AppShellState extends ConsumerState<_AppShell>
     );
   }
 
-  /// GNOME on Wayland without the GlobalShortcuts portal and without
-  /// WhisPaste's GNOME entry (XP-6-14): the hotkey is not system-wide yet.
+  /// GNOME or COSMIC on Wayland without the GlobalShortcuts portal and
+  /// without WhisPaste's own entry there (XP-6-14): the hotkey is not system-wide yet.
   /// Says so once per start and only after onboarding, whose hotkey page
   /// offers the same block; never for a binding made by hand on another
   /// desktop, which this app cannot see and would otherwise nag about forever.
@@ -1376,13 +1376,12 @@ class _AppShellState extends ConsumerState<_AppShell>
     var shown = false;
     ref.listenManual<bool>(desktopShortcutPendingProvider, (_, pending) {
       if (!pending || shown || !mounted) return;
-      final gnome =
-          ref.read(desktopShortcutFallbackProvider).value ==
-          DesktopShortcutFallback.gnome;
+      final canAdd =
+          ref.read(desktopShortcutFallbackProvider).value?.canAdd ?? false;
       final onboarded =
           ref.read(settingsProvider).value?.onboarding.onboardingCompleted ??
           false;
-      if (!gnome || !onboarded) return;
+      if (!canAdd || !onboarded) return;
       shown = true;
       showDesktopShortcutToast(context: context, ref: ref);
     }, fireImmediately: true);

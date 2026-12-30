@@ -2,7 +2,8 @@
 /// shortcut settings where the GlobalShortcuts portal is missing (GNOME
 /// before 48, e.g. Ubuntu 24.04). There an app cannot grab keys for native
 /// Wayland windows; a GNOME custom keybinding can, and runs a small launcher
-/// that hands the toggle to the running WhisPaste.
+/// that hands the toggle to the running WhisPaste. COSMIC has no such portal
+/// either; there the entry goes into its custom shortcuts file.
 ///
 /// The launcher writes the single-instance signal file itself (a few ms)
 /// instead of booting a second WhisPaste process for `--toggle` (about
@@ -19,6 +20,7 @@ import 'package:path/path.dart' as p;
 
 import '../core/config/settings_provider.dart';
 import '../core/logging/app_logger.dart';
+import 'cosmic_shortcuts_file.dart';
 import 'desktop_paste/focused_target/linux_focused_target.dart';
 import 'hotkey_key_resolver.dart';
 import 'hotkey_service.dart';
@@ -42,10 +44,25 @@ enum DesktopShortcutFallback {
   /// GNOME on Wayland without the portal: WhisPaste can add the shortcut.
   gnome,
 
+  /// COSMIC on Wayland without the portal: WhisPaste can add the shortcut.
+  cosmic,
+
   /// Another Wayland desktop without the portal, or Flatpak (no host
   /// gsettings): the user binds the shown command themselves.
-  manual,
+  manual;
+
+  /// Whether WhisPaste can add the shortcut itself.
+  bool get canAdd => this == gnome || this == cosmic;
 }
+
+/// Whether [env] is a COSMIC session. Not a [LinuxFocusDesktop]: COSMIC has
+/// no focus source of its own.
+bool isCosmicSession(Map<String, String> env) =>
+    detectLinuxFocusDesktop(env) == LinuxFocusDesktop.otherWayland &&
+    (env['XDG_CURRENT_DESKTOP'] ?? '')
+        .toLowerCase()
+        .split(':')
+        .contains('cosmic');
 
 /// Which fallback applies, from the session [env] and whether the
 /// GlobalShortcuts portal answered.
@@ -58,6 +75,10 @@ DesktopShortcutFallback desktopShortcutFallbackFor(
     return DesktopShortcutFallback.notNeeded;
   }
   final sandboxed = env['FLATPAK_ID']?.isNotEmpty ?? false;
+  // A strict snap sees its own ~/.config, not the one COSMIC reads.
+  if (isCosmicSession(env) && !sandboxed && (env['SNAP'] ?? '').isEmpty) {
+    return DesktopShortcutFallback.cosmic;
+  }
   return desktop == LinuxFocusDesktop.gnome && !sandboxed
       ? DesktopShortcutFallback.gnome
       : DesktopShortcutFallback.manual;
@@ -179,7 +200,7 @@ const _gnomeNamedKeys = {
   r'\': 'backslash',
 };
 
-/// The launcher the GNOME shortcut runs. [signalFile] and [executable] are
+/// The launcher the desktop shortcut runs. [signalFile] and [executable] are
 /// absolute. [processName] is the running WhisPaste's executable name, which
 /// `pgrep -x` matches as the kernel keeps it (15 characters); for an
 /// AppImage it differs from [executable].
@@ -193,7 +214,7 @@ String toggleLauncherScript({
       : processName;
   return '''
 #!/bin/sh
-# Written by WhisPaste for its GNOME keyboard shortcut; rewritten on change.
+# Written by WhisPaste for its desktop keyboard shortcut; rewritten on change.
 # A running WhisPaste picks the toggle up from the signal file in a few ms.
 if pgrep -u "\$(id -u)" -x ${shellQuote(name)} >/dev/null 2>&1; then
   printf '%s toggle' "\$(date +%s.%N)" > ${shellQuote(signalFile)}
@@ -203,27 +224,18 @@ fi
 ''';
 }
 
-/// The WhisPaste entry in GNOME's custom keybindings (dconf through the
-/// `gsettings` tool). Every write is idempotent.
-class GnomeToggleShortcut {
-  GnomeToggleShortcut({
-    CommandRunner? run,
+/// WhisPaste's entry in the desktop's own keyboard shortcuts. Accelerators
+/// use the GNOME spelling ([gnomeAccelerator]) on every desktop; an empty one
+/// switches the shortcut off but keeps it installed.
+abstract class DesktopToggleShortcut {
+  DesktopToggleShortcut({
     String? launcherPath,
     String? signalFile,
     String? executable,
-  }) : _run = run ?? _runProcess,
-       _launcherPathOverride = launcherPath,
+  }) : _launcherPathOverride = launcherPath,
        _signalFileOverride = signalFile,
        _executableOverride = executable;
 
-  static const listSchema = 'org.gnome.settings-daemon.plugins.media-keys';
-  static const listKey = 'custom-keybindings';
-  static const entrySchema =
-      'org.gnome.settings-daemon.plugins.media-keys.custom-keybinding';
-  static const entryPath =
-      '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/whispaste-toggle/';
-
-  final CommandRunner _run;
   final String? _launcherPathOverride;
   final String? _signalFileOverride;
   final String? _executableOverride;
@@ -232,40 +244,20 @@ class GnomeToggleShortcut {
       _launcherPathOverride ??
       p.join(paths.appDataDir(), 'desktop-shortcut-toggle.sh');
 
-  String get _entry => '$entrySchema:$entryPath';
+  /// The desktop as the UI names it.
+  String get desktopName;
 
-  /// Whether WhisPaste's entry is in the custom keybinding list.
-  Future<bool> isInstalled() async => (await _list()).contains(entryPath);
+  /// What the desktop runs.
+  String get _command => 'sh ${shellQuote(launcherPath)}';
 
-  /// Adds or updates the shortcut for [accelerator]. The list entry comes
-  /// last, so GNOME never sees a half-written binding.
-  Future<void> install(String accelerator) async {
-    await _writeLauncher();
-    await _set(_entry, 'name', _gvString('WhisPaste'));
-    await _set(_entry, 'command', _gvString('sh ${shellQuote(launcherPath)}'));
-    await _set(_entry, 'binding', _gvString(accelerator));
-    final list = await _list();
-    if (!list.contains(entryPath)) {
-      await _set(listSchema, listKey, _gvList([...list, entryPath]));
-    }
-  }
+  /// Whether WhisPaste's entry is among the desktop's shortcuts.
+  Future<bool> isInstalled();
 
-  /// Takes the shortcut out of GNOME again and deletes the launcher.
-  Future<void> remove() async {
-    final list = await _list();
-    if (list.contains(entryPath)) {
-      await _set(
-        listSchema,
-        listKey,
-        _gvList([...list.where((e) => e != entryPath)]),
-      );
-    }
-    for (final key in const ['name', 'command', 'binding']) {
-      await _gsettings(['reset', _entry, key]);
-    }
-    final launcher = File(launcherPath);
-    if (launcher.existsSync()) await launcher.delete();
-  }
+  /// Adds or updates the shortcut for [accelerator].
+  Future<void> install(String accelerator);
+
+  /// Takes the shortcut out of the desktop again and deletes the launcher.
+  Future<void> remove();
 
   /// Keeps an installed shortcut on the current hotkey and executable (an
   /// AppImage may have moved). Does nothing when it is not installed.
@@ -288,6 +280,160 @@ class GnomeToggleShortcut {
       ),
       flush: true,
     );
+  }
+
+  Future<void> _deleteLauncher() async {
+    final launcher = File(launcherPath);
+    if (launcher.existsSync()) await launcher.delete();
+  }
+}
+
+/// The WhisPaste entry in COSMIC's custom shortcuts file, which the
+/// compositor watches and applies at once. Every write is idempotent.
+class CosmicToggleShortcut extends DesktopToggleShortcut {
+  CosmicToggleShortcut({
+    String? shortcutsPath,
+    super.launcherPath,
+    super.signalFile,
+    super.executable,
+  }) : _shortcutsPathOverride = shortcutsPath;
+
+  final String? _shortcutsPathOverride;
+
+  @override
+  String get desktopName => 'COSMIC';
+
+  String get shortcutsPath =>
+      _shortcutsPathOverride ?? cosmicShortcutsPath(Platform.environment);
+
+  /// COSMIC has no "disabled" binding: while the hotkey is off the entry is
+  /// gone, and this file remembers that it comes back.
+  File get _paused => File('$launcherPath.paused');
+
+  /// Found by its command: COSMIC's settings app may reorder the file or
+  /// rename the shortcut.
+  bool _isOurs(CosmicShortcutEntry entry) => entry.command == _command;
+
+  @override
+  Future<bool> isInstalled() async =>
+      _paused.existsSync() || parseCosmicShortcuts(await _read()).any(_isOurs);
+
+  @override
+  Future<void> install(String accelerator) async {
+    await _writeLauncher();
+    final others = removeCosmicShortcuts(await _read(), _isOurs);
+    if (accelerator.isEmpty) {
+      await _paused.writeAsString('', flush: true);
+      await _write(others);
+      return;
+    }
+    await _write(
+      addCosmicShortcut(
+        others,
+        accelerator: accelerator,
+        name: 'WhisPaste',
+        command: _command,
+      ),
+    );
+    if (_paused.existsSync()) await _paused.delete();
+  }
+
+  @override
+  Future<void> remove() async {
+    await _write(removeCosmicShortcuts(await _read(), _isOurs));
+    if (_paused.existsSync()) await _paused.delete();
+    await _deleteLauncher();
+  }
+
+  Future<String> _read() async {
+    final file = File(shortcutsPath);
+    return file.existsSync() ? file.readAsString() : '';
+  }
+
+  /// Replaces the file in one step, so COSMIC never reads half of it. A
+  /// symlink (dotfiles) stays one: its target is replaced.
+  Future<void> _write(String text) async {
+    if (text == await _read()) return;
+    var file = File(shortcutsPath);
+    if (file.existsSync()) {
+      file = File(await file.resolveSymbolicLinks());
+    } else {
+      await file.parent.create(recursive: true);
+    }
+    final next = File('${file.path}.whispaste-new');
+    await next.writeAsString(text, flush: true);
+    await next.rename(file.path);
+  }
+}
+
+/// Where COSMIC keeps the user's own shortcuts.
+String cosmicShortcutsPath(Map<String, String> env) {
+  final config = env['XDG_CONFIG_HOME'];
+  return p.join(
+    config != null && p.isAbsolute(config)
+        ? config
+        : p.join(env['HOME'] ?? '', '.config'),
+    'cosmic',
+    'com.system76.CosmicSettings.Shortcuts',
+    'v1',
+    'custom',
+  );
+}
+
+/// The WhisPaste entry in GNOME's custom keybindings (dconf through the
+/// `gsettings` tool). Every write is idempotent.
+class GnomeToggleShortcut extends DesktopToggleShortcut {
+  GnomeToggleShortcut({
+    CommandRunner? run,
+    super.launcherPath,
+    super.signalFile,
+    super.executable,
+  }) : _run = run ?? _runProcess;
+
+  static const listSchema = 'org.gnome.settings-daemon.plugins.media-keys';
+  static const listKey = 'custom-keybindings';
+  static const entrySchema =
+      'org.gnome.settings-daemon.plugins.media-keys.custom-keybinding';
+  static const entryPath =
+      '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/whispaste-toggle/';
+
+  final CommandRunner _run;
+
+  @override
+  String get desktopName => 'GNOME';
+
+  String get _entry => '$entrySchema:$entryPath';
+
+  @override
+  Future<bool> isInstalled() async => (await _list()).contains(entryPath);
+
+  /// The list entry comes last, so GNOME never sees a half-written binding.
+  @override
+  Future<void> install(String accelerator) async {
+    await _writeLauncher();
+    await _set(_entry, 'name', _gvString('WhisPaste'));
+    await _set(_entry, 'command', _gvString(_command));
+    await _set(_entry, 'binding', _gvString(accelerator));
+    final list = await _list();
+    if (!list.contains(entryPath)) {
+      await _set(listSchema, listKey, _gvList([...list, entryPath]));
+    }
+  }
+
+  @override
+  Future<void> remove() async {
+    final list = await _list();
+    if (list.contains(entryPath)) {
+      await _set(
+        listSchema,
+        listKey,
+        _gvList([...list.where((e) => e != entryPath)]),
+      );
+    }
+    for (final key in const ['name', 'command', 'binding']) {
+      await _gsettings(['reset', _entry, key]);
+    }
+    await _deleteLauncher();
   }
 
   Future<List<String>> _list() async =>
@@ -363,8 +509,8 @@ final desktopShortcutFallbackProvider = FutureProvider<DesktopShortcutFallback>(
 );
 
 /// Whether the main hotkey still waits for the desktop's own shortcut to
-/// work system-wide (XP-6-14): a GNOME session until WhisPaste added its
-/// entry; another desktop always, because a binding made by hand cannot be
+/// work system-wide (XP-6-14): a GNOME or COSMIC session until WhisPaste
+/// added its entry; another desktop always, because a binding made by hand cannot be
 /// seen from here.
 final desktopShortcutPendingProvider = Provider<bool>((ref) {
   final fallback =
@@ -372,18 +518,18 @@ final desktopShortcutPendingProvider = Provider<bool>((ref) {
       DesktopShortcutFallback.notNeeded;
   return switch (fallback) {
     DesktopShortcutFallback.notNeeded => false,
-    DesktopShortcutFallback.gnome =>
-      !(ref.watch(gnomeToggleShortcutInstalledProvider).value ?? false),
+    DesktopShortcutFallback.gnome || DesktopShortcutFallback.cosmic =>
+      !(ref.watch(desktopToggleShortcutInstalledProvider).value ?? false),
     DesktopShortcutFallback.manual => true,
   };
 });
 
-final gnomeToggleShortcutProvider = Provider<GnomeToggleShortcut>(
-  (ref) => GnomeToggleShortcut(),
+final desktopToggleShortcutProvider = Provider<DesktopToggleShortcut>(
+  (ref) => isCosmicSession(Platform.environment)
+      ? CosmicToggleShortcut()
+      : GnomeToggleShortcut(),
 );
 
-/// Whether WhisPaste's GNOME shortcut is set up. Re-read with
-/// `ref.invalidate` after adding or removing it.
 /// Whether this host can carry a desktop shortcut at all. Off under
 /// `flutter test` (`FLUTTER_TEST`), so widget tests on a Linux host never ask
 /// the real D-Bus or dconf; tests that want the block override it.
@@ -392,18 +538,22 @@ final linuxDesktopShortcutHostProvider = Provider<bool>(
       Platform.isLinux && !Platform.environment.containsKey('FLUTTER_TEST'),
 );
 
-final gnomeToggleShortcutInstalledProvider = FutureProvider<bool>((ref) async {
+/// Whether WhisPaste's desktop shortcut is set up. Re-read with
+/// `ref.invalidate` after adding or removing it.
+final desktopToggleShortcutInstalledProvider = FutureProvider<bool>((
+  ref,
+) async {
   if (!ref.watch(linuxDesktopShortcutHostProvider)) return false;
   try {
-    return await ref.read(gnomeToggleShortcutProvider).isInstalled();
+    return await ref.read(desktopToggleShortcutProvider).isInstalled();
   } on Object catch (e) {
-    _log.debug('GNOME shortcut state unknown', e);
+    _log.debug('Desktop shortcut state unknown', e);
     return false;
   }
 });
 
 /// The binding an installed shortcut carries: the main hotkey, or none
-/// (GNOME's "disabled") while the hotkey is switched off.
+/// ("disabled") while the hotkey is switched off.
 String desktopShortcutAccelerator(AppSettings settings) =>
     settings.hotkeyEnabled
     ? gnomeAccelerator(
@@ -413,7 +563,7 @@ String desktopShortcutAccelerator(AppSettings settings) =>
           ''
     : '';
 
-/// Keeps an installed GNOME shortcut on the current hotkey, and rewrites its
+/// Keeps an installed desktop shortcut on the current hotkey, and rewrites its
 /// launcher once per start (the executable may have moved). Watched for the
 /// app lifetime by the service bootstrap.
 final desktopShortcutSyncProvider = Provider<void>((ref) {
@@ -427,22 +577,22 @@ final desktopShortcutSyncProvider = Provider<void>((ref) {
       return;
     }
     unawaited(
-      ref.read(gnomeToggleShortcutProvider).sync(accelerator).catchError((
+      ref.read(desktopToggleShortcutProvider).sync(accelerator).catchError((
         Object e,
       ) {
-        // No gsettings or no GNOME schema: nothing of ours to keep in step.
-        _log.debug('GNOME shortcut not synced', e);
+        // No gsettings, no GNOME schema or an unreadable COSMIC file: nothing of ours to keep in step.
+        _log.debug('Desktop shortcut not synced', e);
       }),
     );
   }, fireImmediately: true);
 });
 
-/// Factory reset: WhisPaste's GNOME shortcut goes with the rest of its data.
+/// Factory reset: WhisPaste's desktop shortcut goes with the rest of its data.
 /// Throws only when the shortcut is there and could not be removed. Runs
 /// before the settings reset, so [desktopShortcutSyncProvider] finds nothing
 /// to re-add.
 Future<void> removeDesktopShortcutForReset(
-  GnomeToggleShortcut shortcut, {
+  DesktopToggleShortcut shortcut, {
   bool? isLinux,
 }) async {
   if (!(isLinux ?? Platform.isLinux)) return;
@@ -450,7 +600,7 @@ Future<void> removeDesktopShortcutForReset(
   try {
     installed = await shortcut.isInstalled();
   } on Object catch (e) {
-    _log.debug('no GNOME shortcut to remove', e);
+    _log.debug('no desktop shortcut to remove', e);
     return;
   }
   if (installed) await shortcut.remove();

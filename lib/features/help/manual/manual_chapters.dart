@@ -1301,7 +1301,7 @@ final List<ManualChapter> manualChapters = <ManualChapter>[
         blocks: <ManualBlock>[
           ManualParagraph(
             (l) => l.manualC14S15H1(
-              l.settingsDesktopShortcutAdd,
+              l.settingsDesktopShortcutAdd('GNOME'),
               l.settingsKeyboardShortcut,
             ),
           ),

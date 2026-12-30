@@ -9,6 +9,7 @@ import 'package:whispaste/core/config/settings_labels.dart';
 import 'package:whispaste/core/config/settings_provider.dart';
 import 'package:whispaste/core/l10n/generated/app_localizations.dart';
 import 'package:whispaste/core/navigation/page_state.dart';
+import 'package:whispaste/services/linux_desktop_shortcut.dart';
 import 'package:whispaste/widgets/desktop_shortcut_toast.dart';
 import 'package:whispaste/widgets/wp_banner.dart';
 import 'package:whispaste/widgets/wp_notice_bar.dart';
@@ -54,7 +55,10 @@ void main() {
 
   ProviderContainer makeContainer() {
     final container = ProviderContainer(
-      overrides: [settingsProvider.overrideWith(_FakeSettings.new)],
+      overrides: [
+        settingsProvider.overrideWith(_FakeSettings.new),
+        desktopToggleShortcutProvider.overrideWithValue(GnomeToggleShortcut()),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -82,6 +86,7 @@ void main() {
           defaults.hotkeyKey,
           l10n: l10n,
         ),
+        'GNOME',
       ),
     );
   });

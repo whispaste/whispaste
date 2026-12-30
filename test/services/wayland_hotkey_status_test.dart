@@ -193,6 +193,69 @@ void main() {
     expect(status(), HotkeyRegistrationStatus.conflict);
   });
 
+  // COSMIC exports GDK_BACKEND=wayland,x11 for the whole session.
+  group('GTK on native Wayland refuses every key grab', () {
+    const forced = {..._wayland, 'GDK_BACKEND': 'wayland,x11'};
+
+    test('that is no conflict, and no other key takes over', () async {
+      setUpWith(
+        WaylandHotkeyBinding.unavailable,
+        environment: forced,
+        onboardingCompleted: true,
+      );
+      await container.read(settingsProvider.future);
+      registrar.fail = true;
+      await register();
+
+      expect(status(), HotkeyRegistrationStatus.waylandUnbound);
+      expect(container.read(globalHotkeyFallbackActiveProvider), isFalse);
+    });
+
+    test('nor when the grab is refused after recording a hotkey', () async {
+      setUpWith(
+        WaylandHotkeyBinding.unavailable,
+        environment: forced,
+        onboardingCompleted: true,
+      );
+      await container.read(settingsProvider.future);
+      registrar.fail = true;
+      final token = HotkeyCaptureGuard.beginListening();
+      await pumpEventQueue();
+      await register();
+      HotkeyCaptureGuard.endListening(token);
+      await pumpEventQueue();
+
+      expect(status(), HotkeyRegistrationStatus.waylandUnbound);
+    });
+
+    test('a portal that binds the hotkey makes it work', () async {
+      final monitor = setUpWith(
+        WaylandHotkeyBinding.pending,
+        environment: forced,
+        onboardingCompleted: true,
+      );
+      await container.read(settingsProvider.future);
+      registrar.fail = true;
+      await register();
+      monitor.emit(WaylandHotkeyBinding.bound);
+
+      expect(status(), HotkeyRegistrationStatus.success);
+    });
+
+    test('with GTK on XWayland a refused grab stays a conflict', () async {
+      setUpWith(
+        WaylandHotkeyBinding.unavailable,
+        environment: {..._wayland, 'GDK_BACKEND': 'x11'},
+        onboardingCompleted: true,
+      );
+      await container.read(settingsProvider.future);
+      registrar.fail = true;
+      await register();
+
+      expect(status(), HotkeyRegistrationStatus.conflict);
+    });
+  });
+
   test('the portal gets a localized, neutral shortcut description', () async {
     final monitor = setUpWith(WaylandHotkeyBinding.pending);
     await register();

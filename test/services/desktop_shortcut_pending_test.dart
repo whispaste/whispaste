@@ -13,14 +13,14 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         desktopShortcutFallbackProvider.overrideWith((ref) async => fallback),
-        gnomeToggleShortcutInstalledProvider.overrideWith(
+        desktopToggleShortcutInstalledProvider.overrideWith(
           (ref) async => installed,
         ),
       ],
     );
     addTearDown(container.dispose);
     await container.read(desktopShortcutFallbackProvider.future);
-    await container.read(gnomeToggleShortcutInstalledProvider.future);
+    await container.read(desktopToggleShortcutInstalledProvider.future);
     return container.read(desktopShortcutPendingProvider);
   }
 
@@ -32,6 +32,14 @@ void main() {
     expect(await pending(DesktopShortcutFallback.gnome), isTrue);
     expect(
       await pending(DesktopShortcutFallback.gnome, installed: true),
+      isFalse,
+    );
+  });
+
+  test('COSMIC is pending until WhisPaste added its entry', () async {
+    expect(await pending(DesktopShortcutFallback.cosmic), isTrue);
+    expect(
+      await pending(DesktopShortcutFallback.cosmic, installed: true),
       isFalse,
     );
   });

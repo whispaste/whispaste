@@ -731,6 +731,12 @@ class _WpServiceBootstrapState extends ConsumerState<WpServiceBootstrap> {
     final orchestrator = ref.read(recordingOrchestratorProvider.notifier);
     switch (command) {
       case InstanceCommand.toggle:
+        // The hotkey as the desktop's own shortcut delivers it (GNOME,
+        // COSMIC): the onboarding practice has to see that press too. There
+        // is no key-up on this way.
+        ref
+            .read(dictationHotkeyActivityProvider.notifier)
+            .pressed(keyUpSupported: false);
         unawaited(
           _isInteractiveSnippetActive
               ? _stopOrAdvance()

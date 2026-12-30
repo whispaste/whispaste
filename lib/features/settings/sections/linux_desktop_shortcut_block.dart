@@ -1,6 +1,6 @@
 /// Linux only (V1 Wayland): under the hotkey, where the desktop cannot bind
-/// system-wide shortcuts for apps (no GlobalShortcuts portal). On GNOME a
-/// button adds the hotkey to the GNOME keyboard shortcuts; elsewhere the
+/// system-wide shortcuts for apps (no GlobalShortcuts portal). On GNOME
+/// and COSMIC a button adds the hotkey to the desktop's keyboard shortcuts; elsewhere the
 /// block shows the command to bind by hand.
 library;
 
@@ -41,17 +41,17 @@ class _LinuxDesktopShortcutBlockState
       _failed = false;
     });
     try {
-      final shortcut = ref.read(gnomeToggleShortcutProvider);
+      final shortcut = ref.read(desktopToggleShortcutProvider);
       if (add) {
         await shortcut.install(desktopShortcutAccelerator(widget.settings));
       } else {
         await shortcut.remove();
       }
     } on Object catch (e) {
-      _log.warning('GNOME shortcut not changed', e);
+      _log.warning('Desktop shortcut not changed', e);
       if (mounted) setState(() => _failed = true);
     } finally {
-      ref.invalidate(gnomeToggleShortcutInstalledProvider);
+      ref.invalidate(desktopToggleShortcutInstalledProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -63,7 +63,8 @@ class _LinuxDesktopShortcutBlockState
         ref.watch(desktopShortcutFallbackProvider).value ??
         DesktopShortcutFallback.notNeeded;
     final installed =
-        ref.watch(gnomeToggleShortcutInstalledProvider).value ?? false;
+        ref.watch(desktopToggleShortcutInstalledProvider).value ?? false;
+    final desktop = ref.watch(desktopToggleShortcutProvider).desktopName;
     final settings = widget.settings;
     final keys = formatHotkeyKeycap(
       settings.hotkeyModifiers,
@@ -78,21 +79,23 @@ class _LinuxDesktopShortcutBlockState
       // to take out again.
       child = _block(
         context,
-        text: l10n.settingsDesktopShortcutInstalled(keys),
+        desktop: desktop,
+        text: l10n.settingsDesktopShortcutInstalled(keys, desktop),
         button: WpButton(
-          label: l10n.settingsDesktopShortcutRemove,
+          label: l10n.settingsDesktopShortcutRemove(desktop),
           variant: WpButtonVariant.secondary,
           testId: 'general-desktop-shortcut-remove',
           isLoading: _busy,
           onPressed: _busy ? null : () => _change(add: false),
         ),
       );
-    } else if (fallback == DesktopShortcutFallback.gnome) {
+    } else if (fallback.canAdd) {
       child = _block(
         context,
-        text: l10n.settingsDesktopShortcutGnome(keys),
+        desktop: desktop,
+        text: l10n.settingsDesktopShortcutGnome(keys, desktop),
         button: WpButton(
-          label: l10n.settingsDesktopShortcutAdd,
+          label: l10n.settingsDesktopShortcutAdd(desktop),
           variant: WpButtonVariant.secondary,
           testId: 'general-desktop-shortcut-add',
           isLoading: _busy,
@@ -111,6 +114,7 @@ class _LinuxDesktopShortcutBlockState
       final command = ref.watch(manualToggleCommandProvider);
       child = _block(
         context,
+        desktop: desktop,
         text: l10n.settingsDesktopShortcutManual,
         command: command,
         button: WpCopyButton(
@@ -143,6 +147,7 @@ class _LinuxDesktopShortcutBlockState
   Widget _block(
     BuildContext context, {
     required String text,
+    required String desktop,
     String? command,
     required Widget button,
   }) {
@@ -171,7 +176,7 @@ class _LinuxDesktopShortcutBlockState
         if (_failed) ...[
           const SizedBox(height: WpSpacing.xs),
           Text(
-            L10n.of(context).settingsDesktopShortcutFailed,
+            L10n.of(context).settingsDesktopShortcutFailed(desktop),
             key: const ValueKey('general-desktop-shortcut-failed'),
             style: theme.bodySmall?.copyWith(color: WpColors.error),
           ),

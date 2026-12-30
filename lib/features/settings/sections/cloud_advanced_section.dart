@@ -192,7 +192,7 @@ class AdvancedSection extends ConsumerWidget {
           resetSettings: () async {
             try {
               await removeDesktopShortcutForReset(
-                container.read(gnomeToggleShortcutProvider),
+                container.read(desktopToggleShortcutProvider),
               );
             } finally {
               await settingsNotifier.factoryResetFinalize();

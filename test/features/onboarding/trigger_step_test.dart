@@ -217,7 +217,7 @@ Future<_FakeSettingsNotifier> _pumpStep(
           ),
         ),
         desktopShortcutFallbackProvider.overrideWith((ref) async => fallback),
-        gnomeToggleShortcutInstalledProvider.overrideWith(
+        desktopToggleShortcutInstalledProvider.overrideWith(
           (ref) async => gnomeShortcutInstalled,
         ),
         manualToggleCommandProvider.overrideWithValue(
@@ -355,6 +355,15 @@ void main() {
       tester,
     ) async {
       await _pumpStep(tester, fallback: DesktopShortcutFallback.gnome);
+      expect(find.byKey(block), findsOneWidget);
+    });
+
+    testWidgets('COSMIC, hotkey unbound: the block shows', (tester) async {
+      await _pumpStep(
+        tester,
+        fallback: DesktopShortcutFallback.cosmic,
+        hotkeyStatus: HotkeyRegistrationStatus.waylandUnbound,
+      );
       expect(find.byKey(block), findsOneWidget);
     });
 

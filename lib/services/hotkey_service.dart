@@ -43,6 +43,7 @@ import 'hotkey_heal_notice.dart';
 import 'hotkey_observer_health.dart';
 import 'hotkey_self_heal.dart';
 import 'keyboard_up_monitor.dart';
+import 'linux_desktop_shortcut.dart' show gdkBackendForcedWayland;
 import 'modifier_key_monitor.dart';
 
 export 'hotkey_registrar.dart' show HotKeyRegistrar;
@@ -835,7 +836,12 @@ class HotkeyService extends Notifier<void> {
   ModifierKeyMonitor _modifierMonitor = ModifierKeyMonitor();
 
   /// Process environment the Linux session type is read from.
-  Map<String, String> _environment = Platform.environment;
+  Map<String, String> _environment = defaultEnvironment;
+
+  /// The session every new service reads; the test setup empties it, so tests
+  /// do not depend on the desktop they run on.
+  @visibleForTesting
+  static Map<String, String> defaultEnvironment = Platform.environment;
 
   /// Linux Wayland, first run: starting the monitor asks the desktop to bind
   /// the hotkey (GlobalShortcuts portal), and GNOME answers with a modal
@@ -1582,8 +1588,9 @@ class HotkeyService extends Notifier<void> {
   /// A heal still unregisters before it registers; that gap is bounded by the
   /// registrar's call limits and a heal never runs during a held key or a
   /// dictation, so it is kept rather than redesigned.
-  Future<void> _registerGlobalHandlers(HotKey hotKey, String label) =>
-      _registrar.register(
+  Future<void> _registerGlobalHandlers(HotKey hotKey, String label) async {
+    try {
+      await _registrar.register(
         hotKey,
         keyDownHandler: (_) => _handleKeyDown(
           _globalActionId,
@@ -1595,6 +1602,26 @@ class HotkeyService extends Notifier<void> {
             ? (_) => _onDartTimedGlobalKeyUp(label)
             : null,
       );
+    } on Object catch (e) {
+      if (!_grabCannotWork ||
+          hotkeyFailureStatus(e) != HotkeyRegistrationStatus.conflict) {
+        rethrow;
+      }
+      _log.info(
+        'No X11 key grab under GDK_BACKEND=wayland; the desktop has to bind '
+        'the hotkey',
+      );
+    }
+  }
+
+  /// GTK runs on native Wayland (COSMIC exports `GDK_BACKEND=wayland,x11` for
+  /// the whole session): there every X11 key grab is refused, whatever the
+  /// key. That is no conflict with another app and no other key would help;
+  /// the portal or the desktop's own shortcut carries the hotkey, and
+  /// [_applyWaylandBinding] reports whether it does.
+  bool get _grabCannotWork =>
+      linuxSessionTypeFrom(_environment) == LinuxSessionType.wayland &&
+      gdkBackendForcedWayland(_environment);
 
   Future<void> _applyCombo({
     required LogicalKeyboardKey key,
@@ -2128,6 +2155,7 @@ class HotkeyService extends Notifier<void> {
     if (refused.isEmpty) return;
     final global = _stateFor(_globalActionId).registeredHotKey;
     if (global != null &&
+        !_grabCannotWork &&
         refused.any((h) => h.identifier == global.identifier)) {
       _log.warning('Global hotkey refused after recording; self-heal retries');
       _setStatus(HotkeyRegistrationStatus.conflict);

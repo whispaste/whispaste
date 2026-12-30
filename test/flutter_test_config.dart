@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:whispaste/services/hotkey_service.dart';
 import 'package:whispaste/services/media_pause/media_pause_backends.dart';
 import 'package:whispaste/services/media_pause/media_pause_controller.dart';
 import 'package:whispaste/services/media_pause/media_pause_providers.dart';
@@ -32,6 +33,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // app data directory of whoever runs the tests.
   final sandbox = Directory.systemTemp.createTempSync('whispaste_test_data_');
   paths.appDataDirOverride = sandbox.path;
+  // The hotkey status depends on the session (GDK_BACKEND, Wayland): a test
+  // that wants one injects it.
+  HotkeyService.defaultEnvironment = const {};
   // Tests stay silent (#1491): the app logger mirrors every line to the
   // terminal through debugPrint, which added up to 91 MB per full run. The
   // binding above installs the silent callback itself
